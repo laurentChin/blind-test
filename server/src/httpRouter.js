@@ -28,9 +28,21 @@ function readJsonBody(req) {
 // standalone AWS Lambdas (see the removed `lambdas/` directory) — now plain
 // routes on this same HTTP server, ahead of socket.io's own request
 // listener (see index.js).
-export function createHttpRequestListener() {
+export function createHttpRequestListener(handleAuth) {
   return async (req, res) => {
     const { pathname } = new URL(req.url, `http://${req.headers.host}`);
+
+    // Ahead of the CORS headers below: the session cookie is only meant to be
+    // used from the same origin.
+    if (handleAuth && pathname.startsWith("/api/auth/")) {
+      try {
+        await handleAuth(req, res);
+      } catch (err) {
+        logger.error(`request to ${pathname} failed: ${err.message}`);
+        sendJson(res, 500, { error: "Authentication failed" });
+      }
+      return;
+    }
 
     withCors(res);
 
