@@ -191,9 +191,35 @@ The server runs as a plain Node process (`node index.js`) or via its Docker imag
 Two independent GitHub Actions pipelines run on every push to `master`, each scoped to its own path:
 
 - **`deploy-client.yaml`** (`client/**`): runs client tests → builds with Rsbuild on the runner → uploads the build as a workflow artifact → rsyncs it over SSH into a new timestamped release directory → flips a `current` symlink to activate it.
-- **`deploy-server.yaml`** (`server/**`): builds a Docker image → pushes it to `ghcr.io/laurentchin/blind-test-server` (tagged `latest` and by commit SHA) → SSHes in, pulls the image, writes `.env` from repo/environment variables, and replaces the running container.
+- **`deploy-server.yaml`** (`server/**`): builds a Docker image → pushes it to `ghcr.io/laurentchin/blind-test-server` (tagged `latest` and by commit SHA) → SSHes in, pulls the image, writes `.env` from repo/environment variables, applies the database migrations, and replaces the running container.
 
 Both deploy over SSH to the same host, authenticated via `secrets.DEPLOY_SSH_HOST` / `DEPLOY_SSH_USER` / `DEPLOY_SSH_KEY`. The app is live at https://app.bt.laurentjanet.fr.
+
+### Database and authentication
+
+Optional, and skipped while the `DATABASE_URL` secret is not set. PostgreSQL runs on the host, outside Docker; its socket directory `/var/run/postgresql` is mounted into the container.
+
+On the host, create the user and the database it owns:
+
+```bash
+sudo -u postgres createuser --pwprompt blindtest
+sudo -u postgres createdb --owner=blindtest blindtest
+```
+
+Allow it to sign in with its password over the socket, with this line in `pg_hba.conf` **above** `local all all peer`, then reload PostgreSQL:
+
+```
+local   blindtest   blindtest   scram-sha-256
+```
+
+| GitHub setting | Value |
+| --- | --- |
+| secret `DATABASE_URL` | `postgres://blindtest:<password>@/blindtest?host=/var/run/postgresql` (a hexadecimal password needs no escaping) |
+| secret `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
+| variable `BETTER_AUTH_URL` | The client's public URL, whose web server has to proxy `/api/auth/` to this server |
+| variable `GOOGLE_CLIENT_ID` / secret `GOOGLE_CLIENT_SECRET` | Optional, for Google sign-in |
+
+A change to these settings alone triggers nothing: run the `Deploy server` workflow by hand.
 
 ## License
 

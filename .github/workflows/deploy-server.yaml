@@ -62,13 +62,29 @@ jobs:
             APPLE_TEAM_ID=${{ secrets.APPLE_TEAM_ID }}
             APPLE_KEY_ID=${{ secrets.APPLE_KEY_ID }}
             APPLE_PRIVATE_KEY=${{ secrets.APPLE_PRIVATE_KEY }}
+            DATABASE_URL=${{ secrets.DATABASE_URL }}
+            BETTER_AUTH_SECRET=${{ secrets.BETTER_AUTH_SECRET }}
+            BETTER_AUTH_URL=${{ vars.BETTER_AUTH_URL }}
+            GOOGLE_CLIENT_ID=${{ vars.GOOGLE_CLIENT_ID }}
+            GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
             ENVEOF
+            # PostgreSQL runs on the host and is reached through its Unix
+            # socket, so it never has to listen to the Docker network.
+            # Migrations run first: if one fails, the script stops here and the
+            # current container keeps serving.
+            DB_MOUNT=""
+            if grep -q '^DATABASE_URL=.' .env; then
+              DB_MOUNT="-v /var/run/postgresql:/var/run/postgresql"
+              docker run --rm --env-file .env $DB_MOUNT \
+                ${{ env.SERVER_IMAGE }}:${{ github.sha }} node src/db/migrate.js
+            fi
             docker stop blind-test-server || true
             docker rm blind-test-server || true
             docker run -d \
               --name blind-test-server \
               --restart unless-stopped \
               --env-file .env \
+              $DB_MOUNT \
               -p ${{ vars.SERVER_PORT }}:${{ vars.SERVER_PORT }} \
               ${{ env.SERVER_IMAGE }}:${{ github.sha }}
             docker image prune -f
