@@ -35,6 +35,15 @@ export default defineConfig({
     https: hasLocalCert
       ? { cert: fs.readFileSync(certPath), key: fs.readFileSync(keyPath) }
       : undefined,
+    // The backstage's authentication runs on the game server but has to be
+    // same-origin for its session cookie. The server picks HTTPS from the same
+    // certificate as this config does.
+    proxy: {
+      "/api/auth": {
+        target: `${hasLocalCert ? "https" : "http"}://localhost:5001`,
+        secure: false,
+      },
+    },
   },
   html: {
     template: "./public/index.html",

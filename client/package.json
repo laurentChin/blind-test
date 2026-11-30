@@ -6,9 +6,11 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@better-auth/passkey": "1.7.29",
     "@giphy/js-fetch-api": "^5.8.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.2",
+    "better-auth": "1.7.29",
     "prop-types": "^15.8.1",
     "qrcode": "^1.5.4",
     "react": "^19.2.8",

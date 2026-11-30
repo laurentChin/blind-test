@@ -1,4 +1,4 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import { CreateSession } from "@pages/CreateSession/CreateSession";
@@ -9,6 +9,9 @@ import "@/App.css";
 import { Session } from "@pages/Session/Session";
 import { Board } from "@pages/Board/Board";
 import { ToastProvider } from "@components/Toast/Toast";
+
+// Loaded on demand: players never need the backstage or its auth client.
+const Backstage = lazy(() => import("@pages/Backstage/Backstage"));
 
 function App() {
   return (
@@ -31,6 +34,15 @@ function App() {
               />
               <Route path="/session/:uuid" exact element={<Session />} />
               <Route path="/board/:uuid" exact element={<Board />} />
+              <Route
+                path="/backstage"
+                exact
+                element={
+                  <Suspense fallback={<p role="status">Loading…</p>}>
+                    <Backstage />
+                  </Suspense>
+                }
+              />
             </Routes>
           </Router>
         </main>
