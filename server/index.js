@@ -9,6 +9,7 @@ import { generateSessionColors } from "./src/colors.js";
 import { createHttpRequestListener } from "./src/httpRouter.js";
 import { resolveTlsCredentials } from "./src/tls.js";
 import { registerSocketHandlers } from "./src/socket/registerSocketHandlers.js";
+import { checkConnection, createPool } from "./src/db/pool.js";
 
 const sessions = new Map();
 
@@ -21,6 +22,12 @@ const colors = generateSessionColors();
 const verboseOutput = process.env.VERBOSE;
 
 const tlsCredentials = resolveTlsCredentials();
+
+const pool = createPool();
+
+if (pool) {
+  checkConnection(pool);
+}
 
 // Registered before socket.io attaches so Engine.IO preserves it as a
 // fallback for any request that isn't one of its own (see its `attach`

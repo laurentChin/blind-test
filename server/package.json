@@ -10,6 +10,7 @@
   "scripts": {
     "start:watch": "nodemon -- --inspect index.js",
     "start": "node index.js",
+    "db:migrate": "node src/db/migrate.js",
     "test": "node --test src/**/*.spec.js"
   },
   "repository": {
@@ -39,6 +40,8 @@
     "colorjs.io": "^0.7.1",
     "dotenv": "^17.4.2",
     "jsonwebtoken": "^9.0.2",
+    "node-pg-migrate": "^9.0.0",
+    "pg": "^8.23.1",
     "socket.io": "^4.8.3",
     "uuid": "^14.0.1"
   }
