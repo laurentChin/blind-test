@@ -34,9 +34,22 @@ export function createAuth({
     baseURL,
     trustedOrigins: [appURL],
     socialProviders: google ? { google } : {},
-    advanced: { database: { generateId: "uuid" } },
+    // Better Auth only limits in production mode by default, which nothing
+    // here declares. Counters are in memory, like the rest of the server.
+    rateLimit: { enabled: true },
+    advanced: {
+      database: { generateId: "uuid" },
+      // Set by the web server in front, overwriting whatever a client sends.
+      // Requests without it all share one counter.
+      ipAddress: { ipAddressHeaders: ["x-real-ip"] },
+    },
     plugins: [
-      magicLink({ sendMagicLink, storeToken: "hashed" }),
+      magicLink({
+        sendMagicLink,
+        storeToken: "hashed",
+        // Each request sends an e-mail out of a limited quota.
+        rateLimit: { window: 60 * 60, max: 5 },
+      }),
       passkey({
         rpID: new URL(appURL).hostname,
         rpName: "Blind test",

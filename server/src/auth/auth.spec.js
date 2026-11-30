@@ -83,6 +83,28 @@ describe(
       assert.match(user.id, /^[0-9a-f-]{36}$/);
     });
 
+    it("stops sending links to an address asking too often", async () => {
+      const ask = ip =>
+        auth.handler(
+          new Request(new URL("/api/auth/sign-in/magic-link", BASE_URL), {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              origin: APP_URL,
+              "x-real-ip": ip,
+            },
+            body: JSON.stringify({ email: "someone@example.test" }),
+          })
+        );
+
+      for (let attempt = 0; attempt < 5; attempt++) {
+        assert.equal((await ask("203.0.113.1")).status, 200);
+      }
+
+      assert.equal((await ask("203.0.113.1")).status, 429);
+      assert.equal((await ask("203.0.113.2")).status, 200);
+    });
+
     it("offers to add a passkey to the signed-in account", async () => {
       const response = await call(
         "/api/auth/passkey/generate-register-options"

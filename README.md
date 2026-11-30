@@ -222,6 +222,19 @@ local   blindtest   blindtest   scram-sha-256
 | secret `RESEND_API_KEY` | A Resend API key limited to sending |
 | variable `EMAIL_FROM` | Sender on a domain verified in Resend (SPF and DKIM records), e.g. `Blind test <no-reply@your-domain>` |
 
+The web server in front of `/api/auth/` must pass the client's address in `X-Real-IP`, which rate limiting counts on (sign-in links: 5 per hour and per address). With nginx:
+
+```nginx
+location /api/auth/ {
+    proxy_pass http://127.0.0.1:<SERVER_PORT>;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Any other way to reach the server (its own domain, its published port) lets a client choose that header: block `/api/auth/` there.
+
 A change to these settings alone triggers nothing: run the `Deploy server` workflow by hand.
 
 ## License
