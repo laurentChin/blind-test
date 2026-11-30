@@ -1,17 +1,6 @@
 import * as logger from "../logger.js";
 import { createAuth } from "./auth.js";
-
-// No e-mail service yet (#110): the link is only printed, and only when asked
-// to, since whoever reads the logs can then sign in as anybody.
-function createMagicLinkSender(env) {
-  return async ({ email, url }) => {
-    if (env.AUTH_LOG_MAGIC_LINKS !== "true") {
-      throw new Error("No e-mail service is configured");
-    }
-
-    logger.notice(`Sign-in link for ${email}: ${url}`);
-  };
-}
+import { createMagicLinkSender } from "./mailer.js";
 
 // Authentication needs a database and a secret; without them the server runs
 // the game alone, as before.

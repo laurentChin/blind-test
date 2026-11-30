@@ -67,6 +67,8 @@ jobs:
             BETTER_AUTH_URL=${{ vars.BETTER_AUTH_URL }}
             GOOGLE_CLIENT_ID=${{ vars.GOOGLE_CLIENT_ID }}
             GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
+            RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
+            EMAIL_FROM=${{ vars.EMAIL_FROM }}
             ENVEOF
             # PostgreSQL runs on the host and is reached through its Unix
             # socket, so it never has to listen to the Docker network.

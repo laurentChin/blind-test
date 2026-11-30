@@ -43,7 +43,8 @@ Create `server/.env`:
 | `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL` | Optional. Secret (`openssl rand -base64 32`) and public URL of `/api/auth`, see [Authentication](#authentication) |
 | `BACKSTAGE_URL` | Optional. URL the backstage is opened at, defaults to `CLIENT_URL` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Enables sign-in with Google |
-| `AUTH_LOG_MAGIC_LINKS` | Local development only. `true` prints sign-in links in the server logs |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Optional. [Resend](https://resend.com/) API key and sender address, to e-mail the sign-in links |
+| `AUTH_LOG_MAGIC_LINKS` | Local development only. Without Resend, `true` prints sign-in links in the server logs |
 
 The server speaks HTTPS/WSS automatically when it finds the client's mkcert certificate at `client/.certs` (see [Client setup](#client-setup)); otherwise it falls back to plain HTTP. Since the client dev server always runs over HTTPS, a plain-HTTP server means browsers reject its socket.io connection as mixed content (Safari does this outright; other browsers may warn) — so mkcert is effectively required for local dev, not just for avoiding a client-side certificate warning.
 
@@ -81,7 +82,7 @@ BETTER_AUTH_SECRET=<output of openssl rand -base64 32>
 BETTER_AUTH_URL=https://localhost:3001
 # Passkeys don't work on an IP address such as the 127.0.0.1 of CLIENT_URL
 BACKSTAGE_URL=https://localhost:3001
-# No e-mail service yet: the sign-in link is printed by the server
+# Without Resend, the sign-in link is printed by the server
 AUTH_LOG_MAGIC_LINKS=true
 ```
 
@@ -218,6 +219,8 @@ local   blindtest   blindtest   scram-sha-256
 | secret `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
 | variable `BETTER_AUTH_URL` | The client's public URL, whose web server has to proxy `/api/auth/` to this server |
 | variable `GOOGLE_CLIENT_ID` / secret `GOOGLE_CLIENT_SECRET` | Optional, for Google sign-in |
+| secret `RESEND_API_KEY` | A Resend API key limited to sending |
+| variable `EMAIL_FROM` | Sender on a domain verified in Resend (SPF and DKIM records), e.g. `Blind test <no-reply@your-domain>` |
 
 A change to these settings alone triggers nothing: run the `Deploy server` workflow by hand.
 
