@@ -12,7 +12,7 @@ client/   React app (Rsbuild) — session creation, board/host views, player vie
 server/   Node/socket.io server — game state (in-memory) + music-provider token endpoints
 ```
 
-The server has no database: all session/game state lives in memory and is lost on restart.
+All session/game state lives in memory and is lost on restart. PostgreSQL is only used by the backstage being built ([#106](https://github.com/laurentChin/blind-test/issues/106)) and is optional to run the game.
 
 ## Prerequisites
 
@@ -39,8 +39,31 @@ Create `server/.env`:
 | `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` | Spotify app credentials, used to exchange auth codes/refresh tokens |
 | `SPOTIFY_TOKEN_ENDPOINT` | Spotify's OAuth token endpoint |
 | `APPLE_TEAM_ID` / `APPLE_KEY_ID` / `APPLE_PRIVATE_KEY` | Apple Developer credentials used to sign MusicKit developer tokens (`APPLE_PRIVATE_KEY` is the `.p8` key content, with newlines escaped as `\n`) |
+| `DATABASE_URL` | Optional. PostgreSQL connection string, see [Database](#database) |
 
 The server speaks HTTPS/WSS automatically when it finds the client's mkcert certificate at `client/.certs` (see [Client setup](#client-setup)); otherwise it falls back to plain HTTP. Since the client dev server always runs over HTTPS, a plain-HTTP server means browsers reject its socket.io connection as mixed content (Safari does this outright; other browsers may warn) — so mkcert is effectively required for local dev, not just for avoiding a client-side certificate warning.
+
+### Database
+
+Optional: without `DATABASE_URL` the server starts without a database. To run one locally with [Docker](https://docs.docker.com/get-docker/):
+
+```bash
+docker compose up -d
+```
+
+Add its connection string to `server/.env`:
+
+```
+DATABASE_URL=postgres://blindtest:blindtest@127.0.0.1:5433/blindtest
+```
+
+Then apply the migrations, again after pulling new ones:
+
+```bash
+cd server && npm run db:migrate
+```
+
+Migrations are SQL files in `server/src/db/migrations`, named `<timestamp in ms>_<name>.sql` and run in that order by [node-pg-migrate](https://github.com/salsita/node-pg-migrate). Each starts with an `-- Up Migration` comment.
 
 ### Client setup
 
@@ -112,7 +135,10 @@ Server-side changes need a manual restart to take effect (`start:watch` uses nod
 cd client && yarn test    # Jest + Testing Library
 cd client && yarn lint    # ESLint
 cd server && npx eslint . # ESLint (no npm script wired up yet)
+cd server && npm test     # Node test runner
 ```
+
+Server tests that need a database are skipped unless `TEST_DATABASE_URL` points to a disposable one.
 
 Client tests also run in CI on every pull request (`.github/workflows/test-client.yaml`).
 
