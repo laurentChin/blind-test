@@ -40,6 +40,10 @@ Create `server/.env`:
 | `SPOTIFY_TOKEN_ENDPOINT` | Spotify's OAuth token endpoint |
 | `APPLE_TEAM_ID` / `APPLE_KEY_ID` / `APPLE_PRIVATE_KEY` | Apple Developer credentials used to sign MusicKit developer tokens (`APPLE_PRIVATE_KEY` is the `.p8` key content, with newlines escaped as `\n`) |
 | `DATABASE_URL` | Optional. PostgreSQL connection string, see [Database](#database) |
+| `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL` | Optional. Secret (`openssl rand -base64 32`) and public URL of the server, see [Authentication](#authentication) |
+| `BACKSTAGE_URL` | Optional. URL the backstage is opened at, defaults to `CLIENT_URL` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Enables sign-in with Google |
+| `AUTH_LOG_MAGIC_LINKS` | Local development only. `true` prints sign-in links in the server logs |
 
 The server speaks HTTPS/WSS automatically when it finds the client's mkcert certificate at `client/.certs` (see [Client setup](#client-setup)); otherwise it falls back to plain HTTP. Since the client dev server always runs over HTTPS, a plain-HTTP server means browsers reject its socket.io connection as mixed content (Safari does this outright; other browsers may warn) — so mkcert is effectively required for local dev, not just for avoiding a client-side certificate warning.
 
@@ -64,6 +68,33 @@ cd server && npm run db:migrate
 ```
 
 Migrations are SQL files in `server/src/db/migrations`, named `<timestamp in ms>_<name>.sql` and run in that order by [node-pg-migrate](https://github.com/salsita/node-pg-migrate). Each starts with an `-- Up Migration` comment.
+
+### Authentication
+
+Handled by [Better Auth](https://www.better-auth.com/) under `/api/auth/`, and enabled only when the database and both `BETTER_AUTH_*` variables are set. There is no password: an e-mail link creates (or recovers) an account, a passkey can then be added to it, and Google is available when configured. Apple Sign In comes with the production rollout ([#110](https://github.com/laurentChin/blind-test/issues/110)).
+
+For local development, add to `server/.env`:
+
+```
+BETTER_AUTH_SECRET=<output of openssl rand -base64 32>
+BETTER_AUTH_URL=https://localhost:5001
+# Passkeys don't work on an IP address such as the 127.0.0.1 of CLIENT_URL
+BACKSTAGE_URL=https://localhost:3001
+# No e-mail service yet: the sign-in link is printed by the server
+AUTH_LOG_MAGIC_LINKS=true
+```
+
+Run `npm run db:migrate` to create the tables. For Google, the OAuth client's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`.
+
+A new account is `regular`. An `administrator` promotes others, and the first one is promoted from the command line:
+
+```bash
+cd server
+npm run user:list
+npm run user:promote -- <uuid>
+```
+
+In production, the same commands run in the container: `docker exec blind-test-server npm run user:promote -- <uuid>`.
 
 ### Client setup
 

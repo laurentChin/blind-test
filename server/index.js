@@ -1,6 +1,7 @@
 import * as dotenv from "dotenv";
 
 dotenv.config();
+import { toNodeHandler } from "better-auth/node";
 import { createServer } from "http";
 import { createServer as createHttpsServer } from "https";
 import { Server } from "socket.io";
@@ -10,6 +11,7 @@ import { createHttpRequestListener } from "./src/httpRouter.js";
 import { resolveTlsCredentials } from "./src/tls.js";
 import { registerSocketHandlers } from "./src/socket/registerSocketHandlers.js";
 import { checkConnection, createPool } from "./src/db/pool.js";
+import { createAuthFromEnv } from "./src/auth/config.js";
 
 const sessions = new Map();
 
@@ -29,13 +31,16 @@ if (pool) {
   checkConnection(pool);
 }
 
+const auth = createAuthFromEnv(pool);
+const requestListener = createHttpRequestListener(auth && toNodeHandler(auth));
+
 // Registered before socket.io attaches so Engine.IO preserves it as a
 // fallback for any request that isn't one of its own (see its `attach`
 // behavior) — that's how these plain HTTP routes and the socket.io
 // handshake share the same port.
 const httpServer = tlsCredentials
-  ? createHttpsServer(tlsCredentials, createHttpRequestListener())
-  : createServer(createHttpRequestListener());
+  ? createHttpsServer(tlsCredentials, requestListener)
+  : createServer(requestListener);
 
 const io = new Server(httpServer, {
   cors: {
