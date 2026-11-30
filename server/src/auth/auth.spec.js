@@ -100,5 +100,21 @@ describe(
 
       assert.equal((await call("/api/auth/admin/list-users")).status, 200);
     });
+
+    it("lets only an administrator promote", async () => {
+      const user = (await listUsers(pool)).find(row => row.email === email);
+      const promote = () =>
+        call("/api/auth/admin/set-role", {
+          method: "POST",
+          body: JSON.stringify({ userId: user.id, role: "administrator" }),
+        });
+
+      assert.equal((await promote()).status, 200);
+
+      await pool.query(`UPDATE "user" SET role = 'regular' WHERE id = $1`, [
+        user.id,
+      ]);
+      assert.equal((await promote()).status, 403);
+    });
   }
 );

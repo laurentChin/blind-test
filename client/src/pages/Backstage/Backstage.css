@@ -1,0 +1,84 @@
+.Backstage-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.Backstage-account p {
+  flex: 1 1 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.Backstage-signin,
+.Backstage-signin form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.Backstage-signin {
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+.Backstage-signin label {
+  margin: 0;
+}
+
+.Backstage-users {
+  container-type: inline-size;
+}
+
+.Backstage-users table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.Backstage-users caption {
+  text-align: start;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-3);
+}
+
+.Backstage-users :is(th, td) {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-surface-border);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.Backstage-users tbody th {
+  font-weight: normal;
+}
+
+.Backstage-pages {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-4);
+}
+
+/* Four columns don't fit a phone: each user becomes a block of its own. */
+@container (width < 32rem) {
+  .Backstage-users thead {
+    display: none;
+  }
+
+  .Backstage-users :is(tbody, tr, tbody th, td) {
+    display: block;
+  }
+
+  .Backstage-users tr {
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--color-surface-border);
+  }
+
+  .Backstage-users :is(tbody th, td) {
+    padding: var(--space-1) 0;
+    border: none;
+  }
+}

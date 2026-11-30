@@ -40,7 +40,7 @@ Create `server/.env`:
 | `SPOTIFY_TOKEN_ENDPOINT` | Spotify's OAuth token endpoint |
 | `APPLE_TEAM_ID` / `APPLE_KEY_ID` / `APPLE_PRIVATE_KEY` | Apple Developer credentials used to sign MusicKit developer tokens (`APPLE_PRIVATE_KEY` is the `.p8` key content, with newlines escaped as `\n`) |
 | `DATABASE_URL` | Optional. PostgreSQL connection string, see [Database](#database) |
-| `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL` | Optional. Secret (`openssl rand -base64 32`) and public URL of the server, see [Authentication](#authentication) |
+| `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL` | Optional. Secret (`openssl rand -base64 32`) and public URL of `/api/auth`, see [Authentication](#authentication) |
 | `BACKSTAGE_URL` | Optional. URL the backstage is opened at, defaults to `CLIENT_URL` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Enables sign-in with Google |
 | `AUTH_LOG_MAGIC_LINKS` | Local development only. `true` prints sign-in links in the server logs |
@@ -77,7 +77,8 @@ For local development, add to `server/.env`:
 
 ```
 BETTER_AUTH_SECRET=<output of openssl rand -base64 32>
-BETTER_AUTH_URL=https://localhost:5001
+# The client's address: its dev server proxies /api/auth to the server
+BETTER_AUTH_URL=https://localhost:3001
 # Passkeys don't work on an IP address such as the 127.0.0.1 of CLIENT_URL
 BACKSTAGE_URL=https://localhost:3001
 # No e-mail service yet: the sign-in link is printed by the server
@@ -85,6 +86,8 @@ AUTH_LOG_MAGIC_LINKS=true
 ```
 
 Run `npm run db:migrate` to create the tables. For Google, the OAuth client's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`.
+
+The backstage is at `https://localhost:3001/backstage` (`localhost`, not `127.0.0.1`). The game's socket logs CORS errors there, since `CLIENT_URL` is the other address; the backstage doesn't use it.
 
 A new account is `regular`. An `administrator` promotes others, and the first one is promoted from the command line:
 
