@@ -44,9 +44,9 @@ const SignIn = () => {
     }
   };
 
-  const signInWithGoogle = async () => {
+  const signInWith = async (provider) => {
     const { error } = await authClient.signIn.social({
-      provider: "google",
+      provider,
       callbackURL,
     });
 
@@ -73,8 +73,15 @@ const SignIn = () => {
       >
         Use a passkey
       </button>
-      <button type="button" className="btn" onClick={signInWithGoogle}>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => signInWith("google")}
+      >
         Continue with Google
+      </button>
+      <button type="button" className="btn" onClick={() => signInWith("apple")}>
+        Continue with Apple
       </button>
       <span className="panel-separator">or</span>
       <form onSubmit={sendLink}>
