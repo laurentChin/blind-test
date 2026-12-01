@@ -69,7 +69,16 @@ jobs:
             GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
             RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}
             EMAIL_FROM=${{ vars.EMAIL_FROM }}
+            APPLE_SIGNIN_CLIENT_ID=${{ vars.APPLE_SIGNIN_CLIENT_ID }}
+            APPLE_SIGNIN_KEY_ID=${{ vars.APPLE_SIGNIN_KEY_ID }}
             ENVEOF
+            # A .p8 key spans several lines, which an env file cannot hold:
+            # it goes in on one line, with its line breaks escaped.
+            APPLE_SIGNIN_KEY=$(awk 'NF { printf "%s\\n", $0 }' <<'KEYEOF'
+            ${{ secrets.APPLE_SIGNIN_PRIVATE_KEY }}
+            KEYEOF
+            )
+            echo "APPLE_SIGNIN_PRIVATE_KEY=$APPLE_SIGNIN_KEY" >> .env
             # PostgreSQL runs on the host and is reached through its Unix
             # socket, so it never has to listen to the Docker network.
             # Migrations run first: if one fails, the script stops here and the

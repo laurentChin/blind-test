@@ -43,6 +43,7 @@ Create `server/.env`:
 | `BETTER_AUTH_SECRET` / `BETTER_AUTH_URL` | Optional. Secret (`openssl rand -base64 32`) and public URL of `/api/auth`, see [Authentication](#authentication) |
 | `BACKSTAGE_URL` | Optional. URL the backstage is opened at, defaults to `CLIENT_URL` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional. Enables sign-in with Google |
+| `APPLE_SIGNIN_CLIENT_ID` / `APPLE_SIGNIN_KEY_ID` / `APPLE_SIGNIN_PRIVATE_KEY` | Optional. Enables sign-in with Apple, with `APPLE_TEAM_ID`. The Services ID and a key made for "Sign in with Apple" (not the MusicKit one); the private key is the `.p8` content, with newlines escaped as `\n` |
 | `RESEND_API_KEY` / `EMAIL_FROM` | Optional. [Resend](https://resend.com/) API key and sender address, to e-mail the sign-in links |
 | `AUTH_LOG_MAGIC_LINKS` | Local development only. Without Resend, `true` prints sign-in links in the server logs |
 
@@ -72,7 +73,7 @@ Migrations are SQL files in `server/src/db/migrations`, named `<timestamp in ms>
 
 ### Authentication
 
-Handled by [Better Auth](https://www.better-auth.com/) under `/api/auth/`, and enabled only when the database and both `BETTER_AUTH_*` variables are set. There is no password: an e-mail link creates (or recovers) an account, a passkey can then be added to it, and Google is available when configured. Apple Sign In comes with the production rollout ([#110](https://github.com/laurentChin/blind-test/issues/110)).
+Handled by [Better Auth](https://www.better-auth.com/) under `/api/auth/`, and enabled only when the database and both `BETTER_AUTH_*` variables are set. There is no password: an e-mail link creates (or recovers) an account, a passkey can then be added to it, and Google and Apple are available when configured.
 
 For local development, add to `server/.env`:
 
@@ -86,7 +87,7 @@ BACKSTAGE_URL=https://localhost:3001
 AUTH_LOG_MAGIC_LINKS=true
 ```
 
-Run `npm run db:migrate` to create the tables. For Google, the OAuth client's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`.
+Run `npm run db:migrate` to create the tables. For Google, the OAuth client's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`; for Apple, the Services ID's return URL is `<BETTER_AUTH_URL>/api/auth/callback/apple`. Apple only accepts HTTPS URLs on a real domain, so it cannot be tried on `localhost`. The client secret it needs is a token signed with the key and valid for six months, made when the server starts: every deploy renews it.
 
 The backstage is at `https://localhost:3001/backstage` (`localhost`, not `127.0.0.1`). The game's socket logs CORS errors there, since `CLIENT_URL` is the other address; the backstage doesn't use it.
 
@@ -219,6 +220,7 @@ local   blindtest   blindtest   scram-sha-256
 | secret `BETTER_AUTH_SECRET` | `openssl rand -base64 32` |
 | variable `BETTER_AUTH_URL` | The client's public URL, whose web server has to proxy `/api/auth/` to this server |
 | variable `GOOGLE_CLIENT_ID` / secret `GOOGLE_CLIENT_SECRET` | Optional, for Google sign-in |
+| variables `APPLE_SIGNIN_CLIENT_ID` / `APPLE_SIGNIN_KEY_ID`, secret `APPLE_SIGNIN_PRIVATE_KEY` | Optional, for Apple sign-in (the secret may be the `.p8` file as is: the workflow escapes its line breaks) |
 | secret `RESEND_API_KEY` | A Resend API key limited to sending |
 | variable `EMAIL_FROM` | Sender on a domain verified in Resend (SPF and DKIM records), e.g. `Blind test <no-reply@your-domain>` |
 

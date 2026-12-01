@@ -138,5 +138,28 @@ describe(
       ]);
       assert.equal((await promote()).status, 403);
     });
+
+    it("starts a sign-in with Apple when it is configured", async () => {
+      const withApple = createAuth({
+        database: pool,
+        secret: "test-secret-test-secret-test-secret-1234",
+        baseURL: BASE_URL,
+        appURL: APP_URL,
+        apple: { clientId: "fr.example.signin", clientSecret: "secret" },
+        sendMagicLink: async () => {},
+      });
+      const response = await withApple.handler(
+        new Request(new URL("/api/auth/sign-in/social", BASE_URL), {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: APP_URL },
+          body: JSON.stringify({ provider: "apple", callbackURL: APP_URL }),
+        })
+      );
+      const { url } = await response.json();
+
+      assert.equal(response.status, 200);
+      assert.equal(new URL(url).origin, "https://appleid.apple.com");
+      assert.equal(new URL(url).searchParams.get("response_mode"), "form_post");
+    });
   }
 );
