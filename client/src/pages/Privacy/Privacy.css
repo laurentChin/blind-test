@@ -1,0 +1,17 @@
+.Privacy {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.Privacy section {
+  margin-block-start: var(--space-5);
+}
+
+.Privacy ul {
+  list-style: disc;
+  padding-inline-start: var(--space-4);
+}
+
+.Privacy li + li {
+  margin-block-start: var(--space-2);
+}

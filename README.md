@@ -87,7 +87,7 @@ BACKSTAGE_URL=https://localhost:3001
 AUTH_LOG_MAGIC_LINKS=true
 ```
 
-Run `npm run db:migrate` to create the tables. For Google, the OAuth client's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`; for Apple, the Services ID's return URL is `<BETTER_AUTH_URL>/api/auth/callback/apple`. Apple only accepts HTTPS URLs on a real domain, so it cannot be tried on `localhost`. The client secret it needs is a token signed with the key and valid for six months, made when the server starts: every deploy renews it.
+Run `npm run db:migrate` to create the tables. For Google, the OAuth client's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`; for Apple, the Services ID's return URL is `<BETTER_AUTH_URL>/api/auth/callback/apple`. Google's consent screen asks for a privacy policy URL: the client serves one at `/privacy`. Apple only accepts HTTPS URLs on a real domain, so it cannot be tried on `localhost`. The client secret it needs is a token signed with the key and valid for six months, made when the server starts: every deploy renews it.
 
 The backstage is at `https://localhost:3001/backstage` (`localhost`, not `127.0.0.1`). The game's socket logs CORS errors there, since `CLIENT_URL` is the other address; the backstage doesn't use it.
 
