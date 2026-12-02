@@ -9,14 +9,14 @@ const Privacy = () => (
   <article className="Privacy">
     <h1>Privacy policy</h1>
     <p>
-      Blind test is a music quiz game with a small administration area, the
+      C-KOI is a music quiz game with a small administration area, the
       backstage. It is a personal project run by Laurent Janet. Last updated{" "}
       <time dateTime={LAST_UPDATED}>1 December 2026</time>.
     </p>
 
     <section aria-labelledby="privacy-playing">
       <h2 id="privacy-playing">Playing</h2>
-      <p>Playing needs no account on Blind test.</p>
+      <p>Playing needs no account on C-KOI.</p>
       <ul>
         <li>
           The name, color, answers and scores you give while playing are held in
@@ -80,14 +80,14 @@ const Privacy = () => (
     <section aria-labelledby="privacy-google">
       <h2 id="privacy-google">Google and Apple sign-in</h2>
       <p>
-        From Google, Blind test asks only for your e-mail address, name and
-        picture, to create your account and recognise you. From Apple, it asks
-        for your name and e-mail address, which may be Apple's private relay
-        address. This information is never sold, never used for advertising and
-        never shared with anyone else.
+        From Google, C-KOI asks only for your e-mail address, name and picture,
+        to create your account and recognise you. From Apple, it asks for your
+        name and e-mail address, which may be Apple's private relay address.
+        This information is never sold, never used for advertising and never
+        shared with anyone else.
       </p>
       <p>
-        Blind test's use and transfer of information received from Google APIs
+        C-KOI's use and transfer of information received from Google APIs
         adheres to the{" "}
         <a href="https://developers.google.com/terms/api-services-user-data-policy">
           Google API Services User Data Policy
@@ -135,8 +135,8 @@ const Privacy = () => (
     <section aria-labelledby="privacy-changes">
       <h2 id="privacy-changes">Changes</h2>
       <p>
-        This page is updated when what Blind test does with data changes, and
-        the date above with it.
+        This page is updated when what C-KOI does with data changes, and the
+        date above with it.
       </p>
     </section>
   </article>

@@ -20,7 +20,7 @@ function App() {
       <div className="App">
         <header className="App-header">
           <a className="App-brand" href="/">
-            Blind test
+            C-KOI
           </a>
         </header>
         <main>

@@ -187,7 +187,7 @@ const Play = ({
   useEffect(() => {
     const onSessionClosed = () => {
       if (window.Notification && window.Notification.permission === 'granted') {
-        new window.Notification('Blind test', { body: "The session has been closed.", requireInteraction: true });
+        new window.Notification('C-KOI', { body: "The session has been closed.", requireInteraction: true });
       }
       clearSession("closed")
     };

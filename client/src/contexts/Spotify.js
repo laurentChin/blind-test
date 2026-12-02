@@ -361,7 +361,7 @@ let playerReadyTimeout;
 
 function createPlayer() {
   player = new window.Spotify.Player({
-    name: "Blind Test Spotify Player",
+    name: "C-KOI Spotify Player",
     getOAuthToken: (cb) => getFreshAccessToken().then(cb),
   });
 

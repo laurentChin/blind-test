@@ -1,4 +1,4 @@
-# Blind Test
+# C-KOI
 
 A real-time, multiplayer blind-test music game. A host builds a playlist from Spotify or Apple Music, players join from their phones over a shared session code, and buzz in to answer.
 
@@ -222,7 +222,7 @@ local   blindtest   blindtest   scram-sha-256
 | variable `GOOGLE_CLIENT_ID` / secret `GOOGLE_CLIENT_SECRET` | Optional, for Google sign-in |
 | variables `APPLE_SIGNIN_CLIENT_ID` / `APPLE_SIGNIN_KEY_ID`, secret `APPLE_SIGNIN_PRIVATE_KEY` | Optional, for Apple sign-in (the secret may be the `.p8` file as is: the workflow escapes its line breaks) |
 | secret `RESEND_API_KEY` | A Resend API key limited to sending |
-| variable `EMAIL_FROM` | Sender on a domain verified in Resend (SPF and DKIM records), e.g. `Blind test <no-reply@your-domain>` |
+| variable `EMAIL_FROM` | Sender on a domain verified in Resend (SPF and DKIM records), e.g. `C-KOI <no-reply@your-domain>` |
 
 The web server in front of `/api/auth/` must pass the client's address in `X-Real-IP`, which rate limiting counts on (sign-in links: 5 per hour and per address). With nginx:
 
