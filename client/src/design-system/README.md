@@ -205,9 +205,9 @@ value rather than a component of its own — `<Icon name="chevron-left" />`, nev
 `name` is the Figma name without its `Icon/` prefix, lowercased and hyphenated, and is also the name
 of the asset in [`Icon/assets`](Icon/assets).
 
-| Component | Figma name                                                                                                                                                                              | Variants / states                                    | Status |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------ |
-| Icon      | `Icon/Add`, `Icon/Check`, `Icon/Chevron left`, `Icon/Chevron right`, `Icon/Close`, `Icon/Pause`, `Icon/Play`, `Icon/Search`, `Icon/Settings`, `Icon/Share`, `Icon/Skip`, `Icon/Warning` | 12 icons × 2 sizes (`xs` 30, `2xs` beside a caption) | ✅     |
+| Component | Figma name                                                                                                                                                                              | Variants / states                                     | Status |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------ |
+| Icon      | `Icon/Add`, `Icon/Check`, `Icon/Chevron left`, `Icon/Chevron right`, `Icon/Close`, `Icon/Pause`, `Icon/Play`, `Icon/Search`, `Icon/Settings`, `Icon/Share`, `Icon/Skip`, `Icon/Warning` | 12 icons × 2 sizes (`2xs` 30, `3xs` beside a caption) | ✅     |
 
 ### Forms
 
