@@ -6,7 +6,7 @@ import "@design-systems/ButtonIcon/ButtonIcon.css";
 
 // The `Style` variants of the Figma component: the color of the icon, and so
 // of the veil drawn behind it, for a dark or a light background.
-const BUTTON_ICON_TONES = ["on-dark", "on-light"];
+const BUTTON_ICON_TONES = ["onDark", "onLight"];
 
 /**
  * An icon used as a button on its own (Figma: `Button/Icon`): the icon on a
@@ -21,10 +21,10 @@ const BUTTON_ICON_TONES = ["on-dark", "on-light"];
  * It does not replace the buttons that already carry an icon — `Button`,
  * `ButtonIconAdd`, `ButtonIconGameControl` — which have states of their own.
  *
- * The icon takes the color of the style: `on-dark` (the default) for a dark
- * background, `on-light` for a light one.
+ * The icon takes the color of the style: `onDark` (the default) for a dark
+ * background, `onLight` for a light one.
  */
-const ButtonIcon = ({ icon, label, tone = "on-dark", ...buttonProps }) => (
+const ButtonIcon = ({ icon, label, tone = "onDark", ...buttonProps }) => (
   <button
     {...buttonProps}
     type="button"

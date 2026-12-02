@@ -32,7 +32,7 @@
   cursor: pointer;
 }
 
-.button-icon[data-tone="on-light"] {
+.button-icon[data-tone="onLight"] {
   color: var(--color-text-on-light);
   --button-icon-hover-veil: 8%;
   --button-icon-pressed-veil: 16%;

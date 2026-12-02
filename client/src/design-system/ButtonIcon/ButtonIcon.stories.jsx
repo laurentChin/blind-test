@@ -51,7 +51,7 @@ export const OnDark = {
 };
 
 export const OnLight = {
-  args: { tone: "on-light" },
+  args: { tone: "onLight" },
   decorators: [
     (Story) => (
       <div style={onLight}>
@@ -74,7 +74,7 @@ export const EveryIcon = {
       {BUTTON_ICON_TONES.map((tone) => (
         <div
           key={tone}
-          style={{ ...(tone === "on-dark" ? onDark : onLight), ...row }}
+          style={{ ...(tone === "onDark" ? onDark : onLight), ...row }}
         >
           {ICON_NAMES.map((icon) => (
             <ButtonIcon key={icon} icon={icon} label={icon} tone={tone} />

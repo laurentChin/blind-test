@@ -55,19 +55,19 @@ describe("ButtonIcon", () => {
   });
 
   it("offers the two styles of the Figma component", () => {
-    expect(BUTTON_ICON_TONES).toEqual(["on-dark", "on-light"]);
+    expect(BUTTON_ICON_TONES).toEqual(["onDark", "onLight"]);
   });
 
   it("is made for a dark background unless told otherwise", () => {
     renderButton();
 
-    expect(screen.getByRole("button")).toHaveAttribute("data-tone", "on-dark");
+    expect(screen.getByRole("button")).toHaveAttribute("data-tone", "onDark");
   });
 
   it("takes the light style when asked for it", () => {
-    renderButton({ tone: "on-light" });
+    renderButton({ tone: "onLight" });
 
-    expect(screen.getByRole("button")).toHaveAttribute("data-tone", "on-light");
+    expect(screen.getByRole("button")).toHaveAttribute("data-tone", "onLight");
   });
 });
 
@@ -87,7 +87,7 @@ describe("ButtonIcon stylesheet", () => {
     expect(declared("--button-icon-hover-veil")).toBe(15);
     expect(declared("--button-icon-pressed-veil")).toBe(30);
     expect(css).toMatch(
-      /\[data-tone="on-light"\]\s*\{[^}]*--button-icon-hover-veil:\s*8%[^}]*--button-icon-pressed-veil:\s*16%/,
+      /\[data-tone="onLight"\]\s*\{[^}]*--button-icon-hover-veil:\s*8%[^}]*--button-icon-pressed-veil:\s*16%/,
     );
   });
 

@@ -9,8 +9,8 @@ figma.connect(
       // Keys are the Figma variant values. `State` (Default, Hover, Pressed,
       // Focus) is not mapped: those are browser states handled in CSS.
       tone: figma.enum("Style", {
-        Dark: "on-dark",
-        Light: "on-light",
+        Dark: "onDark",
+        Light: "onLight",
       }),
     },
     // The `Icon` swap hands back an element where the prop takes a name, so the
