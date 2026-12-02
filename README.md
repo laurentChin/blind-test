@@ -195,7 +195,7 @@ Two independent GitHub Actions pipelines run on every push to `master`, each sco
 - **`deploy-client.yaml`** (`client/**`): runs client tests → builds with Rsbuild on the runner → uploads the build as a workflow artifact → rsyncs it over SSH into a new timestamped release directory → flips a `current` symlink to activate it.
 - **`deploy-server.yaml`** (`server/**`): builds a Docker image → pushes it to `ghcr.io/laurentchin/blind-test-server` (tagged `latest` and by commit SHA) → SSHes in, pulls the image, writes `.env` from repo/environment variables, applies the database migrations, and replaces the running container.
 
-Both deploy over SSH to the same host, authenticated via `secrets.DEPLOY_SSH_HOST` / `DEPLOY_SSH_USER` / `DEPLOY_SSH_KEY`. The app is live at https://app.bt.laurentjanet.fr.
+Both deploy over SSH to the same host, authenticated via `secrets.DEPLOY_SSH_HOST` / `DEPLOY_SSH_USER` / `DEPLOY_SSH_KEY`. The app is live at https://app.c-koi.fr.
 
 ### Database and authentication
 
