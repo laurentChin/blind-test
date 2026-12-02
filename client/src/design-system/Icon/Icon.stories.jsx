@@ -88,7 +88,7 @@ export const BesideACaption = {
         margin: 0,
       }}
     >
-      <Icon name="warning" size="2xs" />
+      <Icon name="warning" size="3xs" />
       Ce pseudo est déjà pris
     </p>
   ),

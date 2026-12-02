@@ -41,7 +41,7 @@ export const Sizes = {
         gap: "var(--gap-md)",
       }}
     >
-      {["--image-size-xs", "--image-size-lg", "--image-size-2xl"].map(
+      {["--image-size-2xs", "--image-size-lg", "--image-size-2xl"].map(
         (size) => (
           <div key={size} style={{ inlineSize: `var(${size})` }}>
             <LogoApp />

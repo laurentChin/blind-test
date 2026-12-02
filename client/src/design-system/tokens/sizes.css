@@ -8,8 +8,9 @@
    (avatar M / L, picked through the component's own prop), not a breakpoint. */
 
 :root {
-  --image-size-2xs: 20px; /* small icon beside a caption: the caption's line height */
-  --image-size-xs: 30px; /* icons, provider logo in the top bar */
+  --image-size-3xs: 20px; /* small icon beside a caption: the caption's line height */
+  --image-size-2xs: 30px; /* icons, provider logo in the top bar */
+  --image-size-xs: 40px; /* icon button: the 40px disc carrying the 30px icon */
   --image-size-sm: 48px; /* avatar in a player row */
   --image-size-md: 64px; /* avatars size M, grid "+" button, horizontal theme card image */
   --image-size-lg: 90px; /* avatars size L, grid "+" button, music provider logos */

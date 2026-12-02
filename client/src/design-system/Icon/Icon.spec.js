@@ -53,8 +53,12 @@ describe("Icon", () => {
     );
   });
 
+  it("offers the two sizes of the image scale an icon renders at", () => {
+    expect(ICON_SIZES).toEqual(["2xs", "3xs"]);
+  });
+
   it("renders at the icon size by default", () => {
-    expect(renderIcon({ name: "play" })).toHaveAttribute("data-size", "xs");
+    expect(renderIcon({ name: "play" })).toHaveAttribute("data-size", "2xs");
   });
 
   it.each(ICON_SIZES)("renders at the %s size when asked for it", (size) => {
