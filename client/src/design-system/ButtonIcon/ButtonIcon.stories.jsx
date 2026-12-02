@@ -84,3 +84,48 @@ export const EveryIcon = {
     </>
   ),
 };
+
+// The four states of the Figma component on both styles, which a pointer or
+// the keyboard would otherwise have to bring about one at a time. The addon
+// forces them on the buttons whose id it is given: the component has no prop
+// for a state, the browser owns them.
+const STATES = [
+  { state: "default", label: "Default" },
+  { state: "hover", label: "Hover" },
+  { state: "pressed", label: "Pressed" },
+  { state: "focus", label: "Focus" },
+];
+const idOf = (tone, state) => `button-icon-${tone}-${state}`;
+const forced = (state) =>
+  BUTTON_ICON_TONES.map((tone) => `#${idOf(tone, state)}`);
+
+export const States = {
+  parameters: {
+    controls: { disable: true },
+    pseudo: {
+      hover: forced("hover"),
+      active: forced("pressed"),
+      focusVisible: forced("focus"),
+    },
+  },
+  render: () => (
+    <>
+      {BUTTON_ICON_TONES.map((tone) => (
+        <div
+          key={tone}
+          style={{ ...(tone === "onDark" ? onDark : onLight), ...row }}
+        >
+          {STATES.map(({ state, label }) => (
+            <ButtonIcon
+              key={state}
+              id={idOf(tone, state)}
+              icon="close"
+              label={`${label}, ${tone}`}
+              tone={tone}
+            />
+          ))}
+        </div>
+      ))}
+    </>
+  ),
+};

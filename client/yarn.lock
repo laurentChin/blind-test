@@ -6889,6 +6889,11 @@ stop-iteration-iterator@^1.1.0:
     es-errors "^1.3.0"
     internal-slot "^1.1.0"
 
+storybook-addon-pseudo-states@10.6.8:
+  version "10.6.8"
+  resolved "https://registry.yarnpkg.com/storybook-addon-pseudo-states/-/storybook-addon-pseudo-states-10.6.8.tgz#ced8831ea97876fbeaaa87406d2325409214748c"
+  integrity sha512-YzcLXVjOXNhWxerlDwWic4ThPtff0Jz/9jwDrCzxQCBaAcXoLtdnMaiqVLZKFfgTcYTH6yxZbUayQICSmikglg==
+
 storybook-builder-rsbuild@3.6.4:
   version "3.6.4"
   resolved "https://registry.yarnpkg.com/storybook-builder-rsbuild/-/storybook-builder-rsbuild-3.6.4.tgz#fddd8a7b0d806b6a1969f79c3b8e18350cd8a879"
