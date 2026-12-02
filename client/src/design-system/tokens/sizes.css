@@ -14,7 +14,7 @@
   --image-size-sm: 48px; /* avatar in a player row */
   --image-size-md: 64px; /* avatars size M, grid "+" button, horizontal theme card image */
   --image-size-lg: 90px; /* avatars size L, grid "+" button, music provider logos */
-  --image-size-xl: 130px; /* role card images, theme grid image */
+  --image-size-xl: 130px; /* role card images, theme grid image, app logo width in the top bar */
   --image-size-2xl: 180px; /* large theme image: waiting room, desktop settings */
   --layout-max-width: 900px; /* max width of the screen content */
 }

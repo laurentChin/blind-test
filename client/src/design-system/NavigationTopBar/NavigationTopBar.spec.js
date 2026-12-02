@@ -1,0 +1,111 @@
+import fs from "node:fs";
+import path from "node:path";
+import React from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
+
+import NavigationTopBar, {
+  TOP_BAR_ACTION_ICONS,
+} from "@design-systems/NavigationTopBar/NavigationTopBar";
+
+const settings = (props) => ({
+  icon: "settings",
+  label: "Ouvrir les réglages",
+  onClick: () => {},
+  ...props,
+});
+
+describe("NavigationTopBar", () => {
+  it("is the header of the page", () => {
+    render(<NavigationTopBar />);
+
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+  });
+
+  it("shows the app logo lockup, set horizontally", () => {
+    render(<NavigationTopBar />);
+
+    expect(screen.getByRole("img", { name: "C-KOI" })).toHaveAttribute(
+      "data-orientation",
+      "horizontal",
+    );
+  });
+
+  it("has no button without an action", () => {
+    render(<NavigationTopBar />);
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("offers the two icons the Figma component swaps between", () => {
+    expect(TOP_BAR_ACTION_ICONS).toEqual(["settings", "close"]);
+  });
+
+  it.each(TOP_BAR_ACTION_ICONS)("draws the %s icon in the button", (icon) => {
+    render(<NavigationTopBar action={settings({ icon })} />);
+
+    expect(
+      screen.getByRole("button").querySelector(`[data-name="${icon}"]`),
+    ).toBeInTheDocument();
+  });
+
+  it("names the button after the label of the action", () => {
+    render(<NavigationTopBar action={settings()} />);
+
+    expect(
+      screen.getByRole("button", { name: "Ouvrir les réglages" }),
+    ).toHaveAttribute("type", "button");
+  });
+
+  it("is an icon button for a dark background", () => {
+    render(<NavigationTopBar action={settings()} />);
+
+    expect(screen.getByRole("button")).toHaveAttribute("data-tone", "on-dark");
+  });
+
+  it("calls the action when the button is clicked", () => {
+    const onClick = jest.fn();
+    render(<NavigationTopBar action={settings({ onClick })} />);
+
+    fireEvent.click(screen.getByRole("button"));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("says which music provider is connected", () => {
+    render(<NavigationTopBar musicProvider="spotify" />);
+
+    expect(screen.getByRole("img", { name: "Spotify" })).toHaveAttribute(
+      "data-size",
+      "2xs",
+    );
+    expect(screen.getByText("Connecté")).toBeInTheDocument();
+  });
+
+  it("says nothing about a connection without a provider", () => {
+    render(<NavigationTopBar action={settings()} />);
+
+    expect(screen.queryByText("Connecté")).not.toBeInTheDocument();
+  });
+
+  it("replaces the action with the connection status", () => {
+    render(<NavigationTopBar musicProvider="deezer" action={settings()} />);
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByText("Connecté")).toBeInTheDocument();
+  });
+});
+
+// The bar is the height of its icon button — the disc between two paddings —
+// in every state, even the ones that draw no button.
+describe("NavigationTopBar stylesheet", () => {
+  const css = fs.readFileSync(
+    path.join(__dirname, "NavigationTopBar.css"),
+    "utf8",
+  );
+
+  it("is at least 56px high, with or without a button", () => {
+    expect(css).toMatch(
+      /min-block-size:\s*calc\(var\(--padding-xs\) \* 2 \+ var\(--image-size-xs\)\)/,
+    );
+  });
+});

@@ -234,7 +234,7 @@ of the asset in [`Icon/assets`](Icon/assets).
 
 | Component        | Figma name           | Variants / states        | Status |
 | ---------------- | -------------------- | ------------------------ | ------ |
-| NavigationTopBar | `Navigation/Top bar` | default, music connected | ⬜     |
+| NavigationTopBar | `Navigation/Top bar` | default, music connected | ✅     |
 | NavigationFooter | `Navigation/Footer`  | light, dark              | ⬜     |
 
 ### Overlays
