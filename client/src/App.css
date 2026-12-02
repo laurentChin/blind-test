@@ -29,3 +29,10 @@
   padding: var(--space-4);
   box-sizing: border-box;
 }
+
+.App-footer {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+}
