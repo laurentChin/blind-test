@@ -5,7 +5,7 @@ import { createMagicLinkSender } from "./mailer.js";
 const message = { email: "me@example.test", url: "https://example.test/in" };
 const resendEnv = {
   RESEND_API_KEY: "re_test",
-  EMAIL_FROM: "Blind test <no-reply@example.test>",
+  EMAIL_FROM: "C-KOI <no-reply@example.test>",
 };
 
 // Stands in for Resend's API: nothing leaves the machine.

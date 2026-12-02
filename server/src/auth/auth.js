@@ -30,7 +30,7 @@ export function createAuth({
   sendMagicLink,
 }) {
   return betterAuth({
-    appName: "Blind test",
+    appName: "C-KOI",
     database,
     secret,
     baseURL,
@@ -58,7 +58,7 @@ export function createAuth({
       }),
       passkey({
         rpID: new URL(appURL).hostname,
-        rpName: "Blind test",
+        rpName: "C-KOI",
         origin: new URL(appURL).origin,
       }),
       admin({

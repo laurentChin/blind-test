@@ -14,8 +14,8 @@ export function createMagicLinkSender(env) {
       const { error } = await resend.emails.send({
         from: EMAIL_FROM,
         to: email,
-        subject: "Your Blind test sign-in link",
-        text: `Sign in to Blind test:\n${url}\n\nThe link works once and expires in 5 minutes. If you didn't ask for it, ignore this e-mail.`,
+        subject: "Your C-KOI sign-in link",
+        text: `Sign in to C-KOI:\n${url}\n\nThe link works once and expires in 5 minutes. If you didn't ask for it, ignore this e-mail.`,
       });
 
       if (error) {

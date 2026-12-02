@@ -1,7 +1,7 @@
 import { createContext } from "react";
 
 const MUSICKIT_SRC = "https://js-cdn.music.apple.com/musickit/v3/musickit.js";
-const APPLE_MUSIC_APP_NAME = "Blind Test";
+const APPLE_MUSIC_APP_NAME = "C-KOI";
 const APPLE_MUSIC_APP_BUILD = "1.0.0";
 const APPLE_MUSIC_PLAYER_ID = "apple-music-player";
 
