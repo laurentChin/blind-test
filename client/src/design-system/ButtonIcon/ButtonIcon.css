@@ -1,0 +1,79 @@
+/* Button/Icon.
+
+   A round disc of the icon-button size carrying the icon. The icon is drawn in
+   `currentColor`, so the style only has to set the text color: the veil of the
+   hover and pressed states is that same color, mixed with transparent.
+
+   Hover, pressed and focus are states of the button, so they live here as
+   pseudo-classes. */
+
+.button-icon {
+  /* The smallest target a pointer or a finger can be asked to hit. It is an
+     accessibility floor, not a design value, so no token carries it. */
+  --button-icon-hit-size: 44px;
+  /* How much of the icon color veils the disc. Figma draws these opacities by
+     hand, with no variable, and they differ with the style: the light style
+     needs less of a dark color to read as much. */
+  --button-icon-hover-veil: 15%;
+  --button-icon-pressed-veil: 30%;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* In a flex row — the top bar — the disc keeps its size. */
+  flex: none;
+  inline-size: var(--image-size-xs);
+  block-size: var(--image-size-xs);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--color-text-on-dark);
+  cursor: pointer;
+}
+
+.button-icon[data-tone="on-light"] {
+  color: var(--color-text-on-light);
+  --button-icon-hover-veil: 8%;
+  --button-icon-pressed-veil: 16%;
+}
+
+/* Extends the target around the disc without changing what is drawn or how
+   much room the button takes in the layout. */
+.button-icon::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--button-icon-hit-size)) / 2);
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   button tapped. */
+@media (hover: hover) {
+  .button-icon:hover {
+    background-color: color-mix(
+      in srgb,
+      currentColor var(--button-icon-hover-veil),
+      transparent
+    );
+  }
+}
+
+/* After hover, at the same specificity, so pressed wins while the pointer is
+   still over the button. */
+.button-icon:active {
+  background-color: color-mix(
+    in srgb,
+    currentColor var(--button-icon-pressed-veil),
+    transparent
+  );
+}
+
+/* The ring sits inside the disc, so nothing draws past its edge — an outline
+   with a negative offset follows the round shape, and survives forced-colors
+   modes, which drop shadows. It is cyan on both styles, which the design
+   chose for its consistency with the dark background even though it is under
+   3:1 on white. */
+.button-icon:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-brand-secondary);
+  outline-offset: calc(var(--border-width-focus) * -1);
+}
