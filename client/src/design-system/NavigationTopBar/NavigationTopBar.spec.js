@@ -59,7 +59,7 @@ describe("NavigationTopBar", () => {
   it("is an icon button for a dark background", () => {
     render(<NavigationTopBar action={settings()} />);
 
-    expect(screen.getByRole("button")).toHaveAttribute("data-tone", "on-dark");
+    expect(screen.getByRole("button")).toHaveAttribute("data-tone", "onDark");
   });
 
   it("calls the action when the button is clicked", () => {
@@ -69,6 +69,17 @@ describe("NavigationTopBar", () => {
     fireEvent.click(screen.getByRole("button"));
 
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("names its state in camelCase", () => {
+    const { rerender } = render(<NavigationTopBar />);
+    expect(screen.getByRole("banner")).toHaveAttribute("data-state", "default");
+
+    rerender(<NavigationTopBar musicProvider="spotify" />);
+    expect(screen.getByRole("banner")).toHaveAttribute(
+      "data-state",
+      "musicConnected",
+    );
   });
 
   it("says which music provider is connected", () => {

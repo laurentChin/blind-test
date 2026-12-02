@@ -28,7 +28,7 @@ const TOP_BAR_ACTION_ICONS = ["settings", "close"];
 const NavigationTopBar = ({ action, musicProvider }) => (
   <header
     className="navigation-top-bar"
-    data-state={musicProvider ? "music-connected" : "default"}
+    data-state={musicProvider ? "musicConnected" : "default"}
   >
     {/* The lockup takes the width of its host, which this element sets. */}
     <div className="navigation-top-bar-logo">
