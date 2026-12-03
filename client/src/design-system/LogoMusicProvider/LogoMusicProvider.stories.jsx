@@ -1,4 +1,7 @@
-import LogoMusicProvider, { MUSIC_PROVIDER_IDS } from "@design-systems/LogoMusicProvider/LogoMusicProvider";
+import LogoMusicProvider, {
+  LOGO_SIZES,
+  MUSIC_PROVIDER_IDS,
+} from "@design-systems/LogoMusicProvider/LogoMusicProvider";
 
 export default {
   title: "Design system/Logos/LogoMusicProvider",
@@ -6,6 +9,7 @@ export default {
   argTypes: {
     provider: { control: "inline-radio", options: MUSIC_PROVIDER_IDS },
     alt: { control: "text" },
+    size: { control: "inline-radio", options: LOGO_SIZES },
   },
   parameters: {
     docs: {
@@ -27,6 +31,9 @@ export const Deezer = { args: { provider: "deezer" } };
 export const AppleMusic = { args: { provider: "appleMusic" } };
 
 export const YouTubeMusic = { args: { provider: "youtubeMusic" } };
+
+// The size of the logo in the top bar.
+export const ExtraSmall = { args: { provider: "spotify", size: "2xs" } };
 
 // Every provider side by side, the way the selection cards line them up.
 export const AllProviders = {

@@ -1,0 +1,36 @@
+/* Navigation/Top bar.
+
+   The bar takes the width of its host and the height of its tallest content:
+   the 40px disc of the icon button between two paddings, 56px. The state with
+   no button is as high, so the bar does not jump when a music source gets
+   connected. Its content keeps its own size, so a taller bar only gains room
+   above and below, everything staying centred — the 37px logo included. */
+
+.navigation-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--padding-xs) var(--padding-lg);
+  min-block-size: calc(var(--padding-xs) * 2 + var(--image-size-xs));
+  background-color: var(--color-background-default);
+  /* The color of the connection status; the button sets its own. */
+  color: var(--color-text-on-dark);
+}
+
+/* A width only: the lockup derives its height from it, never from the bar.
+   At this step of the image scale it lands on the 37px of the node. */
+.navigation-top-bar-logo {
+  flex: none;
+  inline-size: var(--image-size-xl);
+}
+
+.navigation-top-bar-status {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  margin: 0;
+  font: var(--font-body-md);
+}

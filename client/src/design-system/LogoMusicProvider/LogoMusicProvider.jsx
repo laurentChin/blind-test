@@ -27,19 +27,24 @@ const MUSIC_PROVIDER_NAMES = Object.fromEntries(
   MUSIC_PROVIDER_IDS.map((id) => [id, PROVIDERS[id].name]),
 );
 
+// The two steps of the image scale the logo renders at: `lg` is the size of
+// the Figma component, `2xs` the one of its instance in `Navigation/Top bar`.
+const LOGO_SIZES = ["lg", "2xs"];
+
 /**
- * The logo of a music provider, at the single size of the Figma component.
+ * The logo of a music provider.
  *
  * `alt` defaults to "Logo <provider>". Pass `alt=""` where the provider is
  * already written next to the logo, so a screen reader doesn't say it twice.
  */
-const LogoMusicProvider = ({ provider, alt }) => {
+const LogoMusicProvider = ({ provider, alt, size = "lg" }) => {
   const { name, src } = PROVIDERS[provider];
 
   return (
     <img
       className="logo-music-provider"
       data-provider={provider}
+      data-size={size}
       src={src}
       alt={alt ?? `Logo ${name}`}
     />
@@ -49,7 +54,8 @@ const LogoMusicProvider = ({ provider, alt }) => {
 LogoMusicProvider.propTypes = {
   provider: PropTypes.oneOf(MUSIC_PROVIDER_IDS).isRequired,
   alt: PropTypes.string,
+  size: PropTypes.oneOf(LOGO_SIZES),
 };
 
 export default LogoMusicProvider;
-export { MUSIC_PROVIDER_IDS, MUSIC_PROVIDER_NAMES };
+export { LOGO_SIZES, MUSIC_PROVIDER_IDS, MUSIC_PROVIDER_NAMES };
