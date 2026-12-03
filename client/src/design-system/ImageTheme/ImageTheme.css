@@ -1,0 +1,24 @@
+/* Image/Theme.
+
+   The circle and its transparent surround are baked into the asset: the
+   component only sizes it. The assets are 390px, as exported: three times the
+   grid size, and still more than twice the largest one. */
+
+.image-theme {
+  display: block;
+  /* In a flex row — the theme card — the image keeps its size. */
+  flex: none;
+  inline-size: var(--image-size-xl);
+  block-size: var(--image-size-xl);
+  object-fit: contain;
+}
+
+.image-theme[data-size="md"] {
+  inline-size: var(--image-size-md);
+  block-size: var(--image-size-md);
+}
+
+.image-theme[data-size="2xl"] {
+  inline-size: var(--image-size-2xl);
+  block-size: var(--image-size-2xl);
+}
