@@ -239,6 +239,62 @@ Any other way to reach the server (its own domain, its published port) lets a cl
 
 A change to these settings alone triggers nothing: run the `Deploy server` workflow by hand.
 
+### Database backups
+
+[`scripts/backup-db.sh`](scripts/backup-db.sh) runs nightly on the host. It dumps the database with `pg_dump`, checks that the dump reads back, and uploads it to an [OVHcloud Object Storage](https://docs.ovhcloud.com/en/guides/storage-and-backup/object-storage/s3-faq) bucket. The host's credentials can only write: keeping and deleting backups is up to the bucket, so a compromised host cannot erase them.
+
+In the OVHcloud control panel (Public Cloud project > Object Storage):
+
+1. **Users**: create two S3 users, one to own the bucket and manage it, one for the host (`backup-writer`). Write down their keys: the secret is shown only once.
+2. **Containers**: create a bucket of the Standard class, e.g. in `gra`, owned by the first user, with **Versioning** then **Object Lock** enabled. Object Lock can only be enabled at creation.
+3. In the bucket's Overview tab > Security > Object Lock, apply a default retention: Governance, 30 days.
+4. In its Lifecycle tab, add a rule that expires objects after 31 days and deletes noncurrent versions after 1 day.
+5. Back in **Users**, import this policy on `backup-writer` (it replaces the default one). If OVHcloud does not apply it, the "Read and write" role on the bucket works too: Object Lock still prevents deletion.
+
+```json
+{
+  "Statement": [
+    {
+      "Sid": "WriteBackups",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject"],
+      "Resource": ["arn:aws:s3:::<bucket>/*"]
+    }
+  ]
+}
+```
+
+On the host, install the script, its configuration and the cron job. The job runs as `postgres`, which signs in to the database over the socket without a password:
+
+```bash
+sudo apt install rclone
+sudo install -m 755 backup-db.sh /usr/local/bin/c-koi-backup   # copied from scripts/
+sudo install -d -m 700 -o postgres /etc/c-koi
+sudo install -m 600 -o postgres /dev/null /etc/c-koi/backup.env
+sudoedit /etc/c-koi/backup.env
+echo '15 3 * * * postgres /usr/local/bin/c-koi-backup /etc/c-koi/backup.env' | sudo tee /etc/cron.d/c-koi-backup
+```
+
+```
+BACKUP_S3_ENDPOINT=https://s3.gra.io.cloud.ovh.net
+BACKUP_S3_REGION=gra
+BACKUP_S3_BUCKET=<bucket>
+BACKUP_S3_ACCESS_KEY_ID=<backup-writer access key>
+BACKUP_S3_SECRET_ACCESS_KEY=<backup-writer secret key>
+```
+
+Run it once by hand with `sudo -u postgres /usr/local/bin/c-koi-backup /etc/c-koi/backup.env`. Each run logs to syslog under `c-koi-backup` (`journalctl -t c-koi-backup`), including failures.
+
+To restore, download a dump from the control panel (or with the managing user's keys), then load it into an empty database owned by `blindtest`, server stopped:
+
+```bash
+docker stop blind-test-server
+sudo -u postgres dropdb blindtest
+sudo -u postgres createdb --owner=blindtest blindtest
+sudo -u postgres pg_restore --no-owner --role=blindtest -d blindtest < blindtest-<date>.dump
+docker start blind-test-server
+```
+
 ## License
 
 [MIT](LICENSE) © Laurent Janet
