@@ -116,14 +116,11 @@ size and wrong at every other, and those proportions are part of the logo. Sizin
 that layout is what the `--logo-app-inline-size` / `--logo-app-block-size` custom properties on
 `LogoApp` are for; nothing else sets them.
 
-The app loads `tokens/index.css` from [`index.css`](../index.css), but the tokens are declared on
-`.design-system` rather than `:root`: the legacy [`styles/tokens.css`](../styles/tokens.css) holds
-several of the same names with different values (`--space-4` is `4px` here and `1rem` there, plus
-`--space-8`, `--radius-sm/md/full`, `--color-text-muted`), so tokens on `:root` would restyle
-screens already in production. A screen built from this design system puts `design-system` on its
-root element — [`SetupScreen`](../components/SetupScreen) does it for the game-setup screens — and
-the tokens reach that subtree only. Retire the old file as the pages migrate, then move the tokens
-back to `:root`.
+The app loads `tokens/index.css` from [`index.css`](../index.css), on `:root`, beside the legacy
+[`styles/tokens.css`](../styles/tokens.css) that the screens not yet migrated still use. The design
+system wins: a name both files would define lives here only, and the legacy one is deleted —
+`--space-4/8`, `--radius-sm/md/full` and `--color-text-muted` went that way, and the legacy screens
+that used them now take the design-system values. Never add to the legacy file a name defined here.
 
 ## Rules
 
@@ -145,8 +142,7 @@ Everything in [`CLAUDE.md`](../../../CLAUDE.md) applies; the points that matter 
 ## Storybook
 
 Components are showcased in [Storybook](https://storybook.js.org) (`.storybook/`), which loads every
-`design-system/**/*.stories.jsx` and the app's global stylesheet (fonts, tokens, base styles), and
-renders every story inside a `.design-system` element, the scope the tokens are declared on.
+`design-system/**/*.stories.jsx` and the app's global stylesheet (fonts, tokens, base styles).
 
 ```bash
 yarn storybook        # dev server on http://localhost:6006

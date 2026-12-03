@@ -17,12 +17,6 @@ describe("SetupScreen", () => {
     expect(SPLASH_PHASES).toEqual(["showing", "leaving", "done"]);
   });
 
-  it("opens the design-system scope", () => {
-    const { container } = renderScreen();
-
-    expect(container.firstChild).toHaveClass("design-system", "setup-screen");
-  });
-
   it("keeps its backdrop out of the accessibility tree", () => {
     const { container } = renderScreen();
 

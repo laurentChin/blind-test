@@ -9,7 +9,7 @@
   height: 3rem;
   display: flex;
   align-items: center;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-16);
   background-color: var(--color-canvas-deep);
 }
 
@@ -26,13 +26,13 @@
   width: 100%;
   max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: var(--space-4);
+  padding: var(--space-16);
   box-sizing: border-box;
 }
 
 .App-footer {
   display: flex;
   justify-content: center;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-16);
   font-size: var(--font-size-sm);
 }

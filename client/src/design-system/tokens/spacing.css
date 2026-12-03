@@ -5,7 +5,7 @@
 
    Primitives — base 4/8, the only values allowed. Never used in a component. */
 
-.design-system {
+:root {
   --space-0: 0px;
   --space-4: 4px;
   --space-8: 8px;
@@ -19,7 +19,7 @@
 
 /* Semantic — padding, inside a container. */
 
-.design-system {
+:root {
   /* Hover/focus ring of the buttons, switch. */
   --padding-2xs: var(--space-4);
   /* Top bar vertical, field error message. */
@@ -34,7 +34,7 @@
 
 /* Semantic — gap, between children. */
 
-.design-system {
+:root {
   /* Tightly bound elements. */
   --gap-2xs: var(--space-4);
   /* Label to field, icon to text, avatar to name. */
@@ -54,7 +54,7 @@
 /* Screen level — the component picks the one matching the breakpoint; these
    are the only spacing tokens that depend on it. */
 
-.design-system {
+:root {
   /* Side margins. */
   --padding-screen-x-mobile: var(--space-24);
   --padding-screen-x-desktop: var(--space-32);

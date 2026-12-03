@@ -10,14 +10,14 @@
      width and ignores that padding, which overflows past it and forces a
      horizontal scrollbar on mobile (same issue as Play.css's challenge
      button/reveal panel). */
-  width: calc(100vw - (var(--space-4) * 2));
+  width: calc(100vw - (var(--space-16) * 2));
   max-width: var(--content-max-width);
 }
 
 .Board-layout {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-16);
 }
 
 .Board .join-info {
@@ -65,7 +65,7 @@
 
 .Board .active-challenger-big {
   margin: 0;
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-16) var(--space-6);
   border-radius: var(--radius-md);
   border: 1px solid var(--player-color);
   background-color: var(--player-color);
@@ -88,7 +88,7 @@
     grid-template:
       "challengers join-info";
     grid-template-columns: auto 20%;
-    gap: var(--space-4);
+    gap: var(--space-16);
   }
 
   .Board .challenger-list {

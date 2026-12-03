@@ -21,13 +21,13 @@
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     overscroll-behavior-inline: contain;
-    margin-inline: calc(-1 * var(--space-4));
+    margin-inline: calc(-1 * var(--space-16));
   }
 
   .playlists-container li {
     flex: 0 0 100%;
     scroll-snap-align: start;
-    padding-inline: var(--space-4);
+    padding-inline: var(--space-16);
   }
 
   .playlists-container span,

@@ -17,13 +17,10 @@ const SPLASH_PHASES = ["showing", "leaving", "done"];
  * inert; on "leaving" the splash screen fades out, then the content fades in;
  * on "done" the splash screen is gone. `fadeDuration` (ms) times both fades,
  * handed to the stylesheet as a custom property.
- *
- * It is the root of the design-system scope: the tokens are declared on
- * `.design-system` (see design-system/tokens/index.css).
  */
 const SetupScreen = ({ splashPhase = "done", fadeDuration = 0, children }) => (
   <div
-    className="design-system setup-screen"
+    className="setup-screen"
     data-splash={splashPhase}
     style={{ "--setup-screen-fade-duration": `${fadeDuration}ms` }}
   >

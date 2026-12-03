@@ -5,14 +5,9 @@
    --radius-4/12/9999, --border-width-1/3) hold the raw values and are never
    used in a component; the semantic tokens below them are what components use.
 
-   Import this file once, above the components.
-
-   Every token is declared on `.design-system` rather than `:root`: six names
-   (--space-4/8, --radius-sm/md/full, --color-text-muted) also exist in the
-   legacy styles/tokens.css with other values, and both files are loaded by the
-   app. A screen built from this design system puts the class on its root, and
-   the tokens apply to that subtree only — the legacy screens keep their own.
-   Drop the class for `:root` once the legacy tokens are gone. */
+   Import this file once, above the components. The app loads it from
+   src/index.css, beside the legacy styles/tokens.css, which declares no name
+   defined here. */
 
 @import "@design-systems/tokens/colors.css";
 @import "@design-systems/tokens/typography.css";
