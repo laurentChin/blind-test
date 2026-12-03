@@ -1,7 +1,7 @@
 import LogoMusicProvider, {
   LOGO_SIZES,
   MUSIC_PROVIDER_IDS,
-} from "@design-systems/LogoMusicProvider/LogoMusicProvider";
+} from "@design-system/LogoMusicProvider/LogoMusicProvider";
 
 export default {
   title: "Design system/Logos/LogoMusicProvider",

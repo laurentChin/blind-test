@@ -1,5 +1,5 @@
 import figma from "@figma/code-connect";
-import LogoAppLockup from "@design-systems/LogoAppLockup/LogoAppLockup";
+import LogoAppLockup from "@design-system/LogoAppLockup/LogoAppLockup";
 
 figma.connect(
   LogoAppLockup,

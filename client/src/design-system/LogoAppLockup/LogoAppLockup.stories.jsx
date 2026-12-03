@@ -1,6 +1,6 @@
 import LogoAppLockup, {
   LOCKUP_ORIENTATIONS,
-} from "@design-systems/LogoAppLockup/LogoAppLockup";
+} from "@design-system/LogoAppLockup/LogoAppLockup";
 
 export default {
   title: "Design system/Logos/LogoAppLockup",

@@ -1,10 +1,10 @@
 import PropTypes from "prop-types";
 
-import LogoApp from "@design-systems/LogoApp/LogoApp";
+import LogoApp from "@design-system/LogoApp/LogoApp";
 
-import wordmark from "@design-systems/LogoAppLockup/assets/app-wordmark.svg";
+import wordmark from "@design-system/LogoAppLockup/assets/app-wordmark.svg";
 
-import "@design-systems/LogoAppLockup/LogoAppLockup.css";
+import "@design-system/LogoAppLockup/LogoAppLockup.css";
 
 // The same spelling as `LogoApp`, kept local rather than imported from it: the
 // lockup already renders that component, and a string is not worth coupling

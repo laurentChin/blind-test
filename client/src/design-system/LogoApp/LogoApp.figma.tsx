@@ -1,5 +1,5 @@
 import figma from "@figma/code-connect";
-import LogoApp from "@design-systems/LogoApp/LogoApp";
+import LogoApp from "@design-system/LogoApp/LogoApp";
 
 figma.connect(
   LogoApp,

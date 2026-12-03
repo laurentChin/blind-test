@@ -56,7 +56,7 @@ export default defineConfig({
       "@": srcDir,
       "@components": path.join(srcDir, "components"),
       "@contexts": path.join(srcDir, "contexts"),
-      "@design-systems": path.join(srcDir, "design-system"),
+      "@design-system": path.join(srcDir, "design-system"),
       "@helpers": path.join(srcDir, "helpers"),
       "@pages": path.join(srcDir, "pages"),
       "@styles": path.join(srcDir, "styles"),

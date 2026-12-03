@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 
-import appLogo from "@design-systems/LogoApp/assets/app.svg";
+import appLogo from "@design-system/LogoApp/assets/app.svg";
 
-import "@design-systems/LogoApp/LogoApp.css";
+import "@design-system/LogoApp/LogoApp.css";
 
 // The brand name, as the lockup writes it, so the accessible name of the
 // logo is spelled in one place. It is not the name of the repository: the

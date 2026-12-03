@@ -1,7 +1,7 @@
-import { ICON_NAMES } from "@design-systems/Icon/Icon";
+import { ICON_NAMES } from "@design-system/Icon/Icon";
 import ButtonIcon, {
   BUTTON_ICON_TONES,
-} from "@design-systems/ButtonIcon/ButtonIcon";
+} from "@design-system/ButtonIcon/ButtonIcon";
 
 // The buttons are made for the background their style names, so every story
 // puts them on it rather than on the docs page.

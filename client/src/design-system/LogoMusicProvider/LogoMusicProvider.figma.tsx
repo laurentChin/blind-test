@@ -1,5 +1,5 @@
 import figma from "@figma/code-connect";
-import LogoMusicProvider from "@design-systems/LogoMusicProvider/LogoMusicProvider";
+import LogoMusicProvider from "@design-system/LogoMusicProvider/LogoMusicProvider";
 
 figma.connect(
   LogoMusicProvider,
