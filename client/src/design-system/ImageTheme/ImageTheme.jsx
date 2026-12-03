@@ -1,0 +1,65 @@
+import PropTypes from "prop-types";
+
+import defaultImage from "@design-systems/ImageTheme/assets/default.webp";
+import discoImage from "@design-systems/ImageTheme/assets/disco.webp";
+import disneyImage from "@design-systems/ImageTheme/assets/disney.webp";
+import eightiesNinetiesImage from "@design-systems/ImageTheme/assets/eighties-nineties.webp";
+import electroImage from "@design-systems/ImageTheme/assets/electro.webp";
+import filmMusicImage from "@design-systems/ImageTheme/assets/film-music.webp";
+import frenchVarietyImage from "@design-systems/ImageTheme/assets/french-variety.webp";
+import rapImage from "@design-systems/ImageTheme/assets/rap.webp";
+import reggaeImage from "@design-systems/ImageTheme/assets/reggae.webp";
+import rockImage from "@design-systems/ImageTheme/assets/rock.webp";
+import summerHitImage from "@design-systems/ImageTheme/assets/summer-hit.webp";
+import tvSeriesImage from "@design-systems/ImageTheme/assets/tv-series.webp";
+
+import "@design-systems/ImageTheme/ImageTheme.css";
+
+// One entry per `Theme` variant of the Figma component set, in its order. The
+// round crop is baked into the asset, so the component only has to size it.
+const THEMES = {
+  default: defaultImage,
+  disney: disneyImage,
+  disco: discoImage,
+  eightiesNineties: eightiesNinetiesImage,
+  tvSeries: tvSeriesImage,
+  filmMusic: filmMusicImage,
+  frenchVariety: frenchVarietyImage,
+  rap: rapImage,
+  electro: electroImage,
+  rock: rockImage,
+  summerHit: summerHitImage,
+  reggae: reggaeImage,
+};
+
+// Exported so callers, stories and tests iterate over the same lists the
+// component accepts.
+const THEME_IDS = Object.keys(THEMES);
+// The steps of the image scale a theme is drawn at: the horizontal theme card,
+// the theme grid, and the large image of the waiting room and desktop settings.
+const THEME_SIZES = ["md", "xl", "2xl"];
+
+/**
+ * The illustration of a music theme (Figma: `Image/Theme`).
+ *
+ * The image is decorative by default — it sits beside a title that names the
+ * theme — so pass `alt` only where it stands alone.
+ */
+const ImageTheme = ({ theme = "default", size = "xl", alt = "" }) => (
+  <img
+    className="image-theme"
+    data-theme={theme}
+    data-size={size}
+    src={THEMES[theme]}
+    alt={alt}
+  />
+);
+
+ImageTheme.propTypes = {
+  theme: PropTypes.oneOf(THEME_IDS),
+  size: PropTypes.oneOf(THEME_SIZES),
+  alt: PropTypes.string,
+};
+
+export default ImageTheme;
+export { THEME_IDS, THEME_SIZES };
