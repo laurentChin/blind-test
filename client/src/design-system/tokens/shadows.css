@@ -4,7 +4,7 @@
    The source writes these as rgb() literals; here the tint goes through
    color-mix() on a primitive so no color is written twice. */
 
-:root {
+.design-system {
   /* Halo of the cards on the dark background. */
   --shadow-card-default: 0 0 50px 1px
     color-mix(in srgb, var(--primitive-white) 45%, transparent);

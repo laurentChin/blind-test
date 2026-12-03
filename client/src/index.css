@@ -1,3 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Baloo+2:wght@600;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Baloo+2:wght@600;800&family=Montserrat:wght@400;500;600;700&family=Montserrat+Alternates:wght@500;600;700&display=swap");
 @import "@styles/tokens.css";
 @import "@styles/base.css";
+/* The design-system tokens, scoped to `.design-system` so they never reach the
+   legacy screens (see the note in tokens/index.css). */
+@import "@design-systems/tokens/index.css";

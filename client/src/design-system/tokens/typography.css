@@ -5,7 +5,7 @@
 
    Primitives — raw values, never used in a component. */
 
-:root {
+.design-system {
   --font-family-display: "Montserrat Alternates", sans-serif;
   --font-family-text: "Montserrat", sans-serif;
 
@@ -29,7 +29,7 @@
 /* Sizes per style. Screen level — the component picks the one matching the
    breakpoint. */
 
-:root {
+.design-system {
   --heading-xl-mobile-size: var(--font-size-34);
   --heading-xl-desktop-size: var(--font-size-40);
   --heading-lg-mobile-size: var(--font-size-26);
@@ -40,7 +40,7 @@
 
 /* Sizes per style. Component level — same on mobile and desktop. */
 
-:root {
+.design-system {
   --heading-md-size: var(--font-size-20);
   --heading-sm-size: var(--font-size-18);
   --button-lg-size: var(--font-size-20);
@@ -55,7 +55,7 @@
 
 /* Whole styles, one per Figma text style. Usage: font: var(--font-heading-md); */
 
-:root {
+.design-system {
   --font-heading-xl-mobile: var(--font-weight-bold)
     var(--heading-xl-mobile-size) / 1.2 var(--font-family-display);
   --font-heading-xl-desktop: var(--font-weight-bold)

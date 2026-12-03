@@ -7,7 +7,7 @@
    A component does not change with the screen: a bigger one is a size of its own
    (avatar M / L, picked through the component's own prop), not a breakpoint. */
 
-:root {
+.design-system {
   --image-size-3xs: 20px; /* small icon beside a caption: the caption's line height */
   --image-size-2xs: 30px; /* icons, provider logo in the top bar */
   --image-size-xs: 40px; /* icon button: the 40px disc carrying the 30px icon */

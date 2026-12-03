@@ -5,14 +5,14 @@
 
    Primitives — raw values, never used in a component. */
 
-:root {
+.design-system {
   --border-width-1: 1px;
   --border-width-3: 3px;
 }
 
 /* Semantic — what components use. */
 
-:root {
+.design-system {
   /* Fields, theme cards at rest, footer, separators. */
   --border-width-default: var(--border-width-1);
 

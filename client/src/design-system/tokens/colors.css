@@ -2,7 +2,7 @@
 
    Primitives — raw values, never used in a component. */
 
-:root {
+.design-system {
   --primitive-pink-500: #e519ab;
   --primitive-cyan-400: #04cfdc;
   --primitive-indigo-600: #4348ed;
@@ -17,7 +17,7 @@
 
 /* Semantic — what components use. */
 
-:root {
+.design-system {
   --color-brand-primary: var(--primitive-pink-500);
   --color-brand-secondary: var(--primitive-cyan-400);
   --color-brand-tertiary: var(--primitive-indigo-600);

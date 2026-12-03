@@ -1,0 +1,26 @@
+.splashscreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-2xl);
+  text-align: center;
+}
+
+/* The lockup takes the width of its host. 250px is the mockup's: the image
+   scale stops at 180px, and a logo sets its own size (see the design-system
+   README). */
+.splashscreen-logo {
+  inline-size: 250px;
+  margin: 0;
+}
+
+.splashscreen-tagline {
+  margin: 0;
+  font: var(--font-tagline-mobile);
+}
+
+@media (width >= 1024px) {
+  .splashscreen-tagline {
+    font: var(--font-tagline-desktop);
+  }
+}
