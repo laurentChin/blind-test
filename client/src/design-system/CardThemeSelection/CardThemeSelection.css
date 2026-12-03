@@ -1,0 +1,94 @@
+/* Card/Theme selection.
+
+   A theme image and its title on a white surface. Figma draws the vertical node
+   160 × 204 and the horizontal one 340 × 88: the parent gives the card its
+   width.
+
+   Hover, pressed and focus are states of the button, so they live here as
+   pseudo-classes; `selected` arrives as aria-pressed. */
+
+.card-theme-selection {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  /* The node strokes inside its box: an outline drawn inwards does the same
+     without adding to the card's size, whatever its width. */
+  outline: var(--border-width-default) solid var(--color-border-default);
+  outline-offset: calc(var(--border-width-default) * -1);
+  cursor: pointer;
+}
+
+.card-theme-selection[data-layout="vertical"] {
+  flex-direction: column;
+  gap: var(--gap-xs);
+  padding: var(--padding-md);
+}
+
+.card-theme-selection[data-layout="horizontal"] {
+  gap: var(--gap-md);
+  padding: var(--padding-sm);
+}
+
+.card-theme-selection-title {
+  min-inline-size: 0;
+  font: var(--font-heading-sm);
+  /* A word longer than the card wraps rather than widening it. */
+  overflow-wrap: anywhere;
+}
+
+.card-theme-selection[data-layout="vertical"] .card-theme-selection-title {
+  display: grid;
+  place-items: center;
+  /* Room for two lines, so a long theme name does not make its card taller
+     than its neighbours. */
+  min-block-size: 2lh;
+  text-align: center;
+}
+
+.card-theme-selection[data-layout="horizontal"] .card-theme-selection-title {
+  flex: 1;
+  text-align: start;
+}
+
+.card-theme-selection-action {
+  flex: none;
+  font: var(--font-caption);
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   card tapped. */
+@media (hover: hover) {
+  .card-theme-selection:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* Selected and focus are drawn alike: a thicker cyan ring in the place of the
+   border. */
+.card-theme-selection[aria-pressed="true"],
+.card-theme-selection:focus-visible {
+  outline: var(--border-width-selected) solid var(--color-brand-secondary);
+  outline-offset: calc(var(--border-width-selected) * -1);
+}
+
+/* The node draws no focus on a selected card, which already wears the ring:
+   without the halo, a keyboard user would not see where they are. */
+.card-theme-selection[aria-pressed="true"]:focus-visible {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Pressed drops the shadow and the border, but keeps the ring of a selected or
+   focused card. */
+.card-theme-selection:active,
+.card-theme-selection[aria-pressed="true"]:active {
+  background-color: var(--color-background-surface-pressed);
+  box-shadow: none;
+}
+
+.card-theme-selection:active:not([aria-pressed="true"], :focus-visible) {
+  outline-color: transparent;
+}

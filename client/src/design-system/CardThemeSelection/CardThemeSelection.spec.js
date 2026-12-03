@@ -1,0 +1,143 @@
+import React from "react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import CardThemeSelection from "@design-systems/CardThemeSelection/CardThemeSelection";
+
+describe("CardThemeSelection", () => {
+  it("is a button named after its title", () => {
+    render(<CardThemeSelection theme="disco" title="Disco" />);
+
+    const card = screen.getByRole("button", { name: "Disco" });
+
+    expect(card).toHaveAttribute("type", "button");
+    expect(card).toHaveAttribute("data-layout", "vertical");
+  });
+
+  it("draws its theme as a decorative image", () => {
+    const { container } = render(
+      <CardThemeSelection theme="rock" title="Rock" />,
+    );
+
+    const image = container.querySelector("img");
+
+    expect(image).toHaveAttribute("data-theme", "rock");
+    expect(image).toHaveAttribute("alt", "");
+  });
+
+  it.each([
+    ["vertical", "xl"],
+    ["horizontal", "md"],
+  ])("sizes the image of the %s layout on the %s step", (layout, size) => {
+    const { container } = render(
+      <CardThemeSelection theme="rap" title="Rap" layout={layout} />,
+    );
+
+    expect(container.querySelector("img")).toHaveAttribute("data-size", size);
+  });
+
+  it("is a toggle in the grid, not pressed until selected", () => {
+    const { rerender } = render(
+      <CardThemeSelection theme="disco" title="Disco" />,
+    );
+
+    expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "false");
+
+    rerender(<CardThemeSelection theme="disco" title="Disco" selected />);
+
+    expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("writes the action of the horizontal card and names the button with it", () => {
+    render(
+      <CardThemeSelection
+        layout="horizontal"
+        theme="disco"
+        title="Disco"
+        action="Modifier"
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Disco Modifier" }),
+    ).toBeInTheDocument();
+  });
+
+  it("is not announced as a toggle when it only recalls a theme", () => {
+    render(
+      <CardThemeSelection
+        layout="horizontal"
+        theme="disco"
+        title="Disco"
+        action="Modifier"
+      />,
+    );
+
+    expect(screen.getByRole("button")).not.toHaveAttribute("aria-pressed");
+  });
+
+  it("writes nothing but its title in a horizontal card without action", () => {
+    render(
+      <CardThemeSelection layout="horizontal" theme="disco" title="Disco" />,
+    );
+
+    expect(screen.getByRole("button", { name: "Disco" })).toHaveTextContent(
+      /^Disco$/,
+    );
+  });
+
+  it("can still be selected in the horizontal layout", () => {
+    render(
+      <CardThemeSelection
+        layout="horizontal"
+        theme="disco"
+        title="Disco"
+        selected
+      />,
+    );
+
+    expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("leaves the action out of the vertical layout", () => {
+    render(
+      <CardThemeSelection theme="disco" title="Disco" action="Modifier" />,
+    );
+
+    expect(screen.queryByText("Modifier")).not.toBeInTheDocument();
+    expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("is reachable and activable with the keyboard", async () => {
+    const onClick = jest.fn();
+    render(
+      <CardThemeSelection theme="disco" title="Disco" onClick={onClick} />,
+    );
+
+    await userEvent.tab();
+
+    expect(screen.getByRole("button")).toHaveFocus();
+
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps its own semantics when a caller spreads props", () => {
+    render(
+      <CardThemeSelection
+        theme="disco"
+        title="Disco"
+        selected
+        type="submit"
+        aria-pressed={false}
+      />,
+    );
+
+    const card = screen.getByRole("button");
+
+    expect(card).toHaveAttribute("type", "button");
+    expect(card).toHaveAttribute("aria-pressed", "true");
+  });
+});
