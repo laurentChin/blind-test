@@ -5,10 +5,9 @@ import ImageParticipant, {
   PARTICIPANT_IDS,
 } from "@design-systems/ImageParticipant/ImageParticipant";
 
-const COPY = {
-  player: { title: "Jouer", text: "Rejoins une partie" },
-  host: { title: "Animer", text: "Lance une partie" },
-};
+// The placeholders of the Figma component: the real wording belongs to the
+// screens, and a copy of it here would drift from them.
+const PLACEHOLDERS = { title: "Title", text: "Text" };
 
 // The cards are made for the dark background, at the 345px the node is drawn
 // at or less.
@@ -29,7 +28,7 @@ export default {
     text: { control: "text" },
     selected: { control: "boolean" },
   },
-  args: { ...COPY.player, image: <ImageParticipant participant="player" /> },
+  args: { ...PLACEHOLDERS, image: <ImageParticipant participant="player" /> },
   parameters: {
     docs: {
       description: {
@@ -52,10 +51,18 @@ export default {
 export const Player = {};
 
 export const Host = {
-  args: { ...COPY.host, image: <ImageParticipant participant="host" /> },
+  args: { image: <ImageParticipant participant="host" /> },
 };
 
 export const Selected = { args: { selected: true } };
+
+// Both lines wrap beside the image, which keeps its size.
+export const LongText = {
+  args: {
+    title: Array(4).fill("Title").join(" "),
+    text: Array(16).fill("Text").join(" "),
+  },
+};
 
 // The states of the Figma component, which a pointer or the keyboard would
 // otherwise have to bring about one at a time. The addon forces them on the
@@ -92,10 +99,12 @@ export const SingleSelection = {
   render: () => {
     const [chosen, setChosen] = useState("player");
 
-    return PARTICIPANT_IDS.map((participant) => (
+    // Numbered, so that the two buttons don't share one name.
+    return PARTICIPANT_IDS.map((participant, index) => (
       <CardGameSelection
         key={participant}
-        {...COPY[participant]}
+        {...PLACEHOLDERS}
+        title={`${PLACEHOLDERS.title} ${index + 1}`}
         image={<ImageParticipant participant={participant} />}
         selected={chosen === participant}
         onClick={() => setChosen(participant)}

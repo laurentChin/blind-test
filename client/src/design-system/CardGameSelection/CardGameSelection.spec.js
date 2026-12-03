@@ -11,8 +11,8 @@ const renderCard = (props) =>
   render(
     <CardGameSelection
       image={<ImageParticipant participant="host" />}
-      title="Animer"
-      text="Lance une partie"
+      title="Title"
+      text="Text"
       {...props}
     />,
   );
@@ -22,7 +22,7 @@ describe("CardGameSelection", () => {
     renderCard();
 
     expect(
-      screen.getByRole("button", { name: /Animer\s*Lance une partie/ }),
+      screen.getByRole("button", { name: /Title\s*Text/ }),
     ).toHaveAttribute("type", "button");
   });
 
@@ -31,8 +31,8 @@ describe("CardGameSelection", () => {
 
     const [title, text] = screen.getByRole("button").children[1].children;
 
-    expect(title).toHaveTextContent("Animer");
-    expect(text).toHaveTextContent("Lance une partie");
+    expect(title).toHaveTextContent("Title");
+    expect(text).toHaveTextContent("Text");
   });
 
   // A button only takes phrasing content: a heading or a paragraph in there
