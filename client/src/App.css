@@ -30,6 +30,18 @@
   box-sizing: border-box;
 }
 
+/* A centred screen (Figma: `Template/Screen`, centered) takes the whole
+   height `main` is given, and centres its content in it. */
+.App main:has(> .screen-centered) {
+  display: flex;
+  flex-direction: column;
+}
+
+.App main > .screen-centered {
+  flex-grow: 1;
+  justify-content: center;
+}
+
 .App-footer {
   display: flex;
   justify-content: center;

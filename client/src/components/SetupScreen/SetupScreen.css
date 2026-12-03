@@ -115,3 +115,40 @@
     padding-inline: var(--padding-screen-x-desktop);
   }
 }
+
+/* The logo's flight, from the splash screen to the screen under it.
+
+   `useSplashscreen` runs the change from "showing" to "leaving" in a view
+   transition. Before it, the splash screen's logo carries the name; after it,
+   the element the screen marks with `data-splash-logo-target` does, so the
+   browser moves one onto the other. Only one of them carries it at a time, or
+   the transition would be skipped. A screen with no target lets the logo fade
+   away instead. */
+.setup-screen[data-splash="showing"] .splashscreen-logo,
+.setup-screen:not([data-splash="showing"]) [data-splash-logo-target] {
+  view-transition-name: app-logo;
+}
+
+/* The flying logo stands for it: the one left in the splash screen would
+   otherwise fade out in place. */
+:root[data-view-transition="splash"]
+  .setup-screen[data-splash="leaving"]
+  .splashscreen-logo {
+  visibility: hidden;
+}
+
+/* The page itself is left live rather than cross-faded, so the tagline keeps
+   its fade and blur, and the screen its fade in. */
+:root[data-view-transition="splash"]::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-view-transition="splash"]::view-transition-new(root) {
+  animation: none;
+}
+
+:root[data-view-transition="splash"]::view-transition-group(app-logo) {
+  animation-duration: var(--splash-logo-duration);
+  /* Decelerate: off at full speed, slowing down as it lands. */
+  animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}

@@ -4,6 +4,7 @@ import {
   useSplashscreen,
   SPLASHSCREEN_DURATION,
   SPLASHSCREEN_FADE_DURATION,
+  splashLogoDuration,
 } from "@/hooks/useSplashscreen";
 
 const mockReducedMotion = (reduce) => {
@@ -69,5 +70,56 @@ describe("useSplashscreen", () => {
     const { result } = renderHook(() => useSplashscreen());
 
     expect(result.current.phase).toBe("showing");
+  });
+  describe("with view transitions", () => {
+    const root = document.documentElement;
+
+    beforeEach(() => {
+      document.startViewTransition = jest.fn((update) => {
+        update();
+        return { finished: Promise.resolve() };
+      });
+    });
+
+    afterEach(() => {
+      delete document.startViewTransition;
+      delete root.dataset.viewTransition;
+      root.style.removeProperty("--splash-logo-duration");
+    });
+
+    it("flies the logo 30% longer than both fades", () => {
+      expect(splashLogoDuration(SPLASHSCREEN_FADE_DURATION)).toBe(780);
+    });
+
+    it("moves the logo in a transition as the splash screen leaves", () => {
+      const { result } = renderHook(() => useSplashscreen());
+
+      act(() => jest.advanceTimersByTime(SPLASHSCREEN_DURATION));
+
+      expect(document.startViewTransition).toHaveBeenCalledTimes(1);
+      expect(result.current.phase).toBe("leaving");
+      expect(root.dataset.viewTransition).toBe("splash");
+      expect(root.style.getPropertyValue("--splash-logo-duration")).toBe(
+        `${splashLogoDuration(SPLASHSCREEN_FADE_DURATION)}ms`,
+      );
+    });
+
+    it("lets the screen's styles go once the transition is over", async () => {
+      renderHook(() => useSplashscreen());
+
+      await act(async () => jest.advanceTimersByTime(SPLASHSCREEN_DURATION));
+
+      expect(root.dataset.viewTransition).toBeUndefined();
+    });
+
+    it("runs no transition when the user asks for reduced motion", () => {
+      mockReducedMotion(true);
+      const { result } = renderHook(() => useSplashscreen());
+
+      act(() => jest.advanceTimersByTime(SPLASHSCREEN_DURATION));
+
+      expect(document.startViewTransition).not.toHaveBeenCalled();
+      expect(result.current.phase).toBe("leaving");
+    });
   });
 });

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { useNavigate } from "react-router-dom";
 
 import { CreateSession } from "@pages/CreateSession/CreateSession";
@@ -11,70 +11,118 @@ jest.mock("react-router-dom", () => ({
 
 jest.mock("@contexts/MusicProvider", () => ({
   getSelectedProvider: jest.fn().mockReturnValue(""),
-  useMusicProvider: jest.fn().mockReturnValue({
-    isAuthenticated: false,
-    login: jest.fn().mockResolvedValue(),
-  }),
+  useMusicProvider: jest.fn(),
 }));
 
 jest.mock("@components/ProviderSelect/ProviderSelect", () => ({
   // eslint-disable-next-line react/prop-types
-  ProviderSelect: ({ setProvider }) => (
-    <button data-testid="mock-provider-select" onClick={() => setProvider("spotify")}>
-      provider
-    </button>
+  ProviderSelect: ({ setProvider, onConnected }) => (
+    <>
+      <button
+        type="button"
+        data-testid="mock-provider-select"
+        onClick={() => setProvider("spotify")}
+      >
+        provider
+      </button>
+      <button
+        type="button"
+        data-testid="mock-provider-connected"
+        onClick={onConnected}
+      >
+        connected
+      </button>
+    </>
   ),
 }));
 
-jest.mock("@pages/CreateSession/ModeSelect", () => ({
-  // eslint-disable-next-line react/prop-types
-  ModeSelect: ({ onSelect }) => (
-    <button data-testid="mock-mode-select" onClick={() => onSelect("classic")}>
-      mode
-    </button>
-  ),
-}));
+const mockAuth = (isAuthenticated) =>
+  useMusicProvider.mockReturnValue({
+    isAuthenticated,
+    login: jest.fn().mockResolvedValue(isAuthenticated),
+  });
+
+const roleHeading = () =>
+  screen.queryByRole("heading", { level: 1, name: /Quel sera ton rôle/ });
 
 describe("<CreateSession />", () => {
+  const navigate = jest.fn();
+
+  beforeEach(() => {
+    useNavigate.mockReturnValue(navigate);
+    mockAuth(false);
+  });
+
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  it("should keep the mode step inert until the provider is authenticated", () => {
-    useMusicProvider.mockReturnValue({
-      isAuthenticated: false,
-      login: jest.fn().mockResolvedValue(),
-    });
+  it("asks for a music source first", () => {
+    render(<CreateSession />);
 
-    const { container } = render(<CreateSession />);
-    const [, modeStep] = container.querySelectorAll(".config-step");
-
-    expect(modeStep).toHaveAttribute("inert");
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "Connecte une source musicale",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("mock-provider-select")).toBeInTheDocument();
+    expect(roleHeading()).not.toBeInTheDocument();
   });
 
-  it("should unlock the mode step once authenticated", () => {
-    useMusicProvider.mockReturnValue({
-      isAuthenticated: true,
-      login: jest.fn().mockResolvedValue(),
-    });
-
+  it("marks its logo as where the splash screen's lands", () => {
     const { container } = render(<CreateSession />);
-    const [, modeStep] = container.querySelectorAll(".config-step");
 
-    expect(modeStep).not.toHaveAttribute("inert");
+    expect(
+      container.querySelector("[data-splash-logo-target]"),
+    ).toContainElement(screen.getByRole("img", { name: "C-KOI" }));
   });
 
-  it("should navigate to /create-session/<mode> when a mode tile is picked", () => {
-    useMusicProvider.mockReturnValue({
-      isAuthenticated: true,
-      login: jest.fn().mockResolvedValue(),
+  it("asks for a role once the source is connected", () => {
+    mockAuth(true);
+
+    render(<CreateSession />);
+
+    expect(roleHeading()).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("mock-provider-select"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("goes on to configure the game mode of the chosen role", () => {
+    mockAuth(true);
+    render(<CreateSession />);
+
+    fireEvent.click(screen.getByTestId("select-player-role-btn"));
+
+    expect(navigate).toHaveBeenCalledWith("/create-session/everybody-plays");
+  });
+
+  it("flies the logo into the configuration screen's top bar", () => {
+    mockAuth(true);
+    document.startViewTransition = jest.fn((callback) => {
+      expect(document.documentElement.dataset.viewTransition).toBe("top-bar");
+      callback();
+      return { finished: Promise.resolve() };
     });
-    const navigate = jest.fn();
-    useNavigate.mockReturnValue(navigate);
+    render(<CreateSession />);
 
-    const { getByTestId } = render(<CreateSession />);
-    fireEvent.click(getByTestId("mock-mode-select"));
+    fireEvent.click(screen.getByTestId("select-host-role-btn"));
 
+    expect(document.startViewTransition).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith("/create-session/classic");
+
+    delete document.startViewTransition;
+  });
+
+  it("goes back to the source step, and on with the connected source", () => {
+    mockAuth(true);
+    render(<CreateSession />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Changer de source" }));
+    expect(screen.getByTestId("mock-provider-select")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("mock-provider-connected"));
+    expect(roleHeading()).toBeInTheDocument();
   });
 });
