@@ -5,7 +5,7 @@ import { render, screen } from "@testing-library/react";
 
 import LogoMusicProvider, {
   MUSIC_PROVIDER_IDS,
-} from "@design-systems/LogoMusicProvider/LogoMusicProvider";
+} from "@design-system/LogoMusicProvider/LogoMusicProvider";
 
 describe("LogoMusicProvider", () => {
   it("exposes the four providers of the Figma component set", () => {

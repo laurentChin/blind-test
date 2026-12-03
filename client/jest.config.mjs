@@ -3,7 +3,7 @@ const aliases = {
   "@": "src",
   "@components": "src/components",
   "@contexts": "src/contexts",
-  "@design-systems": "src/design-system",
+  "@design-system": "src/design-system",
   "@helpers": "src/helpers",
   "@pages": "src/pages",
   "@styles": "src/styles",

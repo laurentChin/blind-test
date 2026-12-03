@@ -1,13 +1,13 @@
 import PropTypes from "prop-types";
 
-import ButtonIcon from "@design-systems/ButtonIcon/ButtonIcon";
-import LogoAppLockup from "@design-systems/LogoAppLockup/LogoAppLockup";
+import ButtonIcon from "@design-system/ButtonIcon/ButtonIcon";
+import LogoAppLockup from "@design-system/LogoAppLockup/LogoAppLockup";
 import LogoMusicProvider, {
   MUSIC_PROVIDER_IDS,
   MUSIC_PROVIDER_NAMES,
-} from "@design-systems/LogoMusicProvider/LogoMusicProvider";
+} from "@design-system/LogoMusicProvider/LogoMusicProvider";
 
-import "@design-systems/NavigationTopBar/NavigationTopBar.css";
+import "@design-system/NavigationTopBar/NavigationTopBar.css";
 
 // The icons the Figma component swaps between in its right-hand slot.
 const TOP_BAR_ACTION_ICONS = ["settings", "close"];

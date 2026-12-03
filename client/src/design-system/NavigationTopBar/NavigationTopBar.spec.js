@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import NavigationTopBar, {
   TOP_BAR_ACTION_ICONS,
-} from "@design-systems/NavigationTopBar/NavigationTopBar";
+} from "@design-system/NavigationTopBar/NavigationTopBar";
 
 const settings = (props) => ({
   icon: "settings",

@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 
-import LogoApp, { APP_NAME } from "@design-systems/LogoApp/LogoApp";
+import LogoApp, { APP_NAME } from "@design-system/LogoApp/LogoApp";
 
 describe("LogoApp", () => {
   it("is named after the app", () => {
