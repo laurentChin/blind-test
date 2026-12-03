@@ -1,9 +1,9 @@
 import PropTypes from "prop-types";
 
-import hostImage from "@design-systems/ImageParticipant/assets/host.webp";
-import playerImage from "@design-systems/ImageParticipant/assets/player.webp";
+import hostImage from "@design-system/ImageParticipant/assets/host.webp";
+import playerImage from "@design-system/ImageParticipant/assets/player.webp";
 
-import "@design-systems/ImageParticipant/ImageParticipant.css";
+import "@design-system/ImageParticipant/ImageParticipant.css";
 
 // One entry per `Role` variant of the Figma component set. The round crop is
 // baked into the asset, so the component only has to size it.

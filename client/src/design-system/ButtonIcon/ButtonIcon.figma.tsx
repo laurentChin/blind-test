@@ -1,5 +1,5 @@
 import figma from "@figma/code-connect";
-import ButtonIcon from "@design-systems/ButtonIcon/ButtonIcon";
+import ButtonIcon from "@design-system/ButtonIcon/ButtonIcon";
 
 figma.connect(
   ButtonIcon,

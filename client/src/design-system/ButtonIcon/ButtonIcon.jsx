@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 
-import Icon, { ICON_NAMES } from "@design-systems/Icon/Icon";
+import Icon, { ICON_NAMES } from "@design-system/Icon/Icon";
 
-import "@design-systems/ButtonIcon/ButtonIcon.css";
+import "@design-system/ButtonIcon/ButtonIcon.css";
 
 // The `Style` variants of the Figma component: the color of the icon, and so
 // of the veil drawn behind it, for a dark or a light background.

@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 
-import Icon from "@design-systems/Icon/Icon";
+import Icon from "@design-system/Icon/Icon";
 
-import "@design-systems/CardThemeSelectionSeeMore/CardThemeSelectionSeeMore.css";
+import "@design-system/CardThemeSelectionSeeMore/CardThemeSelectionSeeMore.css";
 
 /**
  * The card that closes the grid of themes and gives access to the others

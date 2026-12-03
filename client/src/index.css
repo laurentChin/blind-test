@@ -3,4 +3,4 @@
 @import "@styles/base.css";
 /* The design-system tokens. The legacy file above declares none of their
    names, so these are the only values for them. */
-@import "@design-systems/tokens/index.css";
+@import "@design-system/tokens/index.css";

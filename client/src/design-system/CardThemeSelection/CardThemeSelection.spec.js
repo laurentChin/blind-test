@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import CardThemeSelection from "@design-systems/CardThemeSelection/CardThemeSelection";
+import CardThemeSelection from "@design-system/CardThemeSelection/CardThemeSelection";
 
 describe("CardThemeSelection", () => {
   it("is a button named after its title", () => {

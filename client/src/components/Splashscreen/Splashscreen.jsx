@@ -1,4 +1,4 @@
-import LogoAppLockup from "@design-systems/LogoAppLockup/LogoAppLockup";
+import LogoAppLockup from "@design-system/LogoAppLockup/LogoAppLockup";
 
 import "@components/Splashscreen/Splashscreen.css";
 

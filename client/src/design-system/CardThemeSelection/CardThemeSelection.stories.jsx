@@ -2,8 +2,8 @@ import { useState } from "react";
 
 import CardThemeSelection, {
   LAYOUTS,
-} from "@design-systems/CardThemeSelection/CardThemeSelection";
-import { THEME_IDS } from "@design-systems/ImageTheme/ImageTheme";
+} from "@design-system/CardThemeSelection/CardThemeSelection";
+import { THEME_IDS } from "@design-system/ImageTheme/ImageTheme";
 
 const TITLES = {
   default: "Thème",

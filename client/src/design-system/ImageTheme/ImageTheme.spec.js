@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import ImageTheme, {
   THEME_IDS,
   THEME_SIZES,
-} from "@design-systems/ImageTheme/ImageTheme";
+} from "@design-system/ImageTheme/ImageTheme";
 
 describe("ImageTheme", () => {
   it("holds the twelve themes of the Figma component set", () => {

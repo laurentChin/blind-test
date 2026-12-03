@@ -9,11 +9,11 @@
    src/index.css, beside the legacy styles/tokens.css, which declares no name
    defined here. */
 
-@import "@design-systems/tokens/colors.css";
-@import "@design-systems/tokens/typography.css";
-@import "@design-systems/tokens/spacing.css";
-@import "@design-systems/tokens/radius.css";
-@import "@design-systems/tokens/borders.css";
-@import "@design-systems/tokens/shadows.css";
-@import "@design-systems/tokens/gradients.css";
-@import "@design-systems/tokens/sizes.css";
+@import "@design-system/tokens/colors.css";
+@import "@design-system/tokens/typography.css";
+@import "@design-system/tokens/spacing.css";
+@import "@design-system/tokens/radius.css";
+@import "@design-system/tokens/borders.css";
+@import "@design-system/tokens/shadows.css";
+@import "@design-system/tokens/gradients.css";
+@import "@design-system/tokens/sizes.css";

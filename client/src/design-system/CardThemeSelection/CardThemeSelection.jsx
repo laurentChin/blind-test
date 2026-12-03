@@ -1,8 +1,8 @@
 import PropTypes from "prop-types";
 
-import ImageTheme, { THEME_IDS } from "@design-systems/ImageTheme/ImageTheme";
+import ImageTheme, { THEME_IDS } from "@design-system/ImageTheme/ImageTheme";
 
-import "@design-systems/CardThemeSelection/CardThemeSelection.css";
+import "@design-system/CardThemeSelection/CardThemeSelection.css";
 
 // One entry per `Layout` variant of the Figma component set, with the step of
 // the image scale its theme is drawn at.

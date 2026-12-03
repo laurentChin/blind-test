@@ -1,5 +1,5 @@
-import { MUSIC_PROVIDER_IDS } from "@design-systems/LogoMusicProvider/LogoMusicProvider";
-import NavigationTopBar from "@design-systems/NavigationTopBar/NavigationTopBar";
+import { MUSIC_PROVIDER_IDS } from "@design-system/LogoMusicProvider/LogoMusicProvider";
+import NavigationTopBar from "@design-system/NavigationTopBar/NavigationTopBar";
 
 const action = (icon, label) => ({ icon, label, onClick: () => {} });
 

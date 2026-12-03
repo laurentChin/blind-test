@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import figma from "@figma/code-connect";
-import CardGameSelection from "@design-systems/CardGameSelection/CardGameSelection";
+import CardGameSelection from "@design-system/CardGameSelection/CardGameSelection";
 
 figma.connect(
   CardGameSelection,

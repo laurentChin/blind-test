@@ -1,5 +1,5 @@
 import figma from "@figma/code-connect";
-import CardThemeSelection from "@design-systems/CardThemeSelection/CardThemeSelection";
+import CardThemeSelection from "@design-system/CardThemeSelection/CardThemeSelection";
 
 figma.connect(
   CardThemeSelection,
