@@ -1,36 +1,43 @@
 import React, { useEffect } from "react";
 import PropTypes from "prop-types";
-import { SiSpotify, SiApplemusic } from "react-icons/si";
 
+import CardMusicSelection from "@design-system/CardMusicSelection/CardMusicSelection";
 import { MUSIC_PROVIDERS, setSelectedProvider } from "@contexts/MusicProvider";
 import { preload as preloadAppleMusic } from "@contexts/AppleMusic";
 
 import "@components/ProviderSelect/ProviderSelect.css";
 
+// The providers the app can play from today. The design system draws Deezer
+// and YouTube Music too: they join this list once a context backs them.
 const PROVIDERS = [
-  {
-    id: MUSIC_PROVIDERS.SPOTIFY,
-    testId: "select-spotify-btn",
-    label: "Spotify",
-    icon: SiSpotify,
-    color: "#1ED760",
-  },
-  {
-    id: MUSIC_PROVIDERS.APPLE_MUSIC,
-    testId: "select-apple-music-btn",
-    label: "Apple Music",
-    icon: SiApplemusic,
-    color: "#FA243C",
-  },
+  { id: MUSIC_PROVIDERS.SPOTIFY, testId: "select-spotify-btn" },
+  { id: MUSIC_PROVIDERS.APPLE_MUSIC, testId: "select-apple-music-btn" },
 ];
 
-const ProviderSelect = ({ provider, setProvider, isAuthenticated }) => {
+/**
+ * The music sources, one `Card/Music selection` each.
+ *
+ * Picking a source signs in to it (see `useProviderAuth`). Picking it again
+ * goes on with it once it is connected — `onConnected` — or, while it isn't,
+ * lets it go, so a sign-in that was dismissed can be started over.
+ */
+const ProviderSelect = ({
+  provider,
+  setProvider,
+  isAuthenticated,
+  onConnected,
+}) => {
   useEffect(() => {
     preloadAppleMusic();
   }, []);
 
-  const toggleProvider = (id) => {
-    if (provider === id && !isAuthenticated) {
+  const pick = (id) => {
+    if (provider === id) {
+      if (isAuthenticated) {
+        onConnected?.();
+        return;
+      }
+
       setSelectedProvider("");
       setProvider("");
       return;
@@ -42,23 +49,14 @@ const ProviderSelect = ({ provider, setProvider, isAuthenticated }) => {
 
   return (
     <div className="provider-grid">
-      {PROVIDERS.map(({ id, testId, label, icon: Icon, color }) => (
-        <button
+      {PROVIDERS.map(({ id, testId }) => (
+        <CardMusicSelection
           key={id}
-          type="button"
+          provider={id}
           data-testid={testId}
-          className="provider-tile"
-          style={{ "--provider-color": color }}
-          aria-pressed={provider === id}
-          disabled={isAuthenticated && provider === id}
-          onClick={() => toggleProvider(id)}
-        >
-          <Icon className="provider-icon" aria-hidden="true" />
-          <span>{label}</span>
-          {isAuthenticated && provider === id && (
-            <span className="provider-status">Connected</span>
-          )}
-        </button>
+          selected={provider === id}
+          onClick={() => pick(id)}
+        />
       ))}
     </div>
   );
@@ -68,6 +66,7 @@ ProviderSelect.propTypes = {
   provider: PropTypes.string,
   setProvider: PropTypes.func.isRequired,
   isAuthenticated: PropTypes.bool,
+  onConnected: PropTypes.func,
 };
 
 export { ProviderSelect };

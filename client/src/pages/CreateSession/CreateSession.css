@@ -1,8 +1,134 @@
+/* The first steps of a new game (mockup: `Template/Screen`, centered). */
+
 .CreateSession {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-5);
-  max-width: var(--content-max-width);
-  margin: 0 auto;
+  gap: var(--gap-xl);
+  padding-block: var(--padding-screen-centered);
+  text-align: center;
+}
+
+/* The mockup's 100px. A logo sets no size of its own: its host does. */
+.create-session-logo {
+  inline-size: 100px;
+}
+
+/* Stretched rather than centred: the provider grid fills its row with as
+   many tiles as fit, so it needs the full width to lay them side by side. */
+.create-session-step {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gap-xl);
+  inline-size: 100%;
+}
+
+.create-session-step > :is(.role-select, .provider-grid) {
+  justify-content: center;
+}
+
+.create-session-heading {
+  margin: 0;
+  font: var(--font-heading-xl-mobile);
+  color: var(--color-text-on-dark);
+}
+
+/* The heading and its subtitle, closer to each other than to the rest. */
+.create-session-titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  margin: 0;
+}
+
+.create-session-hint {
+  margin: 0;
+  font: var(--font-body-lg);
+  color: var(--color-text-on-dark);
+}
+
+.create-session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap-md);
+}
+
+@media (width >= 1024px) {
+  .create-session-heading {
+    font: var(--font-heading-xl-desktop);
+  }
+}
+
+/* From the role step to the configuration screen, whose top bar
+   (`Navigation/Top bar`) holds the logo in its horizontal lockup.
+
+   `openConfiguration` runs the navigation in a view transition named
+   "top-bar". The mark of this page's lockup and the one of the top bar share
+   a name, so the browser flies one onto the other; the name under it here
+   fades out with the page, and the one of the top bar fades in once the mark
+   is nearly there. The selectors reach into the lockup's own classes: the
+   transition is this flow's, not the design system's. */
+:root[data-view-transition="top-bar"] {
+  --top-bar-logo-duration: 780ms;
+}
+
+/* The splash screen's landing spot: the whole lockup is not what flies. One
+   class more than the rule that names it in SetupScreen.css, so it wins
+   whatever the order the two stylesheets load in. */
+:root[data-view-transition="top-bar"] .CreateSession [data-splash-logo-target] {
+  view-transition-name: none;
+}
+
+:root[data-view-transition="top-bar"] .create-session-logo .logo-app,
+:root[data-view-transition="top-bar"] .navigation-top-bar-logo .logo-app {
+  view-transition-name: top-bar-logo;
+}
+
+:root[data-view-transition="top-bar"]
+  .navigation-top-bar-logo
+  .logo-app-lockup-wordmark {
+  view-transition-name: top-bar-wordmark;
+}
+
+:root[data-view-transition="top-bar"]::view-transition-group(top-bar-logo) {
+  animation-duration: var(--top-bar-logo-duration);
+  /* Decelerate, like the splash screen's flight. */
+  animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+:root[data-view-transition="top-bar"]::view-transition-new(top-bar-wordmark) {
+  animation: top-bar-wordmark-in calc(var(--top-bar-logo-duration) / 2) ease-out
+    calc(var(--top-bar-logo-duration) / 2) both;
+}
+
+/* The pages swap more gently than the browser's 250ms cross-fade, slowly
+   enough for the screen to land with the logo rather than ahead of it.
+
+   Both captures hold the backdrop, the same on both pages: fading one out
+   while the other fades in would dim it in between. So the role step stays
+   as it is underneath, and the configuration screen fades in over it, mixed
+   normally rather than added up as the browser's cross-fade does. */
+:root[data-view-transition="top-bar"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-view-transition="top-bar"]::view-transition-new(root) {
+  animation: top-bar-page-in calc(var(--top-bar-logo-duration) * 0.8)
+    ease-in-out calc(var(--top-bar-logo-duration) * 0.1) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes top-bar-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes top-bar-wordmark-in {
+  from {
+    opacity: 0;
+  }
 }
