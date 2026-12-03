@@ -31,7 +31,7 @@
 .drag-handle {
   flex-shrink: 0;
   font-size: 1.25rem;
-  color: var(--color-text-muted);
+  color: var(--color-text-dimmed);
   cursor: grab;
 }
 

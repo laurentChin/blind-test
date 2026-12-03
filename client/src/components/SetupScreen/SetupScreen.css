@@ -1,0 +1,117 @@
+/* Layout of the game-setup screens.
+
+   The halos and the blur of the splash screen's exit are the only raw values:
+   decoration drawn in the mockup at fixed sizes, positions and blurs — like
+   the logo, not systemic elements. The halos' colors come from the tokens, so
+   a palette change still reaches them.
+
+   The backdrop, the splash screen and the content share one grid cell, so the
+   splash screen sits over the content without taking it out of the flow. */
+
+.setup-screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: "screen" minmax(100dvh, auto) / 100%;
+  background-color: var(--color-background-default);
+  color: var(--color-text-on-dark);
+}
+
+.setup-screen > * {
+  grid-area: screen;
+}
+
+/* Fixed to the viewport: the halos stay where the mockup puts them however
+   long the screen scrolls. */
+.setup-screen-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.setup-screen-halo {
+  position: absolute;
+  inset-inline-start: var(--halo-x);
+  inset-block-start: var(--halo-y);
+  inline-size: var(--halo-width);
+  block-size: var(--halo-height);
+  border-radius: var(--radius-full);
+  background-color: var(--halo-color);
+  opacity: var(--halo-opacity, 1);
+  filter: blur(var(--halo-blur));
+  rotate: var(--halo-rotation);
+}
+
+.setup-screen-halo[data-color="secondary"] {
+  --halo-color: var(--color-brand-secondary);
+  --halo-x: 44%;
+  --halo-y: -10%;
+  --halo-width: 58px;
+  --halo-height: 1090px;
+  --halo-blur: 62px;
+  --halo-rotation: -66deg;
+  --halo-opacity: 0.9;
+}
+
+.setup-screen-halo[data-color="tertiary"] {
+  --halo-color: var(--color-brand-tertiary);
+  --halo-x: 78%;
+  --halo-y: -34%;
+  --halo-width: 368px;
+  --halo-height: 588px;
+  --halo-blur: 160px;
+  --halo-rotation: -61deg;
+}
+
+.setup-screen-halo[data-color="primary"] {
+  --halo-color: var(--color-brand-primary);
+  --halo-x: 4%;
+  --halo-y: 64%;
+  --halo-width: 284px;
+  --halo-height: 454px;
+  --halo-blur: 110px;
+  --halo-rotation: -61deg;
+}
+
+/* The splash screen stays centred in the viewport, whatever the height of
+   the content under it. */
+.setup-screen-splash {
+  position: sticky;
+  inset-block-start: 0;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: var(--padding-screen-centered) var(--padding-screen-x-mobile);
+  box-sizing: border-box;
+  transition-property: opacity, filter;
+  transition-duration: var(--setup-screen-fade-duration);
+  transition-timing-function: ease-in;
+}
+
+.setup-screen[data-splash="leaving"] .setup-screen-splash {
+  opacity: 0;
+  filter: blur(16px);
+}
+
+/* Invisible under the splash screen; fades in once it has faded out. */
+.setup-screen-content {
+  min-inline-size: 0;
+  transition: opacity var(--setup-screen-fade-duration) ease-out;
+}
+
+.setup-screen[data-splash="showing"] .setup-screen-content {
+  opacity: 0;
+}
+
+.setup-screen[data-splash="leaving"] .setup-screen-content {
+  opacity: 0;
+}
+
+@media (width >= 1024px) {
+  .setup-screen-splash {
+    padding-inline: var(--padding-screen-x-desktop);
+  }
+}

@@ -8,9 +8,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  width: calc(100vw - (var(--space-4) * 2));
+  width: calc(100vw - (var(--space-16) * 2));
   max-width: var(--content-max-width);
-  margin: 0 auto var(--space-4);
+  margin: 0 auto var(--space-16);
 }
 
 .Session-progress-bar {
@@ -45,7 +45,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
+  color: var(--color-text-dimmed);
 }
 
 .Session-challenge-button {
@@ -54,7 +54,7 @@
      measured from the real viewport edges), this button is a normal flow
      child of the padded <main> — 100vw there ignored that padding and
      overflowed past it, forcing a horizontal scrollbar on mobile. */
-  width: calc(100vw - (var(--space-4) * 2));
+  width: calc(100vw - (var(--space-16) * 2));
   max-width: var(--content-max-width);
   height: calc(100dvh / 3 * 2);
   max-height: 980px;
@@ -72,7 +72,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-16);
 
   @supports (color: contrast-color(red)) {
     color: contrast-color(var(--player-color));
@@ -193,7 +193,7 @@
   /* Same fix as .Session-challenge-button above: a normal flow child of the
      padded <main>, so 100vw (the real viewport width) overflowed past that
      padding and forced a horizontal scrollbar on mobile. */
-  width: calc(100vw - (var(--space-4) * 2));
+  width: calc(100vw - (var(--space-16) * 2));
   max-width: var(--content-max-width);
   min-height: calc(100dvh / 3 * 2);
   max-height: 980px;
@@ -201,8 +201,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
-  padding: var(--space-4);
+  gap: var(--space-16);
+  padding: var(--space-16);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
   border: 1px solid var(--color-surface-border);
@@ -304,7 +304,7 @@
 }
 
 .final-score-card h2 {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-16);
   font-family: var(--font-display);
 }
 
@@ -315,7 +315,7 @@
 
 .dialog-challenger-name {
   margin: 0;
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-16) var(--space-6);
   border-radius: var(--radius-md);
   border: 1px solid var(--player-color);
   background-color: var(--player-color);
@@ -334,7 +334,7 @@
 
 .Session-leave-button {
   display: block;
-  margin: var(--space-4) auto 0 auto;
+  margin: var(--space-16) auto 0 auto;
 }
 
 .challenger-list-trigger {

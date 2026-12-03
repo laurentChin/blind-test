@@ -116,13 +116,11 @@ size and wrong at every other, and those proportions are part of the logo. Sizin
 that layout is what the `--logo-app-inline-size` / `--logo-app-block-size` custom properties on
 `LogoApp` are for; nothing else sets them.
 
-[`.storybook/preview.js`](../../.storybook/preview.js) imports `tokens/index.css` last, so the
-stories render with them. The app doesn't import them yet, and does not need to while no screen
-consumes a design-system component: the current [`styles/tokens.css`](../styles/tokens.css) holds
-several of the same names with different values (`--space-4` is `4px` here and `1rem` there, plus
-`--radius-sm/md`, `--font-size-*`, `--color-text-muted`, `--radius-full`), so both files loaded at
-once would restyle screens already in production. Retire the old file as the pages migrate, then
-wire `tokens/index.css` in above the components.
+The app loads `tokens/index.css` from [`index.css`](../index.css), on `:root`, beside the legacy
+[`styles/tokens.css`](../styles/tokens.css) that the screens not yet migrated still use. The design
+system wins: a name both files would define lives here only, and the legacy one is deleted —
+`--space-4/8`, `--radius-sm/md/full` and `--color-text-muted` went that way, and the legacy screens
+that used them now take the design-system values. Never add to the legacy file a name defined here.
 
 ## Rules
 
@@ -145,9 +143,6 @@ Everything in [`CLAUDE.md`](../../../CLAUDE.md) applies; the points that matter 
 
 Components are showcased in [Storybook](https://storybook.js.org) (`.storybook/`), which loads every
 `design-system/**/*.stories.jsx` and the app's global stylesheet (fonts, tokens, base styles).
-It also loads [`.storybook/fonts.css`](../../.storybook/fonts.css), the Montserrat and Montserrat
-Alternates the typography tokens name: the app still serves the legacy families, so without that
-file the components here render in a fallback. Drop it once the app serves them.
 
 ```bash
 yarn storybook        # dev server on http://localhost:6006
@@ -283,6 +278,10 @@ of the asset in [`Icon/assets`](Icon/assets).
 Page-level layouts in Figma, not design-system components. They are assembled in
 [`client/src/pages`](../pages) from the components above; listed here only to keep the mapping with
 Figma complete.
+
+The backdrop of the game-setup screens (default background and three brand halos) lives in
+[`components/SetupScreen`](../components/SetupScreen), first used by the splash screen; the game
+screens get a backdrop of their own.
 
 | Template | Figma name          | Breakpoints     | Status |
 | -------- | ------------------- | --------------- | ------ |

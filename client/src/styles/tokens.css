@@ -1,5 +1,11 @@
-/* Design tokens — the single source of truth for color, spacing, type, motion.
-   Components consume these custom properties; they never hardcode raw values. */
+/* Legacy design tokens, for the screens not yet built from the design system.
+   Components consume these custom properties; they never hardcode raw values.
+
+   The design-system tokens (design-system/tokens) win: a name both define is
+   declared there only, so --space-4/8, --radius-sm/md/full and
+   --color-text-muted are gone from here. The legacy screens now use
+   --space-16 / --space-48 (the same 1rem / 3rem) and --color-text-dimmed
+   below. Do not add a name the design system already has. */
 
 :root {
   /* Raw palette (do not use directly in components — go through the semantic
@@ -27,7 +33,9 @@
 
   /* Text */
   --color-text: color-mix(in srgb, var(--palette-white) 90%, var(--palette-indigo-dye) 10%);
-  --color-text-muted: color-mix(in srgb, var(--palette-white) 75%, transparent);
+  /* Secondary text on the dark legacy screens. Not --color-text-muted: the
+     design system has that name, for light backgrounds only. */
+  --color-text-dimmed: color-mix(in srgb, var(--palette-white) 75%, transparent);
 
   /* Action roles */
   --color-accent: var(--palette-sunglow);
@@ -43,16 +51,11 @@
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
-  --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
-  --space-8: 3rem;
 
   /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 8px;
   --radius-lg: 16px;
-  --radius-full: 999px;
 
   /* Shadows */
   --shadow-sm: 0 1px 2px color-mix(in srgb, black 25%, transparent);
