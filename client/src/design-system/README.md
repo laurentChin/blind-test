@@ -221,13 +221,15 @@ of the asset in [`Icon/assets`](Icon/assets).
 
 ### Cards
 
+`Card/Text content` has no component of its own: only `Card/Game selection` uses it, which renders
+its title and text itself.
+
 | Component                 | Figma name                      | Variants / states               | Status |
 | ------------------------- | ------------------------------- | ------------------------------- | ------ |
 | CardLogoContainer         | `Card/Logo container`           | —                               | ⬜     |
-| CardTextContent           | `Card/Text content`             | —                               | ⬜     |
 | CardMusicSelection        | `Card/Music selection`          | selected                        | ✅     |
 | CardMusicSelectionLabel   | `Card/Music selection/Label`    | —                               | ⬜     |
-| CardGameSelection         | `Card/Game selection`           | selected                        | ⬜     |
+| CardGameSelection         | `Card/Game selection`           | selected                        | ✅     |
 | CardThemeSelection        | `Card/Theme selection`          | vertical, horizontal × selected | ⬜     |
 | CardThemeSelectionSeeMore | `Card/Theme selection see more` | selected                        | ⬜     |
 
