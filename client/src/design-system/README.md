@@ -25,7 +25,8 @@ design-system/
 ```
 
 A component's images go in its own `assets/` folder, all in the same format and all at the same
-size — twice the size the component renders them at, so they stay sharp on a dense screen.
+size — twice the size the component renders them at, so they stay sharp on a dense screen
+(`ImageParticipant`'s are kept as exported, three times that size).
 
 The logo assets are the exception: vectors, so one file covers every size. There are two, the mark
 and the wordmark, and the lockup is composed from them rather than exported flat. The mark comes
@@ -215,13 +216,15 @@ of the asset in [`Icon/assets`](Icon/assets).
 
 ### Cards
 
+`Card/Text content` has no component of its own: only `Card/Game selection` uses it, which renders
+its title and text itself.
+
 | Component                 | Figma name                      | Variants / states               | Status |
 | ------------------------- | ------------------------------- | ------------------------------- | ------ |
 | CardLogoContainer         | `Card/Logo container`           | —                               | ⬜     |
-| CardTextContent           | `Card/Text content`             | —                               | ⬜     |
 | CardMusicSelection        | `Card/Music selection`          | selected                        | ✅     |
 | CardMusicSelectionLabel   | `Card/Music selection/Label`    | —                               | ⬜     |
-| CardGameSelection         | `Card/Game selection`           | selected                        | ⬜     |
+| CardGameSelection         | `Card/Game selection`           | selected                        | ✅     |
 | CardThemeSelection        | `Card/Theme selection`          | vertical, horizontal × selected | ⬜     |
 | CardThemeSelectionSeeMore | `Card/Theme selection see more` | selected                        | ⬜     |
 
@@ -258,12 +261,11 @@ of the asset in [`Icon/assets`](Icon/assets).
 
 ### Images
 
-| Component   | Figma name      | Variants / states                                                                                                         | Status |
-| ----------- | --------------- | ------------------------------------------------------------------------------------------------------------------------- | ------ |
-| ImagePlayer | `Image/Player`  | —                                                                                                                         | ⬜     |
-| ImageHost   | `Image/Host`    | —                                                                                                                         | ⬜     |
-| ImageTheme  | `Image/Theme`   | 12 themes (default, Disney, disco, 80/90s, TV series, film music, French variety, rap, electro, rock, summer hit, reggae) | ⬜     |
-| ImageQrCode | `Image/QR code` | —                                                                                                                         | ⬜     |
+| Component        | Figma name          | Variants / states                                                                                                         | Status |
+| ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------ |
+| ImageParticipant | `Image/Participant` | 2 roles (player, host)                                                                                                    | ✅     |
+| ImageTheme       | `Image/Theme`       | 12 themes (default, Disney, disco, 80/90s, TV series, film music, French variety, rap, electro, rock, summer hit, reggae) | ⬜     |
+| ImageQrCode      | `Image/QR code`     | —                                                                                                                         | ⬜     |
 
 ### Logos
 

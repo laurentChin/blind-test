@@ -1,0 +1,92 @@
+/* Card/Game selection.
+
+   A round image beside a title and a text, on a white surface. Figma draws the
+   node 345 × 162: the parent gives the card its width, and the height is the
+   image between two paddings.
+
+   Hover, pressed and focus are states of the button, so they live here as
+   pseudo-classes; `selected` arrives as aria-pressed. */
+
+.card-game-selection {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+  inline-size: 100%;
+  padding: var(--padding-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background-surface);
+  /* The halo the cards wear on the dark background. */
+  box-shadow: var(--shadow-card-default);
+  cursor: pointer;
+}
+
+.card-game-selection-image {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--image-size-xl);
+  block-size: var(--image-size-xl);
+}
+
+/* Figma's `Card/Text content`, which no other component uses. */
+.card-game-selection-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  min-inline-size: 0;
+  color: var(--color-text-on-light);
+  text-align: start;
+  /* A word longer than the card wraps rather than widening it. */
+  overflow-wrap: anywhere;
+}
+
+.card-game-selection-title {
+  font: var(--font-heading-md);
+}
+
+.card-game-selection-text {
+  font: var(--font-body-md);
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   card tapped. */
+@media (hover: hover) {
+  .card-game-selection:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* Selected and focus are drawn alike in Figma: a cyan ring in the place of the
+   halo. It sits inside the edge, so the card keeps its size, and an outline
+   survives forced-colors modes, which drop shadows. */
+.card-game-selection[aria-pressed="true"],
+.card-game-selection:focus-visible {
+  box-shadow: none;
+  outline: var(--border-width-selected) solid var(--color-brand-secondary);
+  outline-offset: calc(var(--border-width-selected) * -1);
+}
+
+/* A selected card keeps an answer to the pointer, which the node doesn't
+   draw: the halo comes back around the ring. */
+@media (hover: hover) {
+  .card-game-selection[aria-pressed="true"]:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* Nor does it draw focus on a selected card, which already wears the ring:
+   without the halo, a keyboard user would not see where they are. */
+.card-game-selection[aria-pressed="true"]:focus-visible {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Pressed comes last and casts no shadow at all, which is what makes the card
+   read as pushed in. The second selector outranks the halos a selected card
+   gets from the pointer or the keyboard. */
+.card-game-selection:active,
+.card-game-selection[aria-pressed="true"]:active {
+  background-color: var(--color-background-surface-pressed);
+  box-shadow: none;
+}

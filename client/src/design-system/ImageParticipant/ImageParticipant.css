@@ -1,0 +1,14 @@
+/* Image/Participant.
+
+   The circle and its transparent surround are baked into the asset: the
+   component only sizes it. The assets are three times that size, as
+   exported. */
+
+.image-participant {
+  display: block;
+  /* In a flex row — the game card — the image keeps its size. */
+  flex: none;
+  inline-size: var(--image-size-xl);
+  block-size: var(--image-size-xl);
+  object-fit: contain;
+}
