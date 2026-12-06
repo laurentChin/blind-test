@@ -225,7 +225,7 @@ its title and text itself.
 | CardMusicSelection        | `Card/Music selection`          | selected                        | ✅     |
 | CardMusicSelectionLabel   | `Card/Music selection/Label`    | —                               | ⬜     |
 | CardGameSelection         | `Card/Game selection`           | selected                        | ✅     |
-| CardThemeSelection        | `Card/Theme selection`          | vertical, horizontal × selected | ⬜     |
+| CardThemeSelection        | `Card/Theme selection`          | vertical, horizontal × selected | ✅     |
 | CardThemeSelectionSeeMore | `Card/Theme selection see more` | selected                        | ✅     |
 
 ### Navigation
@@ -264,7 +264,7 @@ its title and text itself.
 | Component        | Figma name          | Variants / states                                                                                                         | Status |
 | ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------ |
 | ImageParticipant | `Image/Participant` | 2 roles (player, host)                                                                                                    | ✅     |
-| ImageTheme       | `Image/Theme`       | 12 themes (default, Disney, disco, 80/90s, TV series, film music, French variety, rap, electro, rock, summer hit, reggae) | ⬜     |
+| ImageTheme       | `Image/Theme`       | 12 themes (default, Disney, disco, 80/90s, TV series, film music, French variety, rap, electro, rock, summer hit, reggae) | ✅     |
 | ImageQrCode      | `Image/QR code`     | —                                                                                                                         | ⬜     |
 
 ### Logos
