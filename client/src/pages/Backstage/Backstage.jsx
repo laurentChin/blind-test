@@ -1,10 +1,13 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { NavLink, Route, Routes } from "react-router-dom";
 
 import { useToast } from "@components/Toast/Toast";
 import { authClient, ROLE } from "@pages/Backstage/authClient";
 import { SignIn } from "@pages/Backstage/SignIn";
 import { Users } from "@pages/Backstage/Users";
+import { Themes } from "@pages/Backstage/Themes";
+import { Theme } from "@pages/Backstage/Theme";
 
 import "@pages/Backstage/Backstage.css";
 
@@ -41,7 +44,7 @@ Account.propTypes = {
 };
 
 // What is shown follows the session's role for comfort only: the server is
-// what refuses the user list and the promotions to anyone else.
+// what refuses the user list, the promotions and the themes to anyone else.
 const Content = () => {
   const { data: session, isPending, error } = authClient.useSession();
 
@@ -63,7 +66,20 @@ const Content = () => {
     <>
       <Account user={session.user} />
       {session.user.role === ROLE.ADMINISTRATOR ? (
-        <Users />
+        <>
+          <nav className="Backstage-nav" aria-label="Backstage">
+            <NavLink to="/backstage" end>
+              Users
+            </NavLink>
+            <NavLink to="/backstage/themes">Themes</NavLink>
+          </nav>
+          <Routes>
+            <Route index element={<Users />} />
+            <Route path="themes" element={<Themes />} />
+            <Route path="themes/new" element={<Theme />} />
+            <Route path="themes/:id" element={<Theme />} />
+          </Routes>
+        </>
       ) : (
         <p role="alert">
           The backstage is reserved for administrators. Ask one of them to

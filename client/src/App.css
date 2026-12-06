@@ -4,23 +4,6 @@
   flex-direction: column;
 }
 
-.App-header {
-  box-sizing: border-box;
-  height: 3rem;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-16);
-  background-color: var(--color-canvas-deep);
-}
-
-.App-brand {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--font-size-lg);
-  text-decoration: none;
-  color: var(--color-accent);
-}
-
 .App main {
   flex: 1;
   width: 100%;

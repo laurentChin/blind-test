@@ -32,15 +32,7 @@ const Backstage = lazy(() => import("@pages/Backstage/Backstage"));
 // `header` replaces the default bar; `null` leaves the screen without one.
 const AppShell = ({ header }) => (
   <div className="App">
-    {header === undefined ? (
-      <header className="App-header">
-        <Link className="App-brand" to="/">
-          C-KOI
-        </Link>
-      </header>
-    ) : (
-      header
-    )}
+    {header === undefined ? <NavigationTopBar /> : header}
     <main>
       <Outlet />
     </main>
@@ -121,7 +113,7 @@ function App() {
             <Route path="/board/:uuid" element={<Board />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route
-              path="/backstage"
+              path="/backstage/*"
               element={
                 <Suspense fallback={<p role="status">Loading…</p>}>
                   <Backstage />

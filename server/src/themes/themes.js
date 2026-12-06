@@ -1,0 +1,150 @@
+// Themes and their tracks, written straight to the database. Every function
+// takes the pool first, like users.js, and trusts its caller (the backstage
+// API) to have checked who is asking.
+
+const THEME_COLUMNS =
+  'theme.id, theme.name, theme.illustration, theme."authorId", theme."createdAt", theme."updatedAt"';
+
+export async function listThemes(pool) {
+  const { rows } = await pool.query(
+    `SELECT ${THEME_COLUMNS}, "user".email AS "authorEmail",
+       count(theme_track."trackId")::int AS "trackCount"
+     FROM theme
+     JOIN "user" ON "user".id = theme."authorId"
+     LEFT JOIN theme_track ON theme_track."themeId" = theme.id
+     GROUP BY theme.id, "user".email
+     ORDER BY theme.name`
+  );
+
+  return rows;
+}
+
+export async function getTheme(pool, id) {
+  const { rows } = await pool.query(
+    `SELECT ${THEME_COLUMNS}, "user".email AS "authorEmail"
+     FROM theme JOIN "user" ON "user".id = theme."authorId"
+     WHERE theme.id = $1`,
+    [id]
+  );
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const { rows: tracks } = await pool.query(
+    `SELECT track.id, track.title, track.performers, track.year
+     FROM theme_track JOIN track ON track.id = theme_track."trackId"
+     WHERE theme_track."themeId" = $1
+     ORDER BY theme_track."addedAt" DESC, track.title`,
+    [id]
+  );
+
+  return { ...rows[0], tracks };
+}
+
+export async function createTheme(pool, { name, illustration, authorId }) {
+  const { rows } = await pool.query(
+    `INSERT INTO theme (name, illustration, "authorId") VALUES ($1, $2, $3)
+     RETURNING id`,
+    [name, illustration, authorId]
+  );
+
+  return getTheme(pool, rows[0].id);
+}
+
+// Only the fields given change.
+export async function updateTheme(pool, id, { name, illustration }) {
+  const { rowCount } = await pool.query(
+    `UPDATE theme SET
+       name = COALESCE($2, name),
+       illustration = CASE WHEN $3::boolean THEN $4 ELSE illustration END,
+       "updatedAt" = now()
+     WHERE id = $1`,
+    [id, name ?? null, illustration !== undefined, illustration ?? null]
+  );
+
+  return rowCount === 0 ? null : getTheme(pool, id);
+}
+
+export async function deleteTheme(pool, id) {
+  return withTransaction(pool, async client => {
+    const { rowCount } = await client.query("DELETE FROM theme WHERE id = $1", [
+      id,
+    ]);
+    await deleteOrphanTracks(client);
+
+    return rowCount > 0;
+  });
+}
+
+// The same title, performers and year is the same track, whichever theme it
+// is added to first.
+export async function addTrack(pool, themeId, { title, performers, year }) {
+  return withTransaction(pool, async client => {
+    const { rowCount } = await client.query(
+      'UPDATE theme SET "updatedAt" = now() WHERE id = $1',
+      [themeId]
+    );
+
+    if (rowCount === 0) {
+      return null;
+    }
+
+    const { rows } = await client.query(
+      `INSERT INTO track (title, performers, year) VALUES ($1, $2, $3)
+       ON CONFLICT (title, performers, year)
+         DO UPDATE SET title = EXCLUDED.title
+       RETURNING id, title, performers, year`,
+      [title, performers, year]
+    );
+    await client.query(
+      `INSERT INTO theme_track ("themeId", "trackId") VALUES ($1, $2)
+       ON CONFLICT DO NOTHING`,
+      [themeId, rows[0].id]
+    );
+
+    return rows[0];
+  });
+}
+
+export async function removeTrack(pool, themeId, trackId) {
+  return withTransaction(pool, async client => {
+    const { rowCount } = await client.query(
+      'DELETE FROM theme_track WHERE "themeId" = $1 AND "trackId" = $2',
+      [themeId, trackId]
+    );
+
+    if (rowCount > 0) {
+      await client.query('UPDATE theme SET "updatedAt" = now() WHERE id = $1', [
+        themeId,
+      ]);
+      await deleteOrphanTracks(client);
+    }
+
+    return rowCount > 0;
+  });
+}
+
+// A track no theme holds any more is of no use to anyone.
+function deleteOrphanTracks(client) {
+  return client.query(
+    `DELETE FROM track WHERE NOT EXISTS
+       (SELECT 1 FROM theme_track WHERE theme_track."trackId" = track.id)`
+  );
+}
+
+async function withTransaction(pool, work) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+}

@@ -1,4 +1,5 @@
 import * as logger from "./logger.js";
+import { API_PREFIX as BACKSTAGE_API_PREFIX } from "./themes/api.js";
 import { getAccessToken as getSpotifyAccessToken } from "./musicProviders/spotify.js";
 import { getDeveloperToken as getAppleMusicDeveloperToken } from "./musicProviders/appleMusic.js";
 
@@ -28,7 +29,7 @@ function readJsonBody(req) {
 // standalone AWS Lambdas (see the removed `lambdas/` directory) — now plain
 // routes on this same HTTP server, ahead of socket.io's own request
 // listener (see index.js).
-export function createHttpRequestListener(handleAuth) {
+export function createHttpRequestListener(handleAuth, handleBackstage) {
   return async (req, res) => {
     const { pathname } = new URL(req.url, `http://${req.headers.host}`);
 
@@ -41,6 +42,12 @@ export function createHttpRequestListener(handleAuth) {
         logger.error(`request to ${pathname} failed: ${err.message}`);
         sendJson(res, 500, { error: "Authentication failed" });
       }
+      return;
+    }
+
+    // The backstage's own API rides on the same session cookie.
+    if (handleBackstage && pathname.startsWith(BACKSTAGE_API_PREFIX)) {
+      await handleBackstage(req, res);
       return;
     }
 
