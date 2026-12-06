@@ -226,7 +226,7 @@ its title and text itself.
 | CardMusicSelectionLabel   | `Card/Music selection/Label`    | —                               | ⬜     |
 | CardGameSelection         | `Card/Game selection`           | selected                        | ✅     |
 | CardThemeSelection        | `Card/Theme selection`          | vertical, horizontal × selected | ⬜     |
-| CardThemeSelectionSeeMore | `Card/Theme selection see more` | selected                        | ⬜     |
+| CardThemeSelectionSeeMore | `Card/Theme selection see more` | selected                        | ✅     |
 
 ### Navigation
 

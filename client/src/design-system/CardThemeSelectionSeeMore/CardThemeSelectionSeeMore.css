@@ -1,0 +1,81 @@
+/* Card/Theme selection see more.
+
+   A chevron above a title on a white surface, drawn 160 × 204 in Figma: the
+   parent gives the card its width.
+
+   Hover, pressed and focus are states of the button, so they live here as
+   pseudo-classes; `selected` arrives as aria-pressed. */
+
+.card-theme-selection-see-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  /* The height of the vertical theme card it sits beside — its image, the two
+     lines of its title, the gap and the padding — so it holds that height even
+     alone on its row. */
+  min-block-size: calc(
+    var(--image-size-xl) + 2lh + var(--gap-xs) + 2 * var(--padding-md)
+  );
+  padding: var(--padding-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  font: var(--font-heading-sm);
+  /* The node strokes inside its box: an outline drawn inwards does the same
+     without adding to the card's size, whatever its width. */
+  outline: var(--border-width-default) solid var(--color-border-default);
+  outline-offset: calc(var(--border-width-default) * -1);
+  cursor: pointer;
+}
+
+.card-theme-selection-see-more-title {
+  display: grid;
+  place-items: center;
+  /* The node boxes its one line in twice its height, which is what sets it
+     apart from the chevron. */
+  min-block-size: 2lh;
+  max-inline-size: 100%;
+  text-align: center;
+  /* A word longer than the card wraps rather than widening it. */
+  overflow-wrap: anywhere;
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   card tapped. */
+@media (hover: hover) {
+  .card-theme-selection-see-more:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* Selected and focus are drawn alike: a thicker cyan ring in the place of the
+   border. */
+.card-theme-selection-see-more[aria-pressed="true"],
+.card-theme-selection-see-more:focus-visible {
+  outline: var(--border-width-selected) solid var(--color-brand-secondary);
+  outline-offset: calc(var(--border-width-selected) * -1);
+}
+
+/* The node draws no focus on a selected card, which already wears the ring:
+   without the halo, a keyboard user would not see where they are. */
+.card-theme-selection-see-more[aria-pressed="true"]:focus-visible {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Pressed drops the shadow and the border, but keeps the ring of a selected or
+   focused card. */
+.card-theme-selection-see-more:active,
+.card-theme-selection-see-more[aria-pressed="true"]:active {
+  background-color: var(--color-background-surface-pressed);
+  box-shadow: none;
+}
+
+.card-theme-selection-see-more:active:not(
+    [aria-pressed="true"],
+    :focus-visible
+  ) {
+  outline-color: transparent;
+}
