@@ -89,7 +89,7 @@ AUTH_LOG_MAGIC_LINKS=true
 
 Run `npm run db:migrate` to create the tables. For Google, the OAuth client's redirect URI is `<BETTER_AUTH_URL>/api/auth/callback/google`; for Apple, the Services ID's return URL is `<BETTER_AUTH_URL>/api/auth/callback/apple`. Google's consent screen asks for a privacy policy URL: the client serves one at `/privacy`. Apple only accepts HTTPS URLs on a real domain, so it cannot be tried on `localhost`. The client secret it needs is a token signed with the key and valid for six months, made when the server starts: every deploy renews it.
 
-The backstage is at `https://localhost:3001/backstage` (`localhost`, not `127.0.0.1`). The game's socket logs CORS errors there, since `CLIENT_URL` is the other address; the backstage doesn't use it.
+The backstage is at `https://localhost:3001/backstage` (`localhost`, not `127.0.0.1`). Its themes API, under `/api/backstage/`, is proxied the same way and answers administrators only; its music search queries the [iTunes Search API](https://performance-partners.apple.com/search-api), which needs no key. The game's socket logs CORS errors there, since `CLIENT_URL` is the other address; the backstage doesn't use it.
 
 A new account is `regular`. An `administrator` promotes others, and the first one is promoted from the command line:
 
@@ -228,6 +228,17 @@ The web server in front of `/api/auth/` must pass the client's address in `X-Rea
 
 ```nginx
 location /api/auth/ {
+    proxy_pass http://127.0.0.1:<SERVER_PORT>;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+The backstage's themes API rides on the same session cookie, so `/api/backstage/` needs the same proxying:
+
+```nginx
+location /api/backstage/ {
     proxy_pass http://127.0.0.1:<SERVER_PORT>;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;

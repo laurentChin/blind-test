@@ -1,5 +1,11 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render as renderInPage,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import Backstage from "@pages/Backstage/Backstage";
 import { authClient } from "@pages/Backstage/authClient";
@@ -18,6 +24,16 @@ jest.mock("@pages/Backstage/authClient", () => ({
     admin: { listUsers: jest.fn(), setRole: jest.fn() },
   },
 }));
+
+// Mounted under /backstage/*, as in App.js: its own routes are relative.
+const render = (ui) =>
+  renderInPage(
+    <MemoryRouter initialEntries={["/backstage"]}>
+      <Routes>
+        <Route path="/backstage/*" element={ui} />
+      </Routes>
+    </MemoryRouter>,
+  );
 
 const signedInAs = (role) =>
   authClient.useSession.mockReturnValue({

@@ -38,8 +38,13 @@ export default defineConfig({
     // The backstage's authentication runs on the game server but has to be
     // same-origin for its session cookie. The server picks HTTPS from the same
     // certificate as this config does.
+    // The themes API (/api/backstage) rides on that same cookie.
     proxy: {
       "/api/auth": {
+        target: `${hasLocalCert ? "https" : "http"}://localhost:5001`,
+        secure: false,
+      },
+      "/api/backstage": {
         target: `${hasLocalCert ? "https" : "http"}://localhost:5001`,
         secure: false,
       },

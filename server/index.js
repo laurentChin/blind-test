@@ -12,6 +12,7 @@ import { resolveTlsCredentials } from "./src/tls.js";
 import { registerSocketHandlers } from "./src/socket/registerSocketHandlers.js";
 import { checkConnection, createPool } from "./src/db/pool.js";
 import { createAuthFromEnv } from "./src/auth/config.js";
+import { createBackstageApi } from "./src/themes/api.js";
 
 const sessions = new Map();
 
@@ -32,7 +33,10 @@ if (pool) {
 }
 
 const auth = createAuthFromEnv(pool);
-const requestListener = createHttpRequestListener(auth && toNodeHandler(auth));
+const requestListener = createHttpRequestListener(
+  auth && toNodeHandler(auth),
+  auth && createBackstageApi({ auth, pool })
+);
 
 // Registered before socket.io attaches so Engine.IO preserves it as a
 // fallback for any request that isn't one of its own (see its `attach`
