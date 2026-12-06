@@ -28,10 +28,6 @@
   box-shadow: var(--shadow-card-hover);
 }
 
-.card-music-selection:active {
-  background-color: var(--color-background-surface-pressed);
-}
-
 /* The cyan ring takes the halo's place. It is drawn on an overlay rather than
    on the card itself: an inset shadow would pass under the label band, and a
    border on this state only would resize what the card holds. */
@@ -60,6 +56,16 @@
      a focused element, and the gap spacing.css notes for the buttons. */
   outline: var(--border-width-focus) solid var(--color-brand-secondary);
   outline-offset: var(--padding-2xs);
+}
+
+/* Pressed comes after the halos and casts no shadow at all, which is what
+   makes the card read as pushed in. The second selector outranks the halo a
+   selected card gets from the pointer. The ring of a selected card stays: it
+   is drawn on the overlay. */
+.card-music-selection:active,
+.card-music-selection[aria-pressed="true"]:active {
+  background-color: var(--color-background-surface-pressed);
+  box-shadow: none;
 }
 
 .card-music-selection-logo {

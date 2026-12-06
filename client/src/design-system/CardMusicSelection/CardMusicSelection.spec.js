@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -129,5 +131,27 @@ describe("CardMusicSelection", () => {
         provider,
       );
     });
+  });
+});
+
+// Hover, pressed and focus are states of the button, handled in the
+// stylesheet: this reads it for the rules a later edit could silently break.
+describe("CardMusicSelection stylesheet", () => {
+  const css = fs.readFileSync(
+    path.join(__dirname, "CardMusicSelection.css"),
+    "utf8",
+  );
+
+  // A hovered card wears a halo, selected or not, on rules a bare `:active`
+  // doesn't override: pressing one would keep the shadow unless pressed
+  // outranks them and is declared after them all.
+  it("drops every shadow when pressed, selected or not", () => {
+    const pressed =
+      /\.card-music-selection:active,\s*\.card-music-selection\[aria-pressed="true"\]:active\s*\{[^}]*box-shadow:\s*none/;
+
+    expect(css).toMatch(pressed);
+    expect(css.search(pressed)).toBeGreaterThan(
+      css.lastIndexOf("box-shadow: var(--shadow-card-hover)"),
+    );
   });
 });
