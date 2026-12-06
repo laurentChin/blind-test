@@ -5,6 +5,7 @@ import {
   Route,
   Outlet,
   Link,
+  useMatch,
 } from "react-router-dom";
 import PropTypes from "prop-types";
 
@@ -17,6 +18,8 @@ import { Session } from "@pages/Session/Session";
 import { Board } from "@pages/Board/Board";
 import { Privacy } from "@pages/Privacy/Privacy";
 import { ToastProvider } from "@components/Toast/Toast";
+import NavigationTopBar from "@design-system/NavigationTopBar/NavigationTopBar";
+import { getSelectedProvider } from "@contexts/MusicProvider";
 import SetupScreen from "@components/SetupScreen/SetupScreen";
 import { useSplashscreen } from "@/hooks/useSplashscreen";
 
@@ -25,13 +28,19 @@ const Backstage = lazy(() => import("@pages/Backstage/Backstage"));
 
 // Links go through the router, not full page loads: the splash screen
 // belongs to loading the site, not to moving around it.
-const AppShell = () => (
+//
+// `header` replaces the default bar; `null` leaves the screen without one.
+const AppShell = ({ header }) => (
   <div className="App">
-    <header className="App-header">
-      <Link className="App-brand" to="/">
-        C-KOI
-      </Link>
-    </header>
+    {header === undefined ? (
+      <header className="App-header">
+        <Link className="App-brand" to="/">
+          C-KOI
+        </Link>
+      </header>
+    ) : (
+      header
+    )}
     <main>
       <Outlet />
     </main>
@@ -43,11 +52,28 @@ const AppShell = () => (
 
 // The game-setup screens: the setup backdrop stays behind them, the splash
 // screen fades out over it and the screen fades in.
-const SetupLayout = ({ splash }) => (
-  <SetupScreen splashPhase={splash.phase} fadeDuration={splash.fadeDuration}>
-    <AppShell />
-  </SetupScreen>
-);
+//
+// The first steps of a game — the music provider, then the role — carry the
+// logo the splash screen lands on, so they have no top bar. The screens after
+// them have `Navigation/Top bar`, which shows the music source the game plays
+// from (read on every render: the first steps change it).
+const SetupLayout = ({ splash }) => {
+  const isFirstSteps = useMatch("/") !== null;
+
+  return (
+    <SetupScreen splashPhase={splash.phase} fadeDuration={splash.fadeDuration}>
+      <AppShell
+        header={
+          isFirstSteps ? null : (
+            <NavigationTopBar
+              musicProvider={getSelectedProvider() || undefined}
+            />
+          )
+        }
+      />
+    </SetupScreen>
+  );
+};
 
 // Every other screen has a backdrop of its own: the splash screen plays on
 // the setup backdrop alone, then hands over to the screen.
@@ -66,6 +92,7 @@ const splashPropType = PropTypes.shape({
   fadeDuration: PropTypes.number.isRequired,
 }).isRequired;
 
+AppShell.propTypes = { header: PropTypes.node };
 SetupLayout.propTypes = { splash: splashPropType };
 OtherLayout.propTypes = { splash: splashPropType };
 
@@ -76,7 +103,10 @@ function App() {
 
   return (
     <ToastProvider>
-      <Router>
+      {/* Navigations commit synchronously rather than in a React transition,
+          so one run in a view transition is on screen by the time the
+          browser takes its new snapshot (see helpers/viewTransition). */}
+      <Router useTransitions={false}>
         <Routes>
           <Route element={<SetupLayout splash={splash} />}>
             <Route path="/" element={<CreateSession />} />
