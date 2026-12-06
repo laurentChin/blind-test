@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 
 import ImageParticipant, {
   PARTICIPANT_IDS,
-} from "@design-systems/ImageParticipant/ImageParticipant";
+} from "@design-system/ImageParticipant/ImageParticipant";
 
 describe("ImageParticipant", () => {
   it("offers the two roles of the Figma component set", () => {

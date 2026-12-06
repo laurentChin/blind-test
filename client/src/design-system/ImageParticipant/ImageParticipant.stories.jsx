@@ -1,6 +1,6 @@
 import ImageParticipant, {
   PARTICIPANT_IDS,
-} from "@design-systems/ImageParticipant/ImageParticipant";
+} from "@design-system/ImageParticipant/ImageParticipant";
 
 const row = { display: "flex", gap: "var(--gap-md)", flexWrap: "wrap" };
 

@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import CardGameSelection from "@design-systems/CardGameSelection/CardGameSelection";
+import CardGameSelection from "@design-system/CardGameSelection/CardGameSelection";
 import ImageParticipant, {
   PARTICIPANT_IDS,
-} from "@design-systems/ImageParticipant/ImageParticipant";
+} from "@design-system/ImageParticipant/ImageParticipant";
 
 // The placeholders of the Figma component: the real wording belongs to the
 // screens, and a copy of it here would drift from them.

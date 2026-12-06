@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 
-import "@design-systems/CardGameSelection/CardGameSelection.css";
+import "@design-system/CardGameSelection/CardGameSelection.css";
 
 /**
  * The card that picks a side of the game (Figma: `Card/Game selection`): a

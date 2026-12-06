@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 
 import LogoAppLockup, {
   LOCKUP_ORIENTATIONS,
-} from "@design-systems/LogoAppLockup/LogoAppLockup";
+} from "@design-system/LogoAppLockup/LogoAppLockup";
 
 describe("LogoAppLockup", () => {
   it("exposes the two orientations of the Figma component set", () => {

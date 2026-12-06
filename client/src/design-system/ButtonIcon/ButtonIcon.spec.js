@@ -5,8 +5,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import ButtonIcon, {
   BUTTON_ICON_TONES,
-} from "@design-systems/ButtonIcon/ButtonIcon";
-import { ICON_NAMES } from "@design-systems/Icon/Icon";
+} from "@design-system/ButtonIcon/ButtonIcon";
+import { ICON_NAMES } from "@design-system/Icon/Icon";
 
 const renderButton = (props) =>
   render(<ButtonIcon icon="close" label="Fermer" {...props} />);

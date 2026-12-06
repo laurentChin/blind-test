@@ -1,7 +1,7 @@
 import ImageTheme, {
   THEME_IDS,
   THEME_SIZES,
-} from "@design-systems/ImageTheme/ImageTheme";
+} from "@design-system/ImageTheme/ImageTheme";
 
 const row = {
   display: "flex",

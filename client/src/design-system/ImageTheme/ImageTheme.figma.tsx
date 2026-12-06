@@ -1,5 +1,5 @@
 import figma from "@figma/code-connect";
-import ImageTheme from "@design-systems/ImageTheme/ImageTheme";
+import ImageTheme from "@design-system/ImageTheme/ImageTheme";
 
 figma.connect(
   ImageTheme,

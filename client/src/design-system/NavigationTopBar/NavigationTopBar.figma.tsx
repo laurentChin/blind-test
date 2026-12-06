@@ -1,5 +1,5 @@
 import figma from "@figma/code-connect";
-import NavigationTopBar from "@design-systems/NavigationTopBar/NavigationTopBar";
+import NavigationTopBar from "@design-system/NavigationTopBar/NavigationTopBar";
 
 const NODE_URL =
   "https://www.figma.com/design/xMZfJlAcIUSF0m3glBlrG3/App-blind-test-Final?node-id=157-5741";

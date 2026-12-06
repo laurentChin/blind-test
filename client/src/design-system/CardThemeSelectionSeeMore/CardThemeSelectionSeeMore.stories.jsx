@@ -1,4 +1,4 @@
-import CardThemeSelectionSeeMore from "@design-systems/CardThemeSelectionSeeMore/CardThemeSelectionSeeMore";
+import CardThemeSelectionSeeMore from "@design-system/CardThemeSelectionSeeMore/CardThemeSelectionSeeMore";
 
 export default {
   title: "Design system/Cards/CardThemeSelectionSeeMore",

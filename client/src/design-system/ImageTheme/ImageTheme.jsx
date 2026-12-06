@@ -1,19 +1,19 @@
 import PropTypes from "prop-types";
 
-import defaultImage from "@design-systems/ImageTheme/assets/default.webp";
-import discoImage from "@design-systems/ImageTheme/assets/disco.webp";
-import disneyImage from "@design-systems/ImageTheme/assets/disney.webp";
-import eightiesNinetiesImage from "@design-systems/ImageTheme/assets/eighties-nineties.webp";
-import electroImage from "@design-systems/ImageTheme/assets/electro.webp";
-import filmMusicImage from "@design-systems/ImageTheme/assets/film-music.webp";
-import frenchVarietyImage from "@design-systems/ImageTheme/assets/french-variety.webp";
-import rapImage from "@design-systems/ImageTheme/assets/rap.webp";
-import reggaeImage from "@design-systems/ImageTheme/assets/reggae.webp";
-import rockImage from "@design-systems/ImageTheme/assets/rock.webp";
-import summerHitImage from "@design-systems/ImageTheme/assets/summer-hit.webp";
-import tvSeriesImage from "@design-systems/ImageTheme/assets/tv-series.webp";
+import defaultImage from "@design-system/ImageTheme/assets/default.webp";
+import discoImage from "@design-system/ImageTheme/assets/disco.webp";
+import disneyImage from "@design-system/ImageTheme/assets/disney.webp";
+import eightiesNinetiesImage from "@design-system/ImageTheme/assets/eighties-nineties.webp";
+import electroImage from "@design-system/ImageTheme/assets/electro.webp";
+import filmMusicImage from "@design-system/ImageTheme/assets/film-music.webp";
+import frenchVarietyImage from "@design-system/ImageTheme/assets/french-variety.webp";
+import rapImage from "@design-system/ImageTheme/assets/rap.webp";
+import reggaeImage from "@design-system/ImageTheme/assets/reggae.webp";
+import rockImage from "@design-system/ImageTheme/assets/rock.webp";
+import summerHitImage from "@design-system/ImageTheme/assets/summer-hit.webp";
+import tvSeriesImage from "@design-system/ImageTheme/assets/tv-series.webp";
 
-import "@design-systems/ImageTheme/ImageTheme.css";
+import "@design-system/ImageTheme/ImageTheme.css";
 
 // One entry per `Theme` variant of the Figma component set, in its order. The
 // round crop is baked into the asset, so the component only has to size it.

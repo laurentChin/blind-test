@@ -1,5 +1,5 @@
 import figma from "@figma/code-connect";
-import ImageParticipant from "@design-systems/ImageParticipant/ImageParticipant";
+import ImageParticipant from "@design-system/ImageParticipant/ImageParticipant";
 
 figma.connect(
   ImageParticipant,

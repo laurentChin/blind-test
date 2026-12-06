@@ -4,8 +4,8 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import CardGameSelection from "@design-systems/CardGameSelection/CardGameSelection";
-import ImageParticipant from "@design-systems/ImageParticipant/ImageParticipant";
+import CardGameSelection from "@design-system/CardGameSelection/CardGameSelection";
+import ImageParticipant from "@design-system/ImageParticipant/ImageParticipant";
 
 const renderCard = (props) =>
   render(
