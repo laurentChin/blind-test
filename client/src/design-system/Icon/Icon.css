@@ -5,7 +5,7 @@
    thing this file decides is how much room it takes. */
 
 .icon {
-  --icon-size: var(--image-size-2xs);
+  --icon-size: var(--size-30);
 
   /* Both axes, or the shape distorts — the assets are square, like the box. */
   inline-size: var(--icon-size);
@@ -19,6 +19,6 @@
 }
 
 /* Beside a `caption` text: the line height of that text, so the two align. */
-.icon[data-size="3xs"] {
-  --icon-size: var(--image-size-3xs);
+.icon[data-size="20"] {
+  --icon-size: var(--size-20);
 }

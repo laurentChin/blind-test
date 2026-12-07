@@ -87,7 +87,7 @@ describe("NavigationTopBar", () => {
 
     expect(screen.getByRole("img", { name: "Spotify" })).toHaveAttribute(
       "data-size",
-      "2xs",
+      "30",
     );
     expect(screen.getByText("Connecté")).toBeInTheDocument();
   });
@@ -116,7 +116,7 @@ describe("NavigationTopBar stylesheet", () => {
 
   it("is at least 56px high, with or without a button", () => {
     expect(css).toMatch(
-      /min-block-size:\s*calc\(var\(--padding-xs\) \* 2 \+ var\(--image-size-xs\)\)/,
+      /min-block-size:\s*calc\(var\(--padding-xs\) \* 2 \+ var\(--size-40\)\)/,
     );
   });
 });

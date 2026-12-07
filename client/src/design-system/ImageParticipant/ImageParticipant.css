@@ -8,7 +8,7 @@
   display: block;
   /* In a flex row — the game card — the image keeps its size. */
   flex: none;
-  inline-size: var(--image-size-xl);
-  block-size: var(--image-size-xl);
+  inline-size: var(--size-130);
+  block-size: var(--size-130);
   object-fit: contain;
 }

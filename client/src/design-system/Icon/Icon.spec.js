@@ -39,9 +39,7 @@ describe("Icon", () => {
   });
 
   it("gives every name its own asset", () => {
-    const assets = ICON_NAMES.map(
-      (name) => renderIcon({ name }).dataset.asset,
-    );
+    const assets = ICON_NAMES.map((name) => renderIcon({ name }).dataset.asset);
 
     expect(new Set(assets).size).toBe(ICON_NAMES.length);
   });
@@ -53,12 +51,12 @@ describe("Icon", () => {
     );
   });
 
-  it("offers the two sizes of the image scale an icon renders at", () => {
-    expect(ICON_SIZES).toEqual(["2xs", "3xs"]);
+  it("offers the two sizes of the size scale an icon renders at", () => {
+    expect(ICON_SIZES).toEqual(["30", "20"]);
   });
 
   it("renders at the icon size by default", () => {
-    expect(renderIcon({ name: "play" })).toHaveAttribute("data-size", "2xs");
+    expect(renderIcon({ name: "play" })).toHaveAttribute("data-size", "30");
   });
 
   it.each(ICON_SIZES)("renders at the %s size when asked for it", (size) => {

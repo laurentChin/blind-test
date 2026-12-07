@@ -27,9 +27,9 @@ const MUSIC_PROVIDER_NAMES = Object.fromEntries(
   MUSIC_PROVIDER_IDS.map((id) => [id, PROVIDERS[id].name]),
 );
 
-// The two steps of the image scale the logo renders at: `lg` is the size of
-// the Figma component, `2xs` the one of its instance in `Navigation/Top bar`.
-const LOGO_SIZES = ["lg", "2xs"];
+// The two steps of the size scale the logo renders at: `90` is the size of
+// the Figma component, `30` the one of its instance in `Navigation/Top bar`.
+const LOGO_SIZES = ["90", "30"];
 
 /**
  * The logo of a music provider.
@@ -37,7 +37,7 @@ const LOGO_SIZES = ["lg", "2xs"];
  * `alt` defaults to "Logo <provider>". Pass `alt=""` where the provider is
  * already written next to the logo, so a screen reader doesn't say it twice.
  */
-const LogoMusicProvider = ({ provider, alt, size = "lg" }) => {
+const LogoMusicProvider = ({ provider, alt, size = "90" }) => {
   const { name, src } = PROVIDERS[provider];
 
   return (

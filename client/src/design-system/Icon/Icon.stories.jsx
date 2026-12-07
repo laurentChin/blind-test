@@ -24,7 +24,7 @@ const onLight = {
 
 const gallery = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fill, minmax(90px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fill, minmax(var(--size-90), 1fr))",
   gap: "var(--gap-md)",
   padding: "var(--padding-md)",
   background: "var(--color-background-default)",
@@ -88,7 +88,7 @@ export const BesideACaption = {
         margin: 0,
       }}
     >
-      <Icon name="warning" size="3xs" />
+      <Icon name="warning" size="20" />
       Ce pseudo est déjà pris
     </p>
   ),

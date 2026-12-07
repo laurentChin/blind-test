@@ -1,20 +1,22 @@
 /* Sizes.
 
-   One scale for every square or round image, icons included: the name carries the size,
-   not the object — each line below says which component takes which step. An image
-   binds both inline and block size, or it distorts.
+   One scale for every square or round image, icons included, and for the height of the
+   buttons. A token is named after its value, `--size-N`, and never changes it: a new size
+   is a new token, nothing shifts. Each line below says which component takes it. An image
+   binds both inline and block size, or it distorts; a button binds its height only.
 
    A component does not change with the screen: a bigger one is a size of its own
    (avatar M / L, picked through the component's own prop), not a breakpoint. */
 
 :root {
-  --image-size-3xs: 20px; /* small icon beside a caption: the caption's line height */
-  --image-size-2xs: 30px; /* icons, provider logo in the top bar */
-  --image-size-xs: 40px; /* icon button: the 40px disc carrying the 30px icon */
-  --image-size-sm: 48px; /* avatar in a player row */
-  --image-size-md: 64px; /* avatars size M, grid "+" button, horizontal theme card image */
-  --image-size-lg: 90px; /* avatars size L, grid "+" button, music provider logos */
-  --image-size-xl: 130px; /* role card images, theme grid image, app logo width in the top bar */
-  --image-size-2xl: 180px; /* large theme image: waiting room, desktop settings */
+  --size-20: 20px; /* small icon beside a caption: the caption's line height */
+  --size-30: 30px; /* icons, provider logo in the top bar */
+  --size-40: 40px; /* icon button: the 40px disc carrying the 30px icon */
+  --size-48: 48px; /* medium button, avatar in a player row */
+  --size-56: 56px; /* game control button */
+  --size-64: 64px; /* large button, avatars size M, grid "+" button, horizontal theme card image */
+  --size-90: 90px; /* avatars size L, grid "+" button, music provider logos */
+  --size-130: 130px; /* role card images, theme grid image */
+  --size-180: 180px; /* large theme image: waiting room, desktop settings */
   --layout-max-width: 900px; /* max width of the screen content */
 }

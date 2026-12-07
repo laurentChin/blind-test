@@ -33,7 +33,7 @@ export const AppleMusic = { args: { provider: "appleMusic" } };
 export const YouTubeMusic = { args: { provider: "youtubeMusic" } };
 
 // The size of the logo in the top bar.
-export const ExtraSmall = { args: { provider: "spotify", size: "2xs" } };
+export const Small = { args: { provider: "spotify", size: "30" } };
 
 // Every provider side by side, the way the selection cards line them up.
 export const AllProviders = {

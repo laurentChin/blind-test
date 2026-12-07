@@ -5,8 +5,8 @@ import ImageTheme, { THEME_IDS } from "@design-system/ImageTheme/ImageTheme";
 import "@design-system/CardThemeSelection/CardThemeSelection.css";
 
 // One entry per `Layout` variant of the Figma component set, with the step of
-// the image scale its theme is drawn at.
-const IMAGE_SIZES = { vertical: "xl", horizontal: "md" };
+// the size scale its theme is drawn at.
+const IMAGE_SIZES = { vertical: "130", horizontal: "64" };
 
 const LAYOUTS = Object.keys(IMAGE_SIZES);
 

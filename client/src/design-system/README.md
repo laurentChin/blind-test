@@ -45,17 +45,17 @@ name — `IconClose`, `CardMusicSelection` — so the file tree stays flat and g
 [`tokens/`](tokens) holds the design tokens, one file per category. Figma is the source of truth:
 no value changes here without changing it there.
 
-| File                                      | Holds                                                                             |
-| ----------------------------------------- | --------------------------------------------------------------------------------- |
-| [`colors.css`](tokens/colors.css)         | the palette primitives, then brand, backgrounds, actions, text, borders, feedback |
-| [`typography.css`](tokens/typography.css) | families, weights and sizes, then one whole style per Figma text style            |
-| [`spacing.css`](tokens/spacing.css)       | the 4/8 scale, then `padding-*`, `gap-*` and the screen-level steps               |
-| [`radius.css`](tokens/radius.css)         | the raw radii, then `radius-sm` / `md` / `full`                                   |
-| [`borders.css`](tokens/borders.css)       | the raw widths, then `border-width-default` / `-selected` / `-focus`              |
-| [`shadows.css`](tokens/shadows.css)       | card halos and the button shadow                                                  |
-| [`gradients.css`](tokens/gradients.css)   | the two brand gradients                                                           |
-| [`sizes.css`](tokens/sizes.css)           | the one image scale — icons, avatars, logos — and the content width               |
-| [`index.css`](tokens/index.css)           | imports them all, in dependency order                                             |
+| File                                      | Holds                                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| [`colors.css`](tokens/colors.css)         | the palette primitives, then brand, backgrounds, actions, text, borders, feedback  |
+| [`typography.css`](tokens/typography.css) | families, weights and sizes, then one whole style per Figma text style             |
+| [`spacing.css`](tokens/spacing.css)       | the 4/8 scale, then `padding-*`, `gap-*` and the screen-level steps                |
+| [`radius.css`](tokens/radius.css)         | the raw radii, then `radius-sm` / `md` / `full`                                    |
+| [`borders.css`](tokens/borders.css)       | the raw widths, then `border-width-default` / `-selected` / `-focus`               |
+| [`shadows.css`](tokens/shadows.css)       | card halos and the button shadow                                                   |
+| [`gradients.css`](tokens/gradients.css)   | the two brand gradients                                                            |
+| [`sizes.css`](tokens/sizes.css)           | the one size scale — icons, avatars, logos, button heights — and the content width |
+| [`index.css`](tokens/index.css)           | imports them all, in dependency order                                              |
 
 Four rules hold the system together:
 
@@ -71,7 +71,7 @@ Four rules hold the system together:
 - **`padding` inside, `gap` between.** There is no margin token: the parent owns the space.
 
 A component has one version, the same on mobile and desktop; a bigger one is a size of its own
-(`--image-size-md` / `--image-size-lg`), not a breakpoint. Only the tokens suffixed `-mobile` /
+(`--size-64` / `--size-90`), not a breakpoint. Only the tokens suffixed `-mobile` /
 `-desktop` depend on the screen, and the component picks between them in its own media query — the
 token files hold no media query at all:
 
@@ -107,7 +107,7 @@ at all, and the exception is the point: the logo is a specific element rather th
 Its gradient, hues and corner radius live inside its asset, so nothing recolors it, and its size is
 the host's — `100%` on both axes with `object-fit: contain` — so the same mark serves a splash
 screen and a top bar without a size of its own. A component that is _not_ a logo takes its size
-from the image scale above.
+from the size scale above.
 
 The lockup composes rather than duplicates: it renders `LogoApp` next to a wordmark asset, the way
 the Figma component places an instance of `Logo/App` beside the `C-KOI` vector. Its numbers are
@@ -202,9 +202,9 @@ value rather than a component of its own — `<Icon name="chevron-left" />`, nev
 `name` is the Figma name without its `Icon/` prefix, lowercased and hyphenated, and is also the name
 of the asset in [`Icon/assets`](Icon/assets).
 
-| Component | Figma name                                                                                                                                                                              | Variants / states                                     | Status |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------ |
-| Icon      | `Icon/Add`, `Icon/Check`, `Icon/Chevron left`, `Icon/Chevron right`, `Icon/Close`, `Icon/Pause`, `Icon/Play`, `Icon/Search`, `Icon/Settings`, `Icon/Share`, `Icon/Skip`, `Icon/Warning` | 12 icons × 2 sizes (`2xs` 30, `3xs` beside a caption) | ✅     |
+| Component | Figma name                                                                                                                                                                              | Variants / states                                | Status |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------ |
+| Icon      | `Icon/Add`, `Icon/Check`, `Icon/Chevron left`, `Icon/Chevron right`, `Icon/Close`, `Icon/Pause`, `Icon/Play`, `Icon/Search`, `Icon/Settings`, `Icon/Share`, `Icon/Skip`, `Icon/Warning` | 12 icons × 2 sizes (`30`, `20` beside a caption) | ✅     |
 
 ### Forms
 

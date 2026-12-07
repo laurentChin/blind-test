@@ -26,8 +26,8 @@ describe("CardThemeSelection", () => {
   });
 
   it.each([
-    ["vertical", "xl"],
-    ["horizontal", "md"],
+    ["vertical", "130"],
+    ["horizontal", "64"],
   ])("sizes the image of the %s layout on the %s step", (layout, size) => {
     const { container } = render(
       <CardThemeSelection theme="rap" title="Rap" layout={layout} />,

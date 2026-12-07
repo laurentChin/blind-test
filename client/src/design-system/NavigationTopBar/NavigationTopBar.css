@@ -14,17 +14,18 @@
   box-sizing: border-box;
   inline-size: 100%;
   padding: var(--padding-xs) var(--padding-lg);
-  min-block-size: calc(var(--padding-xs) * 2 + var(--image-size-xs));
+  min-block-size: calc(var(--padding-xs) * 2 + var(--size-40));
   background-color: var(--color-background-default);
   /* The color of the connection status; the button sets its own. */
   color: var(--color-text-on-dark);
 }
 
 /* A width only: the lockup derives its height from it, never from the bar.
-   At this step of the image scale it lands on the 37px of the node. */
+   130px lands on the 37px height of the node. It is the logo's own width,
+   outside the size scale, so it binds no token. */
 .navigation-top-bar-logo {
   flex: none;
-  inline-size: var(--image-size-xl);
+  inline-size: 130px;
 }
 
 .navigation-top-bar-status {

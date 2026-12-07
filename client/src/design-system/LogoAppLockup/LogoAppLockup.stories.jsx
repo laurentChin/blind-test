@@ -29,7 +29,7 @@ export default {
 export const Vertical = {
   args: { orientation: "vertical" },
   render: (args) => (
-    <div style={{ inlineSize: "var(--image-size-xl)" }}>
+    <div style={{ inlineSize: "var(--size-130)" }}>
       <LogoAppLockup {...args} />
     </div>
   ),
@@ -38,7 +38,7 @@ export const Vertical = {
 export const Horizontal = {
   args: { orientation: "horizontal" },
   render: (args) => (
-    <div style={{ inlineSize: "var(--image-size-2xl)" }}>
+    <div style={{ inlineSize: "var(--size-180)" }}>
       <LogoAppLockup {...args} />
     </div>
   ),
@@ -62,13 +62,11 @@ export const Proportions = {
             gap: "var(--gap-lg)",
           }}
         >
-          {["--image-size-sm", "--image-size-lg", "--image-size-2xl"].map(
-            (size) => (
-              <div key={size} style={{ inlineSize: `var(${size})` }}>
-                <LogoAppLockup orientation={orientation} />
-              </div>
-            ),
-          )}
+          {["--size-48", "--size-90", "--size-180"].map((size) => (
+            <div key={size} style={{ inlineSize: `var(${size})` }}>
+              <LogoAppLockup orientation={orientation} />
+            </div>
+          ))}
         </div>
       ))}
     </div>

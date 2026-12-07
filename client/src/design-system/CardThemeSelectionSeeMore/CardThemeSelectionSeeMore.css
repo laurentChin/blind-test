@@ -16,7 +16,7 @@
      lines of its title, the gap and the padding — so it holds that height even
      alone on its row. */
   min-block-size: calc(
-    var(--image-size-xl) + 2lh + var(--gap-xs) + 2 * var(--padding-md)
+    var(--size-130) + 2lh + var(--gap-xs) + 2 * var(--padding-md)
   );
   padding: var(--padding-md);
   border: none;

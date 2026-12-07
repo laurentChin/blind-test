@@ -73,7 +73,7 @@ const ThemeForm = ({ theme, onSave, onDelete }) => {
 
   return (
     <form className="Backstage-theme-details" onSubmit={save}>
-      <ImageTheme theme={illustration} size="2xl" />
+      <ImageTheme theme={illustration} size="180" />
       <div className="Backstage-theme-fields">
         <label htmlFor={`${id}-name`}>Name</label>
         <input

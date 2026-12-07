@@ -25,8 +25,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: var(--image-size-xl);
-  block-size: var(--image-size-xl);
+  inline-size: var(--size-130);
+  block-size: var(--size-130);
 }
 
 /* Figma's `Card/Text content`, which no other component uses. */
