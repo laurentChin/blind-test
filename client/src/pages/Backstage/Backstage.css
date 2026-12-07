@@ -189,6 +189,7 @@
 }
 
 .Backstage-theme-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -209,11 +210,24 @@
   border-color: var(--color-accent);
 }
 
-.Backstage-theme-card span:last-child,
+.Backstage-theme-count,
 .Backstage-track span span,
 .Backstage-result span span,
 .Backstage-result small {
   color: var(--color-text-dimmed);
+}
+
+.Backstage-theme-badges {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: flex;
+  gap: var(--space-1);
+  font-size: var(--font-size-lg);
+}
+
+.Backstage-theme-badges [data-flag="highlighted"] {
+  color: var(--color-accent);
 }
 
 .Backstage-theme {
@@ -368,4 +382,10 @@
   justify-content: flex-end;
   gap: var(--space-2);
   margin-top: var(--space-3);
+}
+
+.Backstage-theme-flag {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }

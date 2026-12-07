@@ -13,6 +13,7 @@ import { registerSocketHandlers } from "./src/socket/registerSocketHandlers.js";
 import { checkConnection, createPool } from "./src/db/pool.js";
 import { createAuthFromEnv } from "./src/auth/config.js";
 import { createBackstageApi } from "./src/themes/api.js";
+import { createThemesApi } from "./src/themes/publicApi.js";
 
 const sessions = new Map();
 
@@ -35,7 +36,8 @@ if (pool) {
 const auth = createAuthFromEnv(pool);
 const requestListener = createHttpRequestListener(
   auth && toNodeHandler(auth),
-  auth && createBackstageApi({ auth, pool })
+  auth && createBackstageApi({ auth, pool }),
+  pool && createThemesApi({ pool })
 );
 
 // Registered before socket.io attaches so Engine.IO preserves it as a

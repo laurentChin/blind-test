@@ -43,6 +43,8 @@ const routes = [
         name: requireText(body.name, "name"),
         illustration: optionalIllustration(body.illustration),
         authorId: user.id,
+        locked: optionalFlag(body.locked, "locked"),
+        highlighted: optionalFlag(body.highlighted, "highlighted"),
       });
 
       return new Reply(201, theme);
@@ -67,6 +69,8 @@ const routes = [
             body.illustration === undefined
               ? undefined
               : optionalIllustration(body.illustration),
+          locked: optionalFlag(body.locked, "locked"),
+          highlighted: optionalFlag(body.highlighted, "highlighted"),
         })
       ),
   ],
@@ -208,6 +212,14 @@ function optionalIllustration(value) {
   }
 
   throw new HttpError(400, "illustration must be an illustration id");
+}
+
+function optionalFlag(value, field) {
+  if (value === undefined || typeof value === "boolean") {
+    return value;
+  }
+
+  throw new HttpError(400, `${field} must be true or false`);
 }
 
 function parseTrack(body) {

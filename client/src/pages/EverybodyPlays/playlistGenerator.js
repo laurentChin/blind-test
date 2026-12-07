@@ -1,14 +1,13 @@
 // Builds an everybody-plays track list from a theme (see themes.js).
 //
-// Candidates come from two sources: the provider's editorial playlists when
-// it exposes them (Apple Music — hand-curated, trusted as-is), then its
-// search, queried with whatever field filters it supports (Spotify's
-// `year:`/`genre:`/`album:`). Search results are then re-checked against the
-// theme's criteria, stripped of covers/karaoke, and deduped by title so only the
-// best-ranked version of a song survives — neither provider exposes a
-// popularity score anymore (Spotify dropped it in February 2026), so the
-// provider's own search ranking is the best proxy for "the original
-// recording by the original artist".
+// A theme managed in the backstage lists its tracks: each is looked up with
+// the provider's search by title and performer. Unless the theme is locked,
+// what is missing then comes from searching its name, as for the player's own
+// theme: the provider's editorial playlists when it exposes them (Apple
+// Music, hand-curated), then its search. Those candidates are stripped of
+// covers/karaoke and deduped by title so only the best-ranked version of a
+// song survives — neither provider exposes a popularity score anymore, so its
+// own search ranking is the best proxy for "the original recording".
 
 const MAX_PAGES_PER_QUERY = 20;
 const PAGES_PER_ROUND = 4;
@@ -18,12 +17,11 @@ const CANDIDATE_POOL_FACTOR = 2;
 const MAX_TRACKS_PER_ARTIST = 2;
 const EDITORIAL_WEIGHT = 1;
 const SEARCH_WEIGHT = 0.6;
+// How many of a theme's tracks are looked up at once.
+const LOOKUPS_PER_BATCH = 4;
 
 const COVER_PATTERN =
   /karaok|tribute|in the style of|made famous|originally performed|cover version|backing track|instrumental version|lullab|berceuse|\bremix\b/i;
-
-const SOUNDTRACK_PATTERN =
-  /soundtrack|bande originale|original (motion picture|cast|score|series)|musique du film|\bbof\b|\bost\b|from the (film|movie|series|motion picture)/i;
 
 function normalize(text = "") {
   return text
@@ -53,95 +51,18 @@ function isCover(track) {
   );
 }
 
-// A plain-text search for "80s hits" happily matches an artist literally
-// named "80s Hits" (a compilation/cover act) — never the original singer,
-// so a theme's own words showing up as the artist name is a reject.
-function artistEchoesTheme(track, { terms, genres = [], keywords = [] }) {
-  const themeTerms = normalize(terms);
-  const themeWords = [...genres, ...keywords].map(normalize);
-
-  return artistNames(track)
-    .map(normalize)
-    .some(
-      (artist) =>
-        (themeTerms && artist.includes(themeTerms)) ||
-        themeWords.includes(artist)
-    );
-}
-
-function releaseYear(track) {
-  const year = parseInt(track.album?.release_date, 10);
-  return Number.isNaN(year) ? undefined : year;
-}
-
-function matchesYears(track, years) {
-  const year = releaseYear(track);
-  // No release date to check against: the provider's own filter already
-  // had its say, so give it the benefit of the doubt.
-  return !years || year === undefined || (year >= years[0] && year <= years[1]);
-}
-
-// Only Apple Music exposes genres per track; Spotify's genre filter is
-// applied server-side (on the artist), so tracks without genres pass.
-function matchesGenres(track, genres) {
-  if (!genres?.length || !track.genres?.length) {
-    return true;
-  }
-
-  const trackGenres = track.genres.map(normalize);
-  return genres
-    .map(normalize)
-    .some((genre) => trackGenres.some((trackGenre) => trackGenre.includes(genre)));
-}
-
-// Keeps a "Disney" theme to songs actually released on a soundtrack (or an
-// album named after the keyword), which rules out e.g. Miley Cyrus' solo
-// catalog showing up just because her name is associated with Disney.
-// albumPhrases themes are stricter: the album name must hold the phrase.
-function matchesAlbum(track, { soundtrack, keywords = [], albumPhrases }) {
-  const albumName = track.album?.name || "";
-  const normalizedAlbum = normalize(albumName);
-
-  if (albumPhrases?.length) {
-    return albumPhrases.some((phrase) => normalizedAlbum.includes(normalize(phrase)));
-  }
-
-  return (
-    !soundtrack ||
-    SOUNDTRACK_PATTERN.test(albumName) ||
-    keywords.some((keyword) => normalizedAlbum.includes(normalize(keyword)))
-  );
-}
-
-// Free text is what the user typed to find (an artist, most likely): its
-// own words matching the artist name is then the point, not a reject.
-function matchesTheme(track, theme) {
-  return (
-    (!!theme.text || !artistEchoesTheme(track, theme)) &&
-    matchesYears(track, theme.years) &&
-    matchesGenres(track, theme.genres) &&
-    matchesAlbum(track, theme)
-  );
-}
-
 // candidates: [{ track, weight, editorial }], in any order. Returns the
 // playable pool: theme-matching, no covers, one version per song (the
 // heaviest), and — unless free text asked for it — a bounded number of
 // songs per artist so a single artist can't take over the whole playlist.
-// Editorial tracks are trusted as-is for a preset (the playlist was curated
-// for that very theme), but not for a custom combination of criteria.
 function selectCandidates(candidates, theme) {
   const byWeight = [...candidates].sort((a, b) => b.weight - a.weight);
   const seenIds = new Set();
   const seenTitles = new Set();
   const perArtist = new Map();
 
-  return byWeight.filter(({ track, editorial }) => {
+  return byWeight.filter(({ track }) => {
     if (!track?.uri || seenIds.has(track.id) || isCover(track)) {
-      return false;
-    }
-
-    if ((!editorial || theme.custom) && !matchesTheme(track, theme)) {
       return false;
     }
 
@@ -175,7 +96,7 @@ async function collectCandidates(musicProvider, theme, count) {
   const candidates = [];
   const hasEnough = () => selectCandidates(candidates, theme).length >= target;
 
-  if (musicProvider.getEditorialTracks && theme.terms) {
+  if (musicProvider.getEditorialTracks) {
     const editorialTracks = await musicProvider
       .getEditorialTracks(theme.terms)
       .catch(() => []);
@@ -189,47 +110,31 @@ async function collectCandidates(musicProvider, theme, count) {
     }
   }
 
-  const queries = musicProvider.themeQueries(theme);
   const pageSize = musicProvider.searchPageSize;
-  const exhausted = new Set();
 
-  // Pages are fetched a few at a time, in parallel across every query: the
-  // offsets are known up front (pageSize is the provider's own ceiling), and
-  // stopping between rounds avoids hammering the API once the pool is full.
+  // Pages are fetched a few at a time, in parallel: the offsets are known up
+  // front (pageSize is the provider's own ceiling), and stopping between
+  // rounds avoids hammering the API once the pool is full.
   for (let firstPage = 0; firstPage < MAX_PAGES_PER_QUERY; firstPage += PAGES_PER_ROUND) {
-    const requests = queries
-      .filter((query) => !exhausted.has(query))
-      .flatMap((query) =>
-        Array.from(
-          { length: Math.min(PAGES_PER_ROUND, MAX_PAGES_PER_QUERY - firstPage) },
-          (_, index) => ({ query, page: firstPage + index })
-        )
-      );
-
-    if (requests.length === 0) {
-      break;
-    }
-
     const pages = await Promise.all(
-      requests.map(({ query, page }) =>
+      Array.from(
+        { length: Math.min(PAGES_PER_ROUND, MAX_PAGES_PER_QUERY - firstPage) },
+        (_, index) => firstPage + index
+      ).map((page) =>
         musicProvider
-          .search(query, { limit: pageSize, offset: page * pageSize })
-          .then((result) => ({ query, page, items: result?.items || [] }))
+          .search(theme.terms, { limit: pageSize, offset: page * pageSize })
+          .then((result) => ({ page, items: result?.items || [] }))
       )
     );
 
-    pages.forEach(({ query, page, items }) => {
-      if (items.length < pageSize) {
-        exhausted.add(query);
-      }
-
+    pages.forEach(({ page, items }) => {
       items.forEach((track, index) => {
         const rank = page * pageSize + index;
         candidates.push({ track, weight: searchWeight(rank) });
       });
     });
 
-    if (hasEnough()) {
+    if (pages.some(({ items }) => items.length < pageSize) || hasEnough()) {
       break;
     }
   }
@@ -262,43 +167,85 @@ function shuffle(items) {
   return shuffled;
 }
 
+function isSameSong(track, { title, performers }) {
+  const artists = artistNames(track).map(normalize);
+
+  return (
+    !!track.uri &&
+    !isCover(track) &&
+    titleKey(track.name) === titleKey(title) &&
+    performers
+      .map(normalize)
+      .some((performer) =>
+        artists.some(
+          (artist) => artist.includes(performer) || performer.includes(artist)
+        )
+      )
+  );
+}
+
+// The provider's version of a theme's track, or undefined when it has none.
+async function findTrack(musicProvider, wanted) {
+  const result = await musicProvider.search(
+    `${wanted.title} ${wanted.performers[0]}`,
+    { limit: musicProvider.searchPageSize, offset: 0 }
+  );
+
+  return result?.items?.find((track) => isSameSong(track, wanted));
+}
+
+// Draws the theme's own tracks at random until `count` of them were found at
+// the provider, looking up no more of them than it takes.
+async function pickThemeTracks(musicProvider, tracks, count) {
+  const remaining = shuffle(tracks);
+  const picked = [];
+
+  while (picked.length < count && remaining.length > 0) {
+    const batch = remaining.splice(
+      0,
+      Math.min(LOOKUPS_PER_BATCH, count - picked.length)
+    );
+    const found = await Promise.all(
+      batch.map((wanted) => findTrack(musicProvider, wanted))
+    );
+
+    found.forEach((track) => {
+      if (track && !takenBy(picked)(track)) {
+        picked.push({ track, weight: EDITORIAL_WEIGHT, editorial: true });
+      }
+    });
+  }
+
+  return picked;
+}
+
+function takenBy(candidates) {
+  const ids = new Set(candidates.map(({ track }) => track.id));
+  const titles = new Set(candidates.map(({ track }) => titleKey(track.name)));
+
+  return (track) => ids.has(track.id) || titles.has(titleKey(track.name));
+}
+
 // Resolves with up to `count` picked candidates ({ track, weight,
 // editorial }) in play order — fewer means the theme didn't have enough
 // matching songs, which the caller reports. Weight and source are kept
 // alongside each track for the dev-only track list (TrackListDebug).
-// `excluded` holds candidates already picked for another theme, so a song
-// belonging to several themes isn't drawn twice.
-async function generateThemePlaylist(musicProvider, theme, count, excluded = []) {
-  const takenIds = new Set(excluded.map(({ track }) => track.id));
-  const takenTitles = new Set(excluded.map(({ track }) => titleKey(track.name)));
-  const candidates = await collectCandidates(musicProvider, theme, count);
-  const pool = selectCandidates(candidates, theme).filter(
-    ({ track }) => !takenIds.has(track.id) && !takenTitles.has(titleKey(track.name))
-  );
+async function generateThemePlaylist(musicProvider, theme, count) {
+  const own = theme.managed
+    ? await pickThemeTracks(musicProvider, theme.tracks, count)
+    : [];
 
-  return shuffle(weightedSample(pool, count));
-}
-
-// Mixes several themes: `count` is split as evenly as possible between them
-// (the first ones take the remainder). Themes are queried one after the
-// other rather than in parallel, to stay gentle with the provider's quota.
-async function generateThemesPlaylist(musicProvider, themes, count) {
-  const share = Math.floor(count / themes.length);
-  const remainder = count % themes.length;
-  const picked = [];
-
-  for (const [index, theme] of themes.entries()) {
-    picked.push(
-      ...(await generateThemePlaylist(
-        musicProvider,
-        theme,
-        share + (index < remainder ? 1 : 0),
-        picked
-      ))
-    );
+  if (theme.locked || own.length >= count) {
+    return shuffle(own);
   }
 
-  return shuffle(picked);
+  const isTaken = takenBy(own);
+  const candidates = await collectCandidates(musicProvider, theme, count);
+  const pool = selectCandidates(candidates, theme).filter(
+    ({ track }) => !isTaken(track)
+  );
+
+  return shuffle([...own, ...weightedSample(pool, count - own.length)]);
 }
 
-export { generateThemePlaylist, generateThemesPlaylist, selectCandidates, titleKey };
+export { generateThemePlaylist, selectCandidates, titleKey };

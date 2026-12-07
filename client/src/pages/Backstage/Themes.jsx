@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { MdLock, MdStar } from "react-icons/md";
 
 import { useToast } from "@components/Toast/Toast";
 import { themesApi } from "@pages/Backstage/themesApi";
@@ -42,9 +43,24 @@ const Themes = () => {
               >
                 <ImageTheme theme={illustrationOf(theme.illustration)} />
                 <strong>{theme.name}</strong>
-                <span>
+                <span className="Backstage-theme-count">
                   {theme.trackCount} track{theme.trackCount === 1 ? "" : "s"}
                 </span>
+                {(theme.highlighted || theme.locked) && (
+                  <span className="Backstage-theme-badges">
+                    {theme.highlighted && (
+                      <MdStar
+                        role="img"
+                        aria-label="Highlighted"
+                        title="Highlighted"
+                        data-flag="highlighted"
+                      />
+                    )}
+                    {theme.locked && (
+                      <MdLock role="img" aria-label="Locked" title="Locked" />
+                    )}
+                  </span>
+                )}
               </Link>
             </li>
           ))}

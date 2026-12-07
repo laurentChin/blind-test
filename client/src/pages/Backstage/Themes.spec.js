@@ -90,6 +90,25 @@ describe("Themes", () => {
     expect(link).toHaveTextContent("1 track");
   });
 
+  it("flags the highlighted and locked themes", async () => {
+    themesApi.list.mockResolvedValue([
+      { ...THEME, trackCount: 1, highlighted: true, locked: true },
+      { ...THEME, id: "other", name: "Rock", trackCount: 0 },
+    ]);
+    renderAt("/backstage/themes");
+
+    const flagged = await screen.findByRole("link", { name: /Disco/ });
+    const plain = screen.getByRole("link", { name: /Rock/ });
+
+    expect(
+      within(flagged).getByRole("img", { name: "Highlighted" }),
+    ).toBeVisible();
+    expect(within(flagged).getByRole("img", { name: "Locked" })).toBeVisible();
+    expect(
+      within(plain).queryByRole("img", { name: /Highlighted|Locked/ }),
+    ).toBeNull();
+  });
+
   it("creates a theme from an empty form, without a Delete button", async () => {
     themesApi.list.mockResolvedValue([]);
     themesApi.create.mockResolvedValue(THEME);
@@ -112,6 +131,8 @@ describe("Themes", () => {
     expect(themesApi.create).toHaveBeenCalledWith({
       name: "Disco",
       illustration: "disco",
+      locked: false,
+      highlighted: false,
     });
     expect(screen.getByRole("button", { name: "Delete Disco" })).toBeVisible();
   });

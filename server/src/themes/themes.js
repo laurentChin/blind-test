@@ -3,7 +3,7 @@
 // API) to have checked who is asking.
 
 const THEME_COLUMNS =
-  'theme.id, theme.name, theme.illustration, theme."authorId", theme."createdAt", theme."updatedAt"';
+  'theme.id, theme.name, theme.illustration, theme."authorId", theme.locked, theme.highlighted, theme."createdAt", theme."updatedAt"';
 
 export async function listThemes(pool) {
   const { rows } = await pool.query(
@@ -13,6 +13,21 @@ export async function listThemes(pool) {
      JOIN "user" ON "user".id = theme."authorId"
      LEFT JOIN theme_track ON theme_track."themeId" = theme.id
      GROUP BY theme.id, "user".email
+     ORDER BY theme.name`
+  );
+
+  return rows;
+}
+
+// What anyone may know of the themes: nothing about who made them. A locked
+// theme with no track has nothing to play, so it is left out.
+export async function listPublicThemes(pool) {
+  const { rows } = await pool.query(
+    `SELECT theme.id, theme.name, theme.illustration, theme.locked,
+       theme.highlighted
+     FROM theme
+     WHERE NOT theme.locked OR EXISTS
+       (SELECT 1 FROM theme_track WHERE theme_track."themeId" = theme.id)
      ORDER BY theme.name`
   );
 
@@ -42,25 +57,42 @@ export async function getTheme(pool, id) {
   return { ...rows[0], tracks };
 }
 
-export async function createTheme(pool, { name, illustration, authorId }) {
+export async function createTheme(
+  pool,
+  { name, illustration, authorId, locked = false, highlighted = false }
+) {
   const { rows } = await pool.query(
-    `INSERT INTO theme (name, illustration, "authorId") VALUES ($1, $2, $3)
+    `INSERT INTO theme (name, illustration, "authorId", locked, highlighted)
+     VALUES ($1, $2, $3, $4, $5)
      RETURNING id`,
-    [name, illustration, authorId]
+    [name, illustration, authorId, locked, highlighted]
   );
 
   return getTheme(pool, rows[0].id);
 }
 
 // Only the fields given change.
-export async function updateTheme(pool, id, { name, illustration }) {
+export async function updateTheme(
+  pool,
+  id,
+  { name, illustration, locked, highlighted }
+) {
   const { rowCount } = await pool.query(
     `UPDATE theme SET
        name = COALESCE($2, name),
        illustration = CASE WHEN $3::boolean THEN $4 ELSE illustration END,
+       locked = COALESCE($5, locked),
+       highlighted = COALESCE($6, highlighted),
        "updatedAt" = now()
      WHERE id = $1`,
-    [id, name ?? null, illustration !== undefined, illustration ?? null]
+    [
+      id,
+      name ?? null,
+      illustration !== undefined,
+      illustration ?? null,
+      locked ?? null,
+      highlighted ?? null,
+    ]
   );
 
   return rowCount === 0 ? null : getTheme(pool, id);
