@@ -15,6 +15,7 @@ One folder per component, named after it in PascalCase:
 design-system/
   README.md
   tokens/           the design tokens, one file per category
+  effects/          stylesheets shared by several components, such as the hover ring
   Button/
     Button.jsx          markup, props and interactivity
     Button.css          positioning and visuals
@@ -193,7 +194,7 @@ every interactive component and are handled in CSS through the matching pseudo-c
 | Button                | `Button`                  | 3 styles × 2 sizes (large, medium) | ⬜     |
 | ButtonIcon            | `Button/Icon`             | 2 styles (on dark, on light)       | ✅     |
 | ButtonIconAdd         | `Button/Icon/Add`         | —                                  | ⬜     |
-| ButtonIconGameControl | `Button/Icon/GameControl` | —                                  | ⬜     |
+| ButtonIconGameControl | `Button/Icon/GameControl` | —                                  | ✅     |
 
 ### Icons
 
