@@ -23,8 +23,8 @@ export default {
       description: {
         component:
           "Illustration of a music theme (Figma: `Image/Theme`). Decorative " +
-          "unless given an `alt`. Sized on the `md`, `xl` (default) or `2xl` " +
-          "step of the image scale.",
+          "unless given an `alt`. Sized on the `64`, `130` (default) or `180` " +
+          "step of the size scale.",
       },
     },
   },

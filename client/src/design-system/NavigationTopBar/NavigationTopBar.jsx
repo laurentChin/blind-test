@@ -39,7 +39,7 @@ const NavigationTopBar = ({ action, musicProvider }) => (
         {/* Named by the provider alone, to be read as "Spotify Connecté". */}
         <LogoMusicProvider
           provider={musicProvider}
-          size="2xs"
+          size="30"
           alt={MUSIC_PROVIDER_NAMES[musicProvider]}
         />
         <span>Connecté</span>

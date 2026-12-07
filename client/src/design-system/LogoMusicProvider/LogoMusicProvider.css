@@ -1,12 +1,12 @@
 /* Logo/Music provider.
 
    Each provider's shape, colors and corner radius are baked into its asset:
-   the component only sizes them, with the shared size L the Figma node binds
-   or the 2XS of the top bar. The assets are twice the larger one, so they stay
+   the component only sizes them, with the 90px the Figma node binds
+   or the 30px of the top bar. The assets are twice the larger one, so they stay
    sharp on a dense screen. */
 
 .logo-music-provider {
-  --logo-music-provider-size: var(--image-size-lg);
+  --logo-music-provider-size: var(--size-90);
 
   display: block;
   /* In a flex row — the top bar — the logo keeps its size. */
@@ -18,6 +18,6 @@
   object-fit: contain;
 }
 
-.logo-music-provider[data-size="2xs"] {
-  --logo-music-provider-size: var(--image-size-2xs);
+.logo-music-provider[data-size="30"] {
+  --logo-music-provider-size: var(--size-30);
 }

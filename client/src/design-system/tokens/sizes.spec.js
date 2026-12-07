@@ -5,9 +5,10 @@ const DESIGN_SYSTEM_DIR = path.join(__dirname, "..");
 const sizes = fs.readFileSync(path.join(__dirname, "sizes.css"), "utf8");
 
 const definitions = Object.fromEntries(
-  [...sizes.matchAll(/(--image-size-[\w-]+):\s*(\d+)px/g)].map(
-    ([, name, value]) => [name, Number(value)],
-  ),
+  [...sizes.matchAll(/(--size-\d+):\s*(\d+)px/g)].map(([, name, value]) => [
+    name,
+    Number(value),
+  ]),
 );
 
 const stylesheets = (dir) =>
@@ -17,20 +18,20 @@ const stylesheets = (dir) =>
     return file.endsWith(".css") ? [file] : [];
   });
 
-// The names moved one step when the Figma scale did: `xs` was 30 and is 40,
-// `2xs` was 20 and is 30. A stylesheet still written for the old scale would
-// not fail, it would draw at the wrong size — so the scale is pinned here.
-describe("image size tokens", () => {
+// A `--size-N` token is named after its value and never changes it: a new size
+// is a new token, nothing shifts.
+describe("size tokens", () => {
   it("holds the scale of the Figma Size collection", () => {
     expect(definitions).toEqual({
-      "--image-size-3xs": 20,
-      "--image-size-2xs": 30,
-      "--image-size-xs": 40,
-      "--image-size-sm": 48,
-      "--image-size-md": 64,
-      "--image-size-lg": 90,
-      "--image-size-xl": 130,
-      "--image-size-2xl": 180,
+      "--size-20": 20,
+      "--size-30": 30,
+      "--size-40": 40,
+      "--size-48": 48,
+      "--size-56": 56,
+      "--size-64": 64,
+      "--size-90": 90,
+      "--size-130": 130,
+      "--size-180": 180,
     });
   });
 
@@ -41,11 +42,17 @@ describe("image size tokens", () => {
     ]),
   )("%s only uses sizes the scale defines", (_name, file) => {
     const css = fs.readFileSync(file, "utf8");
-    const used = [...css.matchAll(/var\((--image-size-[\w-]+)\)/g)].map(
+    const used = [...css.matchAll(/var\((--size-[\w-]+)\)/g)].map(
       ([, name]) => name,
     );
 
     used.forEach((name) => expect(definitions).toHaveProperty([name]));
+  });
+
+  it("names every size after its value", () => {
+    Object.entries(definitions).forEach(([name, value]) => {
+      expect(name).toBe(`--size-${value}`);
+    });
   });
 
   it("sizes the icons from the 30 step and the caption icon from the 20 one", () => {
@@ -54,9 +61,9 @@ describe("image size tokens", () => {
       "utf8",
     );
 
-    expect(icon).toMatch(/--icon-size:\s*var\(--image-size-2xs\)/);
+    expect(icon).toMatch(/--icon-size:\s*var\(--size-30\)/);
     expect(icon).toMatch(
-      /data-size="3xs"\]\s*\{\s*--icon-size:\s*var\(--image-size-3xs\)/,
+      /data-size="20"\]\s*\{\s*--icon-size:\s*var\(--size-20\)/,
     );
   });
 });

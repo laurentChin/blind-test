@@ -62,8 +62,6 @@ describe("LogoMusicProvider", () => {
 });
 
 describe("LogoMusicProvider sizes", () => {
-  // `--image-size-xs` is 40 now: a stylesheet still written for the old scale
-  // would draw the top bar logo ten pixels too large, without a single error.
   it("sizes the small logo from the 30 step of the scale", () => {
     const css = fs.readFileSync(
       path.join(__dirname, "LogoMusicProvider.css"),
@@ -71,19 +69,19 @@ describe("LogoMusicProvider sizes", () => {
     );
 
     expect(css).toMatch(
-      /data-size="2xs"\]\s*\{\s*--logo-music-provider-size:\s*var\(--image-size-2xs\)/,
+      /data-size="30"\]\s*\{\s*--logo-music-provider-size:\s*var\(--size-30\)/,
     );
   });
 
   it("renders at the large size by default", () => {
     render(<LogoMusicProvider provider="spotify" />);
 
-    expect(screen.getByRole("img")).toHaveAttribute("data-size", "lg");
+    expect(screen.getByRole("img")).toHaveAttribute("data-size", "90");
   });
 
   it("renders at the small size of the top bar when asked for it", () => {
-    render(<LogoMusicProvider provider="spotify" size="2xs" />);
+    render(<LogoMusicProvider provider="spotify" size="30" />);
 
-    expect(screen.getByRole("img")).toHaveAttribute("data-size", "2xs");
+    expect(screen.getByRole("img")).toHaveAttribute("data-size", "30");
   });
 });

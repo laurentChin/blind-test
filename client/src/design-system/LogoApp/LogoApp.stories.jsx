@@ -23,7 +23,7 @@ export default {
 // The logo on its own: the story host gives it the size, as a screen would.
 export const Default = {
   render: (args) => (
-    <div style={{ inlineSize: "var(--image-size-2xl)" }}>
+    <div style={{ inlineSize: "var(--size-180)" }}>
       <LogoApp {...args} />
     </div>
   ),
@@ -41,13 +41,11 @@ export const Sizes = {
         gap: "var(--gap-md)",
       }}
     >
-      {["--image-size-2xs", "--image-size-lg", "--image-size-2xl"].map(
-        (size) => (
-          <div key={size} style={{ inlineSize: `var(${size})` }}>
-            <LogoApp />
-          </div>
-        ),
-      )}
+      {["--size-30", "--size-90", "--size-180"].map((size) => (
+        <div key={size} style={{ inlineSize: `var(${size})` }}>
+          <LogoApp />
+        </div>
+      ))}
     </div>
   ),
 };
@@ -59,8 +57,8 @@ export const InANonSquareHost = {
   render: () => (
     <div
       style={{
-        inlineSize: "var(--image-size-2xl)",
-        blockSize: "var(--image-size-lg)",
+        inlineSize: "var(--size-180)",
+        blockSize: "var(--size-90)",
         outline:
           "var(--border-width-default) dashed var(--color-border-default)",
       }}

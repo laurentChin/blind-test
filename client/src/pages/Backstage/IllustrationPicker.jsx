@@ -35,7 +35,7 @@ const IllustrationPicker = ({ value, onChange }) => (
           checked={illustrationOf(value) === id}
           onChange={() => onChange(id)}
         />
-        <ImageTheme theme={id} size="md" />
+        <ImageTheme theme={id} size="64" />
         <span>{LABELS[id]}</span>
       </label>
     ))}

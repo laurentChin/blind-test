@@ -45,10 +45,10 @@ const ICONS = {
 // library.
 const ICON_NAMES = Object.keys(ICONS);
 
-// The two steps of the image scale an icon renders at: `2xs` is the size every
-// Figma icon node binds, `3xs` the one that lines up with a `caption` text —
+// The two steps of the size scale an icon renders at: `30` is the size every
+// Figma icon node binds, `20` the one that lines up with a `caption` text —
 // the icon of an error message.
-const ICON_SIZES = ["2xs", "3xs"];
+const ICON_SIZES = ["30", "20"];
 
 /**
  * One of the icons of the design system, filled with the text color of its
@@ -59,7 +59,7 @@ const ICON_SIZES = ["2xs", "3xs"];
  * either sits next to a label that already names the action, or inside a button
  * which carries the `aria-label` itself.
  */
-const Icon = ({ name, size = "2xs" }) => {
+const Icon = ({ name, size = "30" }) => {
   const Shape = ICONS[name];
 
   return (

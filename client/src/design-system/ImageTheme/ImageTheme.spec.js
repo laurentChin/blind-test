@@ -39,10 +39,10 @@ describe("ImageTheme", () => {
     const image = container.querySelector("img");
 
     expect(image).toHaveAttribute("data-theme", "default");
-    expect(image).toHaveAttribute("data-size", "xl");
+    expect(image).toHaveAttribute("data-size", "130");
   });
 
-  it.each(THEME_SIZES)("takes the %s step of the image scale", (size) => {
+  it.each(THEME_SIZES)("takes the %s step of the size scale", (size) => {
     const { container } = render(<ImageTheme size={size} />);
 
     expect(container.querySelector("img")).toHaveAttribute("data-size", size);

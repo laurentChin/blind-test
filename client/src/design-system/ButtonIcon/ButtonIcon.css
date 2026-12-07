@@ -22,8 +22,8 @@
   place-items: center;
   /* In a flex row — the top bar — the disc keeps its size. */
   flex: none;
-  inline-size: var(--image-size-xs);
-  block-size: var(--image-size-xs);
+  inline-size: var(--size-40);
+  block-size: var(--size-40);
   padding: 0;
   border: none;
   border-radius: var(--radius-full);

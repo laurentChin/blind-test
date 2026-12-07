@@ -35,9 +35,9 @@ const THEMES = {
 // Exported so callers, stories and tests iterate over the same lists the
 // component accepts.
 const THEME_IDS = Object.keys(THEMES);
-// The steps of the image scale a theme is drawn at: the horizontal theme card,
+// The steps of the size scale a theme is drawn at: the horizontal theme card,
 // the theme grid, and the large image of the waiting room and desktop settings.
-const THEME_SIZES = ["md", "xl", "2xl"];
+const THEME_SIZES = ["64", "130", "180"];
 
 /**
  * The illustration of a music theme (Figma: `Image/Theme`).
@@ -45,7 +45,7 @@ const THEME_SIZES = ["md", "xl", "2xl"];
  * The image is decorative by default — it sits beside a title that names the
  * theme — so pass `alt` only where it stands alone.
  */
-const ImageTheme = ({ theme = "default", size = "xl", alt = "" }) => (
+const ImageTheme = ({ theme = "default", size = "130", alt = "" }) => (
   <img
     className="image-theme"
     data-theme={theme}
