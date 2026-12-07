@@ -1,10 +1,15 @@
 import * as logger from "./logger.js";
 import { API_PREFIX as BACKSTAGE_API_PREFIX } from "./themes/api.js";
+import { isThemesPath } from "./themes/publicApi.js";
 import { getAccessToken as getSpotifyAccessToken } from "./musicProviders/spotify.js";
 import { getDeveloperToken as getAppleMusicDeveloperToken } from "./musicProviders/appleMusic.js";
 
 function withCors(res) {
-  res.setHeader("Access-Control-Allow-Origin", process.env.CLIENT_URL);
+  // Node refuses an undefined header value, which would leave the request
+  // unanswered: without a client URL, no origin is allowed.
+  if (process.env.CLIENT_URL) {
+    res.setHeader("Access-Control-Allow-Origin", process.env.CLIENT_URL);
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
@@ -29,7 +34,11 @@ function readJsonBody(req) {
 // standalone AWS Lambdas (see the removed `lambdas/` directory) — now plain
 // routes on this same HTTP server, ahead of socket.io's own request
 // listener (see index.js).
-export function createHttpRequestListener(handleAuth, handleBackstage) {
+export function createHttpRequestListener(
+  handleAuth,
+  handleBackstage,
+  handleThemes
+) {
   return async (req, res) => {
     const { pathname } = new URL(req.url, `http://${req.headers.host}`);
 
@@ -56,6 +65,12 @@ export function createHttpRequestListener(handleAuth, handleBackstage) {
     if (req.method === "OPTIONS") {
       res.writeHead(204);
       res.end();
+      return;
+    }
+
+    if (handleThemes && req.method === "GET" && isThemesPath(pathname)) {
+      const { status, body } = await handleThemes(pathname);
+      sendJson(res, status, body);
       return;
     }
 

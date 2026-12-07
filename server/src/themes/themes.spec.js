@@ -8,6 +8,7 @@ import { createAuth } from "../auth/auth.js";
 import { listUsers, promoteUser } from "../auth/users.js";
 import { createHttpRequestListener } from "../httpRouter.js";
 import { createBackstageApi } from "./api.js";
+import { createThemesApi } from "./publicApi.js";
 
 const { TEST_DATABASE_URL } = process.env;
 const APP_URL = "https://localhost:3001";
@@ -73,7 +74,8 @@ describe(
         "request",
         createHttpRequestListener(
           toNodeHandler(auth),
-          createBackstageApi({ auth, pool, search })
+          createBackstageApi({ auth, pool, search }),
+          createThemesApi({ pool })
         )
       );
 
@@ -95,6 +97,50 @@ describe(
       assert.equal((await api("", "themes")).status, 401);
       assert.equal((await api(regular, "themes")).status, 403);
       assert.equal((await api(admin, "themes")).status, 200);
+    });
+
+    it("shows themes to anyone, without their author", async () => {
+      const create = body =>
+        api(admin, "themes", { method: "POST", body }).then(r => r.json());
+      const open = await create({ name: "Public", highlighted: true });
+      const empty = await create({ name: "Empty and locked", locked: true });
+
+      const list = await (await fetch(new URL("/themes", baseURL))).json();
+      const listed = list.find(({ id }) => id === open.id);
+
+      assert.deepEqual(listed, {
+        id: open.id,
+        name: "Public",
+        illustration: null,
+        locked: false,
+        highlighted: true,
+      });
+      assert.ok(!list.some(({ id }) => id === empty.id));
+
+      const detail = await fetch(new URL(`/themes/${open.id}`, baseURL));
+      const body = await detail.json();
+
+      assert.deepEqual(body.tracks, []);
+      assert.equal(body.authorEmail, undefined);
+
+      const patched = await api(admin, `themes/${open.id}`, {
+        method: "PATCH",
+        body: { locked: true },
+      }).then(r => r.json());
+
+      assert.equal(patched.locked, true);
+      assert.equal(patched.highlighted, true);
+
+      const invalid = await api(admin, `themes/${open.id}`, {
+        method: "PATCH",
+        body: { locked: "yes" },
+      });
+
+      assert.equal(invalid.status, 400);
+
+      for (const { id } of [open, empty]) {
+        await api(admin, `themes/${id}`, { method: "DELETE" });
+      }
     });
 
     it("creates, renames and deletes a theme", async () => {

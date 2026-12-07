@@ -1,0 +1,46 @@
+.ThemePicker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  container-type: inline-size;
+}
+
+.ThemePicker h3 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.theme-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The cards of a row share its height, whatever the length of their title. */
+.theme-picker-grid li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container (width >= 28rem) {
+  .theme-picker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  }
+}
+
+.theme-picker-custom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.theme-picker-custom > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}

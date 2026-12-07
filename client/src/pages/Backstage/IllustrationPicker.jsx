@@ -1,7 +1,10 @@
 import React from "react";
 import PropTypes from "prop-types";
 
-import ImageTheme, { THEME_IDS } from "@design-system/ImageTheme/ImageTheme";
+import ImageTheme, {
+  THEME_IDS,
+  illustrationOf,
+} from "@design-system/ImageTheme/ImageTheme";
 
 const LABELS = {
   default: "Default",
@@ -17,11 +20,6 @@ const LABELS = {
   summerHit: "Summer hits",
   reggae: "Reggae",
 };
-
-// A theme with no illustration, or one this build does not know, shows the
-// default image.
-const illustrationOf = (value) =>
-  THEME_IDS.includes(value) ? value : "default";
 
 const IllustrationPicker = ({ value, onChange }) => (
   <fieldset className="Backstage-illustrations">

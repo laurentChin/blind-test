@@ -234,13 +234,6 @@ async function search(terms, { limit, offset } = {}) {
   return { items: (results.songs?.data || []).map(toTrack) };
 }
 
-// Apple's catalog search has no field filters (term and types only), so a
-// theme's plain-text terms are all it can be given — the precision comes
-// from getEditorialTracks() below and from the generator's own filtering.
-function themeQueries({ terms }) {
-  return [terms];
-}
-
 // Apple Music's editorial playlists ("80s Hits Essentials", "Disney Hits",
 // ...) are hand-curated around a theme with original recordings, which is
 // far more accurate than any search — so they're looked up first, and only
@@ -435,7 +428,6 @@ const AppleMusicContext = createContext({
   reorderTrack,
   search,
   searchPageSize: SEARCH_PAGE_SIZE,
-  themeQueries,
   getEditorialTracks,
   setupPlayer,
   getPlayer,

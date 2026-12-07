@@ -47,6 +47,8 @@ const trackShape = PropTypes.shape({
 const themeShape = PropTypes.shape({
   name: PropTypes.string.isRequired,
   illustration: PropTypes.string,
+  locked: PropTypes.bool,
+  highlighted: PropTypes.bool,
   authorEmail: PropTypes.string,
   createdAt: PropTypes.string,
   updatedAt: PropTypes.string,
@@ -61,6 +63,14 @@ const ThemeForm = ({ theme, onSave, onDelete }) => {
     illustrationOf(theme.illustration),
   );
 
+  const [locked, setLocked] = useState(Boolean(theme.locked));
+  const [highlighted, setHighlighted] = useState(Boolean(theme.highlighted));
+
+  useEffect(() => {
+    setLocked(Boolean(theme.locked));
+    setHighlighted(Boolean(theme.highlighted));
+  }, [theme.locked, theme.highlighted]);
+
   useEffect(() => {
     setName(theme.name);
     setIllustration(illustrationOf(theme.illustration));
@@ -68,7 +78,7 @@ const ThemeForm = ({ theme, onSave, onDelete }) => {
 
   const save = (event) => {
     event.preventDefault();
-    onSave({ name, illustration });
+    onSave({ name, illustration, locked, highlighted });
   };
 
   return (
@@ -85,6 +95,22 @@ const ThemeForm = ({ theme, onSave, onDelete }) => {
           onChange={(event) => setName(event.target.value)}
         />
         <IllustrationPicker value={illustration} onChange={setIllustration} />
+        <label className="Backstage-theme-flag">
+          <input
+            type="checkbox"
+            checked={locked}
+            onChange={(event) => setLocked(event.target.checked)}
+          />
+          Locked: only play the tracks of this theme
+        </label>
+        <label className="Backstage-theme-flag">
+          <input
+            type="checkbox"
+            checked={highlighted}
+            onChange={(event) => setHighlighted(event.target.checked)}
+          />
+          Highlighted: show in “Thèmes à la une”
+        </label>
         {theme.createdAt && (
           <dl className="Backstage-theme-meta">
             <dt>Author</dt>

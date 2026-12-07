@@ -3,9 +3,23 @@ import { render, fireEvent, waitFor } from "@testing-library/react";
 
 import { ConfigureEverybodyPlaysSession } from "@pages/EverybodyPlays/ConfigureEverybodyPlaysSession";
 import { useMusicProvider } from "@contexts/MusicProvider";
+import { getTheme, listThemes } from "@helpers/themesCatalog";
 
 jest.mock("@contexts/MusicProvider", () => ({
   useMusicProvider: jest.fn(),
+}));
+jest.mock("@helpers/themesCatalog", () => ({
+  listThemes: jest.fn(),
+  getTheme: jest.fn(),
+}));
+
+// Unlocked and without tracks: everything comes from a search for the name.
+const THEMES = ["80s", "pop"].map((id) => ({
+  id,
+  name: `${id} hits`,
+  illustration: "disco",
+  highlighted: true,
+  locked: false,
 }));
 
 // Distinct titles and artists: the generator dedupes by title and caps
@@ -22,12 +36,16 @@ const makeTracks = (count, suffix = "") =>
 const setup = ({ candidateCount = 15 } = {}) => {
   const musicProvider = {
     searchPageSize: 25,
-    themeQueries: jest.fn((theme) => [theme.terms]),
     search: jest.fn((query, { offset }) =>
       Promise.resolve({ items: offset === 0 ? makeTracks(candidateCount) : [] })
     ),
   };
   useMusicProvider.mockReturnValue(musicProvider);
+  listThemes.mockResolvedValue(THEMES);
+  getTheme.mockImplementation(async (id) => ({
+    ...THEMES.find((theme) => theme.id === id),
+    tracks: [],
+  }));
 
   const socket = {
     emit: jest.fn((event, data, callback) => {
@@ -54,7 +72,12 @@ const setup = ({ candidateCount = 15 } = {}) => {
   return { ...utils, musicProvider, socket, onLaunch };
 };
 
-const fillIdentity = ({ getByTestId, getAllByTestId }) => {
+const fillIdentity = async ({
+  getByTestId,
+  getAllByTestId,
+  findByTestId,
+}) => {
+  await findByTestId("select-theme-80s-btn");
   fireEvent.change(getByTestId("creator-name-input"), {
     target: { value: "Alice" },
   });
@@ -66,13 +89,13 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     jest.clearAllMocks();
   });
 
-  it("should only show the launch button once identity, theme and track count are all set", () => {
+  it("should only show the launch button once identity, theme and track count are all set", async () => {
     const utils = setup();
     const { getByTestId, queryByTestId } = utils;
 
     expect(queryByTestId("generate-and-launch-btn")).toBeFalsy();
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-count-10-btn"));
 
@@ -83,7 +106,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     const utils = setup({ candidateCount: 15 });
     const { getByTestId, musicProvider, onLaunch } = utils;
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-count-10-btn"));
 
@@ -91,9 +114,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
 
     await waitFor(() => expect(onLaunch).toHaveBeenCalled());
 
-    expect(musicProvider.themeQueries).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "80s", years: [1980, 1989] })
-    );
+    expect(getTheme).toHaveBeenCalledWith("80s");
     expect(musicProvider.search).toHaveBeenCalledWith("80s hits", {
       limit: 25,
       offset: 0,
@@ -115,7 +136,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     const utils = setup({ candidateCount: 15 });
     const { getByTestId, socket, onLaunch } = utils;
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-count-10-btn"));
     fireEvent.change(getByTestId("timer-seconds-input"), {
@@ -146,7 +167,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     const utils = setup({ candidateCount: 15 });
     const { getByTestId, musicProvider, onLaunch } = utils;
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.change(getByTestId("custom-theme-input"), {
       target: { value: "Céline Dion" },
     });
@@ -156,9 +177,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
 
     await waitFor(() => expect(onLaunch).toHaveBeenCalled());
 
-    expect(musicProvider.themeQueries).toHaveBeenCalledWith(
-      expect.objectContaining({ custom: true, text: "Céline Dion", terms: "Céline Dion" })
-    );
+    expect(getTheme).not.toHaveBeenCalled();
     expect(musicProvider.search).toHaveBeenCalledWith("Céline Dion", {
       limit: 25,
       offset: 0,
@@ -173,7 +192,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
       Promise.resolve({ items: makeTracks(25, `-page-${offset}`) })
     );
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-count-40-btn"));
 
@@ -193,91 +212,45 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     expect(tracks).toHaveLength(40);
   });
 
-  it("should combine the decade, genre and free text of the 'your own theme' form into one theme", async () => {
-    const utils = setup({ candidateCount: 15 });
-    const { getByTestId, musicProvider, onLaunch } = utils;
-
-    fillIdentity(utils);
-    fireEvent.change(getByTestId("custom-period-select"), { target: { value: "80s" } });
-    fireEvent.change(getByTestId("custom-genre-select"), { target: { value: "rock" } });
-    fireEvent.change(getByTestId("custom-theme-input"), { target: { value: "Queen" } });
-    fireEvent.click(getByTestId("select-count-10-btn"));
-
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
-
-    await waitFor(() => expect(onLaunch).toHaveBeenCalled());
-
-    expect(musicProvider.themeQueries).toHaveBeenCalledWith({
-      id: "custom",
-      custom: true,
-      text: "Queen",
-      years: [1980, 1989],
-      genres: ["rock"],
-      terms: "Queen 80s Rock",
-    });
-  });
-
-  it("should treat a single year and a decade as one criterion, and a preset as replacing the whole form", () => {
+  it("should let picked themes and one's own theme replace each other", async () => {
     const utils = setup();
     const { getByTestId } = utils;
+    const pressed = () =>
+      getByTestId("select-theme-80s-btn").getAttribute("aria-pressed");
 
-    fillIdentity(utils);
-    fireEvent.change(getByTestId("custom-period-select"), { target: { value: "80s" } });
-    fireEvent.change(getByTestId("custom-year-select"), { target: { value: "1985" } });
+    await fillIdentity(utils);
+    fireEvent.click(getByTestId("select-theme-80s-btn"));
+    fireEvent.change(getByTestId("custom-theme-input"), {
+      target: { value: "Queen" },
+    });
 
-    expect(getByTestId("custom-period-select").value).toBe("");
-    expect(getByTestId("custom-year-select").value).toBe("1985");
+    expect(pressed()).toBe("false");
 
-    fireEvent.change(getByTestId("custom-period-select"), { target: { value: "90s" } });
+    fireEvent.click(getByTestId("select-theme-80s-btn"));
 
-    expect(getByTestId("custom-year-select").value).toBe("");
-
-    fireEvent.click(getByTestId("select-theme-disney-btn"));
-
-    expect(getByTestId("custom-period-select").value).toBe("");
-    expect(getByTestId("select-theme-disney-btn").getAttribute("aria-pressed")).toBe("true");
-
-    fireEvent.change(getByTestId("custom-genre-select"), { target: { value: "pop" } });
-
-    expect(getByTestId("select-theme-disney-btn").getAttribute("aria-pressed")).toBe("false");
+    expect(getByTestId("custom-theme-input").value).toBe("");
+    expect(pressed()).toBe("true");
   });
 
-  it("should mix several selected themes, splitting the track count between them", async () => {
+  it("should only keep one theme selected at a time", async () => {
     const utils = setup();
-    const { getByTestId, musicProvider, onLaunch } = utils;
+    const { getByTestId } = utils;
+    const pressed = (id) =>
+      getByTestId(`select-theme-${id}-btn`).getAttribute("aria-pressed");
 
-    musicProvider.search.mockImplementation((query, { offset }) =>
-      Promise.resolve({
-        items: offset === 0 ? makeTracks(15, `-${query.split(" ")[0]}`) : [],
-      })
-    );
-
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-theme-pop-btn"));
 
-    expect(getByTestId("select-theme-80s-btn").getAttribute("aria-pressed")).toBe("true");
-    expect(getByTestId("select-theme-pop-btn").getAttribute("aria-pressed")).toBe("true");
-
-    fireEvent.click(getByTestId("select-count-10-btn"));
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
-
-    await waitFor(() => expect(onLaunch).toHaveBeenCalled());
-
-    const [{ tracks }] = onLaunch.mock.calls[0];
-    const uris = tracks.map(({ track }) => track.uri);
-
-    expect(uris).toHaveLength(10);
-    expect(new Set(uris).size).toBe(10);
-    expect(uris.filter((uri) => uri.endsWith("-80s"))).toHaveLength(5);
-    expect(uris.filter((uri) => uri.endsWith("-pop"))).toHaveLength(5);
+    expect(pressed("80s")).toBe("false");
+    expect(pressed("pop")).toBe("true");
   });
 
-  it("should unselect a preset theme when clicked again", () => {
+  it("should unselect a preset theme when clicked again", async () => {
     const utils = setup();
     const { getByTestId } = utils;
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-theme-80s-btn"));
 
@@ -292,7 +265,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
       .fn()
       .mockResolvedValue(makeTracks(20, "-editorial"));
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-count-10-btn"));
 
@@ -319,7 +292,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
       Object.assign(new Error("Too many requests"), { reason: "QUOTA_EXCEEDED" })
     );
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-count-10-btn"));
 
@@ -333,7 +306,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     const utils = setup({ candidateCount: 3 });
     const { getByTestId, findByText, onLaunch } = utils;
 
-    fillIdentity(utils);
+    await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-count-10-btn"));
 
@@ -344,7 +317,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     expect(onLaunch).not.toHaveBeenCalled();
   });
 
-  it("should reveal a bounded numeric input when 'Custom' track count is picked", () => {
+  it("should reveal a bounded numeric input when 'Custom' track count is picked", async () => {
     const utils = setup();
     const { getByTestId, queryByLabelText } = utils;
 
