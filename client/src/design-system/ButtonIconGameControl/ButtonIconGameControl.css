@@ -1,0 +1,80 @@
+/* Button/Icon/GameControl.
+
+   A disc of the brand gradient under a white veil, carrying a dark icon.
+
+   Three layers are painted under a transparent border: the veil, the gradient of
+   the disc and the turning gradient of the hover ring, hidden below. A state
+   rings the button by clipping the layers above the one to show inside that
+   border: hover lets the turning ring through, focus the still gradient.
+
+   Hover, pressed and focus are states of the button, so they live here as
+   pseudo-classes. */
+
+.button-icon-game-control {
+  /* How much white veils the gradient. Figma writes this opacity by hand, on
+     purpose, with no variable. */
+  --button-icon-game-control-veil: 70%;
+  --button-icon-game-control-veil-color: color-mix(
+    in srgb,
+    var(--color-background-surface) var(--button-icon-game-control-veil),
+    transparent
+  );
+
+  display: grid;
+  place-items: center;
+  /* In a flex row the disc keeps its size. */
+  flex: none;
+  inline-size: var(--size-56);
+  block-size: var(--size-56);
+  padding: 0;
+  /* The width of the hover ring: the padding Figma draws it with. */
+  border: var(--padding-2xs) solid transparent;
+  border-radius: var(--radius-full);
+  background-image:
+    linear-gradient(
+      var(--button-icon-game-control-veil-color),
+      var(--button-icon-game-control-veil-color)
+    ),
+    var(--gradient-brand-1), var(--hover-ring-gradient);
+  /* Over the border box, or the gradient would tile inside the ring. */
+  background-origin: border-box;
+  background-clip: border-box;
+  box-shadow: var(--shadow-button);
+  color: var(--color-text-on-light);
+  cursor: pointer;
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   button tapped. */
+@media (hover: hover) {
+  .button-icon-game-control:hover {
+    background-clip: padding-box, padding-box, border-box;
+  }
+
+  /* With reduced motion the ring is there, and stays still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .button-icon-game-control:hover {
+      animation: hover-ring-spin var(--hover-ring-duration) linear;
+    }
+  }
+}
+
+/* No state takes the hover animation away: it plays when given, so giving it back
+   would play it again under a pointer that never left. Focus and pressed only
+   cover the turning layer.
+
+   The still ring of the keyboard, at the focus width, which also wins over a
+   hover. The transparent outline shows nothing here: it is what remains in
+   forced-colors modes, which drop backgrounds and shadows. */
+.button-icon-game-control:focus-visible {
+  border-width: var(--border-width-focus);
+  background-clip: padding-box, border-box, border-box;
+  outline: var(--border-width-focus) solid transparent;
+}
+
+/* After hover and focus, at the same specificity, so pressed wins over both: no
+   ring and no shadow. */
+.button-icon-game-control:active {
+  background-clip: border-box;
+  box-shadow: none;
+}
