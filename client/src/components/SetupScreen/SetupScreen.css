@@ -1,7 +1,7 @@
 /* Layout of the game-setup screens.
 
    The halos and the blur of the splash screen's exit are the only raw values:
-   decoration drawn in the mockup at fixed sizes, positions and blurs — like
+   decoration drawn in the mockup with its own sizes, positions and blurs — like
    the logo, not systemic elements. The halos' colors come from the tokens, so
    a palette change still reaches them.
 
@@ -31,48 +31,88 @@
   pointer-events: none;
 }
 
+/* The halos of the splash screen's artboards (Figma: `Splashscreen
+   (chargement)`), in artboard pixels: size, centre (as a share of the screen)
+   and blur — half of Figma's layer blur radius. `--halo-unit` is the length
+   of one artboard pixel: it scales the whole composition with the viewport,
+   as `cover` would an image, so the halos keep their proportions on any
+   screen. Portrait screens follow the mobile artboard (393 × 852), landscape
+   ones the desktop artboard (1280 × 832).
+
+   The artboards' flat ellipses are drawn here as gradients instead, fading
+   from the very centre, and larger to keep their reach: every halo has to
+   read as a faint neon in fog, with no core and no outline. Their sizes
+   therefore differ from the mockup's. */
+.setup-screen-backdrop {
+  --halo-unit: max(100vw / 393, 100dvh / 852);
+}
+
 .setup-screen-halo {
   position: absolute;
   inset-inline-start: var(--halo-x);
   inset-block-start: var(--halo-y);
-  inline-size: var(--halo-width);
-  block-size: var(--halo-height);
+  inline-size: calc(var(--halo-width) * var(--halo-unit));
+  block-size: calc(var(--halo-height) * var(--halo-unit));
   border-radius: var(--radius-full);
-  background-color: var(--halo-color);
-  opacity: var(--halo-opacity, 1);
-  filter: blur(var(--halo-blur));
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--halo-color) 60%, transparent),
+    transparent
+  );
+  filter: blur(calc(var(--halo-blur) * var(--halo-unit)));
+  translate: -50% -50%;
   rotate: var(--halo-rotation);
 }
 
 .setup-screen-halo[data-color="secondary"] {
   --halo-color: var(--color-brand-secondary);
-  --halo-x: 44%;
-  --halo-y: -10%;
-  --halo-width: 58px;
-  --halo-height: 1090px;
-  --halo-blur: 62px;
-  --halo-rotation: -66deg;
-  --halo-opacity: 0.9;
+  --halo-x: 52.1%;
+  --halo-y: 57.3%;
+  --halo-width: 220;
+  --halo-height: 1400;
+  --halo-blur: 96;
+  --halo-rotation: -66.1deg;
 }
 
 .setup-screen-halo[data-color="tertiary"] {
   --halo-color: var(--color-brand-tertiary);
-  --halo-x: 78%;
-  --halo-y: -34%;
-  --halo-width: 368px;
-  --halo-height: 588px;
-  --halo-blur: 160px;
-  --halo-rotation: -61deg;
+  --halo-x: 91.6%;
+  --halo-y: 3.3%;
+  --halo-width: 640;
+  --halo-height: 960;
+  --halo-blur: 177;
+  --halo-rotation: -61.1deg;
 }
 
 .setup-screen-halo[data-color="primary"] {
   --halo-color: var(--color-brand-primary);
-  --halo-x: 4%;
-  --halo-y: 64%;
-  --halo-width: 284px;
-  --halo-height: 454px;
-  --halo-blur: 110px;
-  --halo-rotation: -61deg;
+  --halo-x: 15.8%;
+  --halo-y: 91.6%;
+  --halo-width: 500;
+  --halo-height: 760;
+  --halo-blur: 125;
+  --halo-rotation: -61.1deg;
+}
+
+@media (orientation: landscape) {
+  .setup-screen-backdrop {
+    --halo-unit: max(100vw / 1280, 100dvh / 832);
+  }
+
+  .setup-screen-halo[data-color="secondary"] {
+    --halo-x: 48.5%;
+    --halo-y: 57.7%;
+  }
+
+  .setup-screen-halo[data-color="tertiary"] {
+    --halo-x: 86.8%;
+    --halo-y: 1.1%;
+  }
+
+  .setup-screen-halo[data-color="primary"] {
+    --halo-x: 18.5%;
+    --halo-y: 91.3%;
+  }
 }
 
 /* The splash screen stays centred in the viewport, whatever the height of
