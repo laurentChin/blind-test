@@ -5,7 +5,11 @@ import { getAccessToken as getSpotifyAccessToken } from "./musicProviders/spotif
 import { getDeveloperToken as getAppleMusicDeveloperToken } from "./musicProviders/appleMusic.js";
 
 function withCors(res) {
-  res.setHeader("Access-Control-Allow-Origin", process.env.CLIENT_URL);
+  // Node refuses an undefined header value, which would leave the request
+  // unanswered: without a client URL, no origin is allowed.
+  if (process.env.CLIENT_URL) {
+    res.setHeader("Access-Control-Allow-Origin", process.env.CLIENT_URL);
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
