@@ -1,0 +1,77 @@
+/* Form/Text field.
+
+   A white box of `size/56` with `padding/sm` on its four sides, `radius/sm` and a
+   1px outline: `border/default` at rest, `brand/secondary` when focused,
+   `feedback/error` when invalid. The input fills the box, between the optional
+   icon and the clear button (icons are `size/30`, gap `gap/xs`).
+
+   Focus is a state of the input, so the box reads `:focus-within`: the outline
+   turns `brand/secondary` and an outer ring grows around it so that the whole
+   contour is `border-width/focus` wide, flush with the box. There is no hover
+   state: the native text cursor is the only hint, and the focus carries the
+   feedback. */
+
+.form-text-field {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  box-sizing: border-box;
+  /* Hug: a short numeric value can narrow the field down to this. */
+  min-inline-size: 80px;
+  block-size: var(--size-56);
+  padding: var(--padding-sm);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+}
+
+.form-text-field[data-invalid] {
+  border-color: var(--color-feedback-error);
+}
+
+/* After the invalid rule, so that a focused field in error is cyan, as in
+   Figma. The ring takes what the focus width has more than the outline. */
+.form-text-field:focus-within {
+  border-color: var(--color-brand-secondary);
+  outline: calc(var(--border-width-focus) - var(--border-width-default)) solid
+    var(--color-brand-secondary);
+}
+
+.form-text-field input {
+  flex: 1 1 0;
+  /* In a flex row an input would otherwise keep its intrinsic width. */
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--font-body-md);
+  /* No hover rule and no `cursor` override: the native text cursor. */
+}
+
+.form-text-field input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.form-text-field .icon {
+  flex: none;
+}
+
+/* The clear button is the icon and nothing else: no disc, no veil. */
+.form-text-field button {
+  display: flex;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.form-text-field button:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-brand-secondary);
+}

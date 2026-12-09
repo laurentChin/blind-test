@@ -1,0 +1,59 @@
+/* Form/Form field.
+
+   Three rows in a column, `gap/xs` apart: the label, the field row, the error
+   message. The field row is the text field, which takes the room, and the
+   optional unit, `gap/sm` away. Label and unit are `text/on-dark` for the dark
+   game background and `text/on-light` on a white card (`data-tone`). */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gap-xs);
+  color: var(--color-text-on-dark);
+}
+
+.form-field[data-tone="onLight"] {
+  color: var(--color-text-on-light);
+}
+
+.form-field-label {
+  font: var(--font-label-md);
+}
+
+.form-field-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.form-field-row .form-text-field {
+  flex: 1 1 0;
+}
+
+.form-field-unit {
+  flex: none;
+  font: var(--font-caption);
+  white-space: nowrap;
+}
+
+/* The only use of `feedback/error` as a fill. The bar is `size/30` tall: the
+   20px icon and the `padding/2xs` would make 28, so the content is centred in
+   the 30. */
+.form-field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  box-sizing: border-box;
+  block-size: var(--size-30);
+  margin: 0;
+  padding: var(--padding-2xs) var(--padding-xs);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-feedback-error);
+  color: var(--color-text-on-dark);
+  font: var(--font-caption);
+}
+
+.form-field-error .icon {
+  flex: none;
+}
