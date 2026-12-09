@@ -211,8 +211,8 @@ of the asset in [`Icon/assets`](Icon/assets).
 
 | Component     | Figma name        | Variants / states     | Status |
 | ------------- | ----------------- | --------------------- | ------ |
-| FormTextField | `Form/Text field` | —                     | ⬜     |
-| FormField     | `Form/Form field` | error × filled, empty | ⬜     |
+| FormTextField | `Form/Text field` | —                     | ✅     |
+| FormField     | `Form/Form field` | error × filled, empty | ✅     |
 | FormSwitch    | `Form/Switch`     | selected true, false  | ✅     |
 
 ### Cards
