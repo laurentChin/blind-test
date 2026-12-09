@@ -247,8 +247,8 @@ its title and text itself.
 
 | Component        | Figma name          | Variants / states | Status |
 | ---------------- | ------------------- | ----------------- | ------ |
-| AvatarImage      | `Avatar/Image`      | —                 | ⬜     |
-| AvatarSelectable | `Avatar/Selectable` | selected          | ⬜     |
+| AvatarImage      | `Avatar/Image`      | 16 avatars        | ✅     |
+| AvatarSelectable | `Avatar/Selectable` | selected          | ✅     |
 | AvatarGrid       | `Avatar/Grid`       | —                 | ⬜     |
 | ListPlayerItem   | `List/Player item`  | —                 | ⬜     |
 
