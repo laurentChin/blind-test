@@ -1,0 +1,122 @@
+/* Form/Switch.
+
+   The whole row is the label: the text on the left, the switch on the right. The
+   switch is the checkbox itself, drawn with `appearance: none`: its track is the
+   input, its thumb the `::before`.
+
+   Off, the track is transparent under a `border/default` outline and the thumb is
+   `border/default` on the left. On, the track is `brand/primary`, the thumb white
+   on the right. Checked is a state of the input, so the CSS reads `:checked`.
+
+   Hover, pressed and focus are states of the input too, so they live here as
+   pseudo-classes: hover lights a halo behind the thumb, pressed shrinks the face
+   by two pixels on each side with no change of color, focus rings the track. */
+
+.form-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  color: var(--color-text-on-dark);
+  font: var(--font-label-md);
+  cursor: pointer;
+}
+
+.form-switch input {
+  appearance: none;
+  position: relative;
+  /* In a flex row the track keeps its size. */
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--size-56);
+  block-size: var(--size-30);
+  margin: 0;
+  border: var(--form-switch-border-width) solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  cursor: inherit;
+
+  /* Values of the switch alone, which no other component shares, so they are
+     not tokens: the width of its outline and the space between the keyboard
+     ring and the track. */
+  --form-switch-border-width: 2px;
+  --form-switch-focus-gap: 1px;
+  /* How far the thumb sits from the start of the track when off, and from its
+     end when on, which pressed changes. */
+  --form-switch-thumb-start-gap: var(--padding-2xs);
+  --form-switch-thumb-end-gap: var(--form-switch-border-width);
+}
+
+.form-switch input::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--form-switch-thumb-start-gap);
+  inline-size: var(--size-20);
+  block-size: var(--size-20);
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-default);
+  transform: translateY(-50%);
+}
+
+.form-switch input:checked {
+  border-color: var(--color-brand-primary);
+  background-color: var(--color-brand-primary);
+}
+
+/* On: the thumb sits against the other end of the track, two pixels closer to
+   the edge than off, as in Figma. */
+.form-switch input:checked::before {
+  inset-inline-start: calc(
+    100% - var(--size-20) - var(--form-switch-thumb-end-gap)
+  );
+  background-color: var(--color-background-surface);
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   switch tapped. The halo is as tall as the track and sits behind the thumb,
+   one pixel toward the start of the track, which puts it flush with the end of
+   the track the thumb is next to, as in Figma. */
+@media (hover: hover) {
+  .form-switch input:hover::before {
+    box-shadow: calc(var(--form-switch-border-width) / -2) 0 0
+      calc((var(--size-30) - var(--size-20)) / 2)
+      color-mix(in srgb, var(--color-text-on-dark) 25%, transparent);
+  }
+}
+
+/* Pressed: the face is smaller than the track, 4px in from each end and 1px in
+   from the top and the bottom, and the halo is gone. The thumb keeps its size,
+   one pixel closer to the edge of the face. The margin keeps the room of the
+   track, so nothing around it moves. After hover, at the same specificity, so it
+   wins over it. */
+.form-switch input:active {
+  --form-switch-thumb-start-gap: calc(
+    var(--padding-2xs) - var(--form-switch-border-width) / 2
+  );
+  --form-switch-thumb-end-gap: calc(var(--form-switch-border-width) / 2);
+
+  inline-size: calc(var(--size-56) - 2 * var(--padding-2xs));
+  block-size: calc(var(--size-30) - var(--form-switch-border-width));
+  margin: calc(var(--form-switch-border-width) / 2) var(--padding-2xs);
+}
+
+.form-switch input:active::before {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .form-switch input,
+  .form-switch input::before {
+    transition-duration: 0.2s;
+    transition-property:
+      background-color, border-color, box-shadow, inset-inline-start,
+      inline-size, block-size, margin;
+  }
+}
+
+/* The keyboard ring, outside the track so it never changes its size. */
+.form-switch input:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-brand-secondary);
+  outline-offset: var(--form-switch-focus-gap);
+}
