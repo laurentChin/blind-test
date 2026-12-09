@@ -1,0 +1,114 @@
+/* Button/Icon/Add.
+
+   A round face carrying a dark "+", with the same ring as `Avatar/Selectable`
+   around it, apart from it by a gap: the turning gradient on hover, a still
+   cyan one on focus, with a surface-coloured gap. Pressed shrinks the face and
+   takes the hover ring away.
+
+   Hover, pressed and focus are states of the button, so they live here as
+   pseudo-classes. It is never selected. */
+
+.button-icon-add {
+  /* The gap between the face and its ring. Figma draws it by hand: it is
+     written here, with no token, on purpose. */
+  --button-icon-add-ring-gap: 2px;
+  /* How much the face shrinks when pressed. */
+  --button-icon-add-pressed-scale: 94%;
+  /* The time the hover ring takes to appear. */
+  --button-icon-add-ring-fade: 150ms;
+
+  position: relative;
+  display: grid;
+  /* Fluid: the width the grid gives, kept between two steps of the scale. If
+     the cell is wider, the button stays in its middle. */
+  inline-size: 100%;
+  min-inline-size: var(--size-64);
+  max-inline-size: var(--size-90);
+  justify-self: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-on-light);
+  cursor: pointer;
+}
+
+.button-icon-add-face {
+  display: grid;
+  place-items: center;
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--color-action-secondary);
+}
+
+/* The ring: the edge of a layer that surrounds the face, apart from it by the
+   gap. Only its edge is painted, whatever the layer is filled with. */
+.button-icon-add-ring {
+  position: absolute;
+  inset: calc(
+    (var(--button-icon-add-ring-gap) + var(--border-width-selected)) * -1
+  );
+  border-radius: var(--radius-full);
+  padding: var(--border-width-selected);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--button-icon-add-ring-fade);
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   button tapped. */
+@media (hover: hover) {
+  .button-icon-add:hover .button-icon-add-ring {
+    background: var(--hover-ring-gradient);
+    opacity: 1;
+  }
+
+  /* With reduced motion the ring is there, and stays still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .button-icon-add:hover {
+      animation: button-icon-add-spin var(--hover-ring-duration) linear;
+    }
+  }
+}
+
+/* The still ring of the keyboard, which wins over the hover ring: cyan, with a
+   surface-coloured gap between it and the face. The transparent outline shows
+   nothing here: it is what remains in forced-colors modes, which drop
+   backgrounds. */
+.button-icon-add:focus-visible {
+  outline: var(--border-width-focus) solid transparent;
+  outline-offset: var(--button-icon-add-ring-gap);
+}
+
+.button-icon-add:focus-visible .button-icon-add-ring {
+  background: var(--color-brand-secondary);
+  opacity: 1;
+}
+
+.button-icon-add:focus-visible .button-icon-add-face {
+  box-shadow: 0 0 0 var(--button-icon-add-ring-gap)
+    var(--color-background-surface);
+}
+
+/* After the rules above, at the same specificity, so it wins over them: the
+   face shrinks and the hover ring goes. A focused button keeps its ring. */
+.button-icon-add:active .button-icon-add-face {
+  scale: var(--button-icon-add-pressed-scale);
+}
+
+.button-icon-add:active:not(:focus-visible) .button-icon-add-ring {
+  opacity: 0;
+}
+
+/* The ring turns the other way from the game control's: the shared
+   `hover-ring-spin` goes to 360deg, this one back to -360deg, as in Figma. */
+@keyframes button-icon-add-spin {
+  to {
+    --hover-ring-angle: -360deg;
+  }
+}
