@@ -7,7 +7,11 @@
      animation: hover-ring-spin var(--hover-ring-duration) linear;
 
    Only the start angle of the gradient moves, so nothing is rotated and the ring
-   follows whatever shape the button has. */
+   follows whatever shape the button has.
+
+   A ring drawn by a pseudo-element, outside the button, takes the same class and
+   animates `::before` instead: the angle is not inherited, and the gradient is
+   resolved where it is written, so each element writes it itself. */
 
 /* Registered, or the angle would jump from one value to the other instead of
    turning. */
@@ -17,7 +21,8 @@
   initial-value: 0deg;
 }
 
-.hover-ring {
+.hover-ring,
+.hover-ring::before {
   /* The time of the turn in the Figma animation. */
   --hover-ring-duration: 1s;
   /* Figma starts an angular gradient at 3 o'clock, CSS at 12: hence the 90deg. */

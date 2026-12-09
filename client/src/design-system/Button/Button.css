@@ -1,0 +1,149 @@
+/* Button.
+
+   A face of the style's color, a label and two optional icons, centred.
+
+   The face and the hover ring are two layers behind the content, both drawn by
+   pseudo-elements so that a state can move one without the other: the ring
+   sits outside the face, so hovering never changes the size of the face, and
+   pressing shrinks it in front of whatever the hover left.
+
+   Hover, pressed and focus are states of the button, so they live here as
+   pseudo-classes. */
+
+.button {
+  --button-face: var(--color-action-primary);
+  --button-color: var(--color-text-on-dark);
+  --button-focus-color: var(--color-brand-secondary);
+  /* The width of the hover ring: the padding Figma draws it with. */
+  --button-ring-width: var(--padding-2xs);
+  /* How much the face shrinks when pressed. Figma draws it by hand, with no
+     variable. */
+  --button-pressed-inset: 2px;
+  /* The width the button may take: it fills its parent between the two. Figma
+     draws them by hand, with no variable. */
+  --button-min-width: 160px;
+  --button-max-width: 340px;
+
+  /* The layers behind the content stay inside the button: none of them can
+     slip behind its parent. */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-inline-size: var(--button-min-width);
+  max-inline-size: var(--button-max-width);
+  block-size: var(--size-64);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: var(--shadow-button);
+  color: var(--button-color);
+  font: var(--font-button-lg);
+  cursor: pointer;
+}
+
+.button[data-size="48"] {
+  block-size: var(--size-48);
+  font: var(--font-button-md);
+}
+
+.button[data-variant="secondary"] {
+  --button-face: var(--color-action-secondary);
+  --button-color: var(--color-text-on-light);
+}
+
+/* The face, the label, the icons and the focus ring are all red. */
+.button[data-variant="destructive"] {
+  --button-face: var(--color-action-secondary);
+  --button-color: var(--color-action-destructive);
+  --button-focus-color: var(--color-action-destructive);
+}
+
+/* The face. */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: var(--button-face);
+}
+
+/* The hover ring, hidden until the button is hovered. It is drawn under the
+   face, outside it, with a radius that stays concentric. The turning angle is
+   set on this element, not on the button, so the animation lives here too.
+
+   Hidden, not removed: an animation that is taken away plays again when given
+   back, under a pointer that never left. */
+.button::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--button-ring-width) * -1);
+  z-index: -1;
+  border-radius: calc(var(--radius-md) + var(--button-ring-width));
+  background: var(--hover-ring-gradient);
+  visibility: hidden;
+}
+
+/* The ring is a plain red too, not the brand gradient: it still turns,
+   unseen. */
+.button[data-variant="destructive"]::before {
+  --hover-ring-gradient: linear-gradient(
+    var(--color-action-destructive),
+    var(--color-action-destructive)
+  );
+}
+
+.button-label {
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   button tapped. */
+@media (hover: hover) {
+  .button:hover::before {
+    visibility: visible;
+  }
+
+  /* With reduced motion the ring is there, and stays still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .button:hover::before {
+      animation: hover-ring-spin var(--hover-ring-duration) linear;
+    }
+  }
+}
+
+/* The keyboard ring, at the focus width, drawn inside the face so the button
+   keeps its size. It wins over a hover. The transparent outline shows nothing
+   here: it is what remains in forced-colors modes, which drop backgrounds and
+   shadows. */
+.button:focus-visible {
+  outline: var(--border-width-focus) solid transparent;
+  outline-offset: calc(var(--border-width-focus) * -1);
+}
+
+.button:focus-visible::after {
+  box-shadow: inset 0 0 0 var(--border-width-focus) var(--button-focus-color);
+}
+
+.button:focus-visible::before {
+  visibility: hidden;
+}
+
+/* After hover and focus, at the same specificity, so pressed wins over both: the
+   face shrinks, the ring and the shadow go. */
+.button:active {
+  box-shadow: none;
+}
+
+.button:active::after {
+  inset: var(--button-pressed-inset);
+}
+
+.button:active::before {
+  visibility: hidden;
+}

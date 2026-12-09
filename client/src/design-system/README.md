@@ -191,7 +191,7 @@ every interactive component and are handled in CSS through the matching pseudo-c
 
 | Component             | Figma name                | Variants / states                  | Status |
 | --------------------- | ------------------------- | ---------------------------------- | ------ |
-| Button                | `Button`                  | 3 styles × 2 sizes (large, medium) | ⬜     |
+| Button                | `Button`                  | 3 styles × 2 sizes (large, medium) | ✅     |
 | ButtonIcon            | `Button/Icon`             | 2 styles (on dark, on light)       | ✅     |
 | ButtonIconAdd         | `Button/Icon/Add`         | —                                  | ⬜     |
 | ButtonIconGameControl | `Button/Icon/GameControl` | —                                  | ✅     |
