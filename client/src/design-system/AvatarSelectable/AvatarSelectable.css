@@ -1,0 +1,127 @@
+/* Avatar/Selectable.
+
+   A round face, filled by the avatar picture, over a
+   native radio that covers it. A ring sits around the face, apart from it by a
+   gap: the turning gradient on hover, a still cyan one when selected or
+   focused. Selected and focused also fill the gap with the surface colour.
+   Pressed shrinks the face and takes the hover ring away.
+
+   Hover, pressed and focus are states of the radio and of its label, so they
+   live here as pseudo-classes; the selection is `:checked`. */
+
+.avatar-selectable {
+  /* The gap between the face and its ring. Figma draws it by hand: it is
+     written here, with no token, on purpose. */
+  --avatar-selectable-ring-gap: 2px;
+  /* How much the face shrinks when pressed. */
+  --avatar-selectable-pressed-scale: 94%;
+  /* The time the hover ring takes to appear. */
+  --avatar-selectable-ring-fade: 150ms;
+
+  position: relative;
+  display: grid;
+  /* Fluid: the width the grid gives, kept between two steps of the scale. If
+     the cell is wider, the avatar stays in its middle. */
+  inline-size: 100%;
+  min-inline-size: var(--size-64);
+  max-inline-size: var(--size-90);
+  justify-self: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+/* The radio is the control, over the face: it takes the pointer and the focus,
+   and draws nothing. */
+.avatar-selectable input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  cursor: inherit;
+}
+
+.avatar-selectable-face {
+  display: grid;
+  overflow: clip;
+  border-radius: var(--radius-full);
+}
+
+/* The ring: the edge of a layer that surrounds the face, apart from it by the
+   gap. Only its edge is painted, whatever the layer is filled with. */
+.avatar-selectable-ring {
+  position: absolute;
+  inset: calc(
+    (var(--avatar-selectable-ring-gap) + var(--border-width-selected)) * -1
+  );
+  border-radius: var(--radius-full);
+  padding: var(--border-width-selected);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--avatar-selectable-ring-fade);
+}
+
+/* Hover is a desktop state: on a touch screen it would stay stuck on the last
+   avatar tapped. */
+@media (hover: hover) {
+  .avatar-selectable:hover .avatar-selectable-ring {
+    background: var(--hover-ring-gradient);
+    opacity: 1;
+  }
+
+  /* With reduced motion the ring is there, and stays still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .avatar-selectable:hover {
+      animation: avatar-selectable-spin var(--hover-ring-duration) linear;
+    }
+  }
+}
+
+/* Selected and focus are drawn alike, and win over the hover ring: the cyan
+   ring, and a surface-coloured gap between it and the face. */
+.avatar-selectable input:checked ~ .avatar-selectable-ring,
+.avatar-selectable input:focus-visible ~ .avatar-selectable-ring {
+  background: var(--color-brand-secondary);
+  opacity: 1;
+}
+
+.avatar-selectable input:checked ~ .avatar-selectable-face,
+.avatar-selectable input:focus-visible ~ .avatar-selectable-face {
+  box-shadow: 0 0 0 var(--avatar-selectable-ring-gap)
+    var(--color-background-surface);
+}
+
+/* The transparent outline shows nothing here: it is what remains in
+   forced-colors modes, which drop backgrounds. */
+.avatar-selectable input:focus-visible {
+  outline: var(--border-width-focus) solid transparent;
+  outline-offset: var(--avatar-selectable-ring-gap);
+}
+
+/* After the rules above, at the same specificity, so it wins over them: the
+   face shrinks and the hover ring goes. A selected or focused avatar keeps its
+   ring. */
+.avatar-selectable:active .avatar-selectable-face {
+  scale: var(--avatar-selectable-pressed-scale);
+}
+
+.avatar-selectable:active
+  input:not(:checked, :focus-visible)
+  ~ .avatar-selectable-ring {
+  opacity: 0;
+}
+
+/* The ring of Figma's avatar turns the other way from the buttons': the shared
+   `hover-ring-spin` goes to 360deg, this one back to -360deg. */
+@keyframes avatar-selectable-spin {
+  to {
+    --hover-ring-angle: -360deg;
+  }
+}

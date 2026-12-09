@@ -1,0 +1,13 @@
+/* Avatar/Image.
+
+   A round picture that fills the box its parent gives it, at a 1:1 ratio.
+   It has no outline: avatars mostly sit on white. On a dark surface, the parent
+   draws one where it needs it. */
+
+.avatar-image {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
