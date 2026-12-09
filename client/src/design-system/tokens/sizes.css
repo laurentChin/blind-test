@@ -10,10 +10,10 @@
 
 :root {
   --size-20: 20px; /* small icon beside a caption: the caption's line height */
-  --size-30: 30px; /* icons, provider logo in the top bar */
+  --size-30: 30px; /* icons, provider logo in the top bar, height of the switch */
   --size-40: 40px; /* icon button: the 40px disc carrying the 30px icon */
   --size-48: 48px; /* medium button, avatar in a player row */
-  --size-56: 56px; /* game control button */
+  --size-56: 56px; /* game control button, width of the switch */
   --size-64: 64px; /* large button, avatars size M, grid "+" button, horizontal theme card image */
   --size-90: 90px; /* avatars size L, grid "+" button, music provider logos */
   --size-130: 130px; /* role card images, theme grid image */

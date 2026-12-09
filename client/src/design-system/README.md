@@ -213,7 +213,7 @@ of the asset in [`Icon/assets`](Icon/assets).
 | ------------- | ----------------- | --------------------- | ------ |
 | FormTextField | `Form/Text field` | —                     | ⬜     |
 | FormField     | `Form/Form field` | error × filled, empty | ⬜     |
-| FormSwitch    | `Form/Switch`     | selected true, false  | ⬜     |
+| FormSwitch    | `Form/Switch`     | selected true, false  | ✅     |
 
 ### Cards
 
