@@ -45,7 +45,7 @@
   cursor: pointer;
 }
 
-.button[data-size="48"] {
+.button[data-size="medium"] {
   block-size: var(--size-48);
   font: var(--font-button-md);
 }

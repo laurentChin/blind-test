@@ -5,9 +5,9 @@ import "@design-system/Button/Button.css";
 
 const BUTTON_VARIANTS = ["primary", "secondary", "destructive"];
 
-// By value, like the size tokens they bind: `64` is the large button, `48` the
-// medium one.
-const BUTTON_SIZES = ["64", "48"];
+// The two values of the `Size` property of the Figma component. The stylesheet
+// maps each one to its height and text tokens.
+const BUTTON_SIZES = ["large", "medium"];
 
 /**
  * An explicit action ("Next", "Create the game"…), a native `<button>`
@@ -25,7 +25,7 @@ const BUTTON_SIZES = ["64", "48"];
  */
 const Button = ({
   variant = "primary",
-  size = "64",
+  size = "large",
   iconLeft,
   iconRight,
   children,

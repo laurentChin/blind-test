@@ -13,8 +13,7 @@ figma.connect(
         Secondary: "secondary",
         Destructive: "destructive",
       }),
-      // By value, like the size tokens: Large is 64, Medium 48.
-      size: figma.enum("Size", { Large: "64", Medium: "48" }),
+      size: figma.enum("Size", { Large: "large", Medium: "medium" }),
       // The icons are optional swaps: absent, the prop is left out.
       iconLeft: figma.boolean("Show icon left", {
         true: figma.instance<ReactNode>("Icon left"),

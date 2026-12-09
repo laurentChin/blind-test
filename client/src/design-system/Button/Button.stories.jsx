@@ -44,7 +44,7 @@ export default {
   },
   args: {
     variant: "primary",
-    size: "64",
+    size: "large",
     children: "Label",
     iconLeft: "none",
     iconRight: "none",
@@ -65,7 +65,7 @@ export default {
           "An explicit action (Figma: `Button`), a native `<button>` named " +
           "by its label. `primary` is the main action of the screen, " +
           "`secondary` a complementary one, `destructive` cancels or stops " +
-          "the game. `size` is `64` (large) or `48` (medium). `iconLeft` and " +
+          "the game. `size` is `large` or `medium`. `iconLeft` and " +
           "`iconRight` take an `<Icon>`. Hover, pressed and focus are " +
           "browser states, so none is a prop; each hover turns the ring " +
           "once, unless reduced motion is asked for. It is never disabled.",
@@ -80,7 +80,10 @@ export const Secondary = { args: { variant: "secondary" } };
 
 export const Destructive = { args: { variant: "destructive" } };
 
-export const Medium = { args: { size: "48" }, parameters: { onLight: true } };
+export const Medium = {
+  args: { size: "medium" },
+  parameters: { onLight: true },
+};
 
 export const WithIcons = {
   args: { iconLeft: "add", iconRight: "chevron-right" },

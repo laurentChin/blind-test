@@ -21,7 +21,7 @@ describe("Button", () => {
 
   it("offers three styles and two sizes", () => {
     expect(BUTTON_VARIANTS).toEqual(["primary", "secondary", "destructive"]);
-    expect(BUTTON_SIZES).toEqual(["64", "48"]);
+    expect(BUTTON_SIZES).toEqual(["large", "medium"]);
   });
 
   it("is a large primary button by default", () => {
@@ -30,7 +30,7 @@ describe("Button", () => {
     const button = screen.getByRole("button");
 
     expect(button).toHaveAttribute("data-variant", "primary");
-    expect(button).toHaveAttribute("data-size", "64");
+    expect(button).toHaveAttribute("data-size", "large");
   });
 
   it.each(BUTTON_VARIANTS)("carries the %s style", (variant) => {
@@ -102,7 +102,7 @@ describe("Button stylesheet", () => {
   it("takes its height from the size scale", () => {
     expect(css).toMatch(/block-size:\s*var\(--size-64\)/);
     expect(css).toMatch(
-      /\[data-size="48"\]\s*\{[^}]*block-size:\s*var\(--size-48\)[^}]*var\(--font-button-md\)/,
+      /\[data-size="medium"\]\s*\{[^}]*block-size:\s*var\(--size-48\)[^}]*var\(--font-button-md\)/,
     );
   });
 
