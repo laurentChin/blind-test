@@ -70,10 +70,10 @@ describe("FormSwitch", () => {
 describe("FormSwitch stylesheet", () => {
   const css = fs.readFileSync(path.join(__dirname, "FormSwitch.css"), "utf8");
 
-  it("draws the 56 by 30 track of Figma, with a 24px thumb", () => {
+  it("draws the 56 by 30 track of Figma, with a 20px thumb", () => {
     expect(css).toMatch(/inline-size:\s*var\(--size-56\)/);
     expect(css).toMatch(/block-size:\s*var\(--size-30\)/);
-    expect(css).toMatch(/--form-switch-thumb-size:\s*24px/);
+    expect(css).toMatch(/inline-size:\s*var\(--size-20\)/);
   });
 
   it("paints the track brand primary and the thumb white when on", () => {
@@ -98,7 +98,7 @@ describe("FormSwitch stylesheet", () => {
 
   it("lights a halo behind the thumb on hover, where there is a pointer", () => {
     expect(css).toMatch(
-      /@media \(hover: hover\)\s*\{\s*\.form-switch input:hover::before\s*\{[^}]*box-shadow:[^;]*var\(--padding-2xs\)[^;]*var\(--color-text-on-dark\) 25%/,
+      /@media \(hover: hover\)\s*\{\s*\.form-switch input:hover::before\s*\{[^}]*box-shadow:[^;]*var\(--size-30\) - var\(--size-20\)[^;]*var\(--color-text-on-dark\) 25%/,
     );
   });
 
@@ -115,7 +115,7 @@ describe("FormSwitch stylesheet", () => {
   it("keeps the values of the switch alone out of the tokens", () => {
     expect(css).toMatch(/--form-switch-border-width:\s*2px/);
     expect(css).not.toMatch(
-      /--border-width-switch|--size-24|--size-52|--size-32/,
+      /--border-width-switch|--size-24|--size-52|--size-32|--form-switch-thumb-size/,
     );
   });
 

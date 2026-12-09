@@ -37,24 +37,23 @@
   cursor: inherit;
 
   /* Values of the switch alone, which no other component shares, so they are
-     not tokens: the width of its outline, its thumb, and the space between the
-     keyboard ring and the track. */
+     not tokens: the width of its outline and the space between the keyboard
+     ring and the track. */
   --form-switch-border-width: 2px;
-  --form-switch-thumb-size: 24px;
   --form-switch-focus-gap: 1px;
-  /* The thumb: its size and its distance from the start of the track, which
-     pressed changes. */
-  --form-switch-thumb: var(--form-switch-thumb-size);
-  --form-switch-thumb-gap: var(--padding-2xs);
+  /* How far the thumb sits from the start of the track when off, and from its
+     end when on, which pressed changes. */
+  --form-switch-thumb-start-gap: var(--padding-2xs);
+  --form-switch-thumb-end-gap: var(--form-switch-border-width);
 }
 
 .form-switch input::before {
   content: "";
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: var(--form-switch-thumb-gap);
-  inline-size: var(--form-switch-thumb);
-  block-size: var(--form-switch-thumb);
+  inset-inline-start: var(--form-switch-thumb-start-gap);
+  inline-size: var(--size-20);
+  block-size: var(--size-20);
   border-radius: var(--radius-full);
   background-color: var(--color-border-default);
   transform: translateY(-50%);
@@ -69,31 +68,33 @@
    the edge than off, as in Figma. */
 .form-switch input:checked::before {
   inset-inline-start: calc(
-    100% - var(--form-switch-thumb) - var(--form-switch-border-width)
+    100% - var(--size-20) - var(--form-switch-thumb-end-gap)
   );
   background-color: var(--color-background-surface);
 }
 
 /* Hover is a desktop state: on a touch screen it would stay stuck on the last
-   switch tapped. The halo is the height of the track, behind the thumb. */
+   switch tapped. The halo is as tall as the track and sits behind the thumb,
+   one pixel toward the start of the track, which puts it flush with the end of
+   the track the thumb is next to, as in Figma. */
 @media (hover: hover) {
   .form-switch input:hover::before {
-    box-shadow: 0 0 0 var(--padding-2xs)
+    box-shadow: calc(var(--form-switch-border-width) / -2) 0 0
+      calc((var(--size-30) - var(--size-20)) / 2)
       color-mix(in srgb, var(--color-text-on-dark) 25%, transparent);
   }
 }
 
 /* Pressed: the face is smaller than the track, 4px in from each end and 1px in
-   from the top and the bottom, its thumb 2px smaller, and the halo is gone. The
-   margin keeps the room of the track, so nothing around it moves. After hover,
-   at the same specificity, so it wins over it. */
+   from the top and the bottom, and the halo is gone. The thumb keeps its size,
+   one pixel closer to the edge of the face. The margin keeps the room of the
+   track, so nothing around it moves. After hover, at the same specificity, so it
+   wins over it. */
 .form-switch input:active {
-  --form-switch-thumb: calc(
-    var(--form-switch-thumb-size) - var(--form-switch-border-width)
-  );
-  --form-switch-thumb-gap: calc(
+  --form-switch-thumb-start-gap: calc(
     var(--padding-2xs) - var(--form-switch-border-width) / 2
   );
+  --form-switch-thumb-end-gap: calc(var(--form-switch-border-width) / 2);
 
   inline-size: calc(var(--size-56) - 2 * var(--padding-2xs));
   block-size: calc(var(--size-30) - var(--form-switch-border-width));

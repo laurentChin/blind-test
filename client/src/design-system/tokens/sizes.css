@@ -9,7 +9,7 @@
    (avatar M / L, picked through the component's own prop), not a breakpoint. */
 
 :root {
-  --size-20: 20px; /* small icon beside a caption: the caption's line height */
+  --size-20: 20px; /* small icon beside a caption: the caption's line height, thumb of the switch */
   --size-30: 30px; /* icons, provider logo in the top bar, height of the switch */
   --size-40: 40px; /* icon button: the 40px disc carrying the 30px icon */
   --size-48: 48px; /* medium button, avatar in a player row */
