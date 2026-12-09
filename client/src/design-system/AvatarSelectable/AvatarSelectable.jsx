@@ -13,8 +13,8 @@ import "@design-system/AvatarSelectable/AvatarSelectable.css";
  *
  * It is a native radio: the avatars of a grid share a `name`, which gives the
  * browser's own behaviour — one tab stop for the group, arrow keys moving the
- * selection with the focus. The grid wraps them in a `role="radiogroup"` with
- * its label. Selection is the input's own: pass `checked` and `onChange`, or
+ * selection with the focus. The grid wraps them in a `role="group"` with its
+ * label. Selection is the input's own: pass `checked` and `onChange`, or
  * `defaultChecked`. The picture is decorative, which leaves `label` as the
  * radio's whole accessible name: it is required.
  *

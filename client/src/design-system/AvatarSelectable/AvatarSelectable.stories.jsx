@@ -45,7 +45,7 @@ export default {
         component:
           "The avatar of the selection grid (Figma: `Avatar/Selectable`). A " +
           "native radio: the avatars of a grid share a `name` and sit in a " +
-          '`role="radiogroup"`, so the browser gives one tab stop and the ' +
+          '`role="group"`, so the browser gives one tab stop and the ' +
           "arrow keys. `label` is its accessible name. Its width is fluid, " +
           "between 64px and 90px. Hover, pressed and focus are browser " +
           "states, so none is a prop. Each hover turns its ring once, unless " +

@@ -1,0 +1,59 @@
+/* Avatar/Grid.
+
+   The avatars and the "+" button, in square cells that fill the width of the
+   grid, `gap-md` apart in columns and in rows. Every cell takes the width of
+   its column and stays round (each one sets its own `aspect-ratio`).
+
+   The columns are the fewest that keep a cell at 90px at most:
+   ceil((width + 16) / 106), where 16 is the gap and 106 a cell plus a gap. A
+   column is added as soon as the cells would pass 90px, which also keeps them
+   above 64px. 4 columns on a phone (66 to 83px), 9 in the desktop card (80px).
+
+   Container queries, not media queries: the grid answers to the width of the
+   place it sits in, not to the screen. The query container is the root; the
+   grid is inside it, since an element cannot be queried by itself. */
+
+.avatar-grid {
+  container-type: inline-size;
+}
+
+.avatar-grid-cells {
+  --avatar-grid-columns: 4;
+
+  display: grid;
+  grid-template-columns: repeat(var(--avatar-grid-columns), 1fr);
+  gap: var(--gap-md);
+}
+
+/* 106 × columns − 16, plus 1px: the width from which the columns before it
+   would make the cells pass 90px. The content is 900px wide at most, which is
+   9 columns. */
+@container (min-width: 409px) {
+  .avatar-grid-cells {
+    --avatar-grid-columns: 5;
+  }
+}
+
+@container (min-width: 515px) {
+  .avatar-grid-cells {
+    --avatar-grid-columns: 6;
+  }
+}
+
+@container (min-width: 621px) {
+  .avatar-grid-cells {
+    --avatar-grid-columns: 7;
+  }
+}
+
+@container (min-width: 727px) {
+  .avatar-grid-cells {
+    --avatar-grid-columns: 8;
+  }
+}
+
+@container (min-width: 833px) {
+  .avatar-grid-cells {
+    --avatar-grid-columns: 9;
+  }
+}

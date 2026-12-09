@@ -249,7 +249,7 @@ its title and text itself.
 | ---------------- | ------------------- | ----------------- | ------ |
 | AvatarImage      | `Avatar/Image`      | 16 avatars        | ✅     |
 | AvatarSelectable | `Avatar/Selectable` | selected          | ✅     |
-| AvatarGrid       | `Avatar/Grid`       | —                 | ⬜     |
+| AvatarGrid       | `Avatar/Grid`       | —                 | ✅     |
 | ListPlayerItem   | `List/Player item`  | —                 | ⬜     |
 
 ### Game
