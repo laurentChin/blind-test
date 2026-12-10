@@ -165,6 +165,23 @@ cd client && PORT=3001 yarn start
 
 Server-side changes need a manual restart to take effect (`start:watch` uses nodemon; there is no hot patching of a running game). Restarting the server drops any live session, since state is in-memory only.
 
+## Running with Docker on www.c-koi.fr
+
+Runs the production build, the server and its own database on ports 80 (redirects to HTTPS) and 443, reachable from this machine only. Route both names to it in `/etc/hosts`:
+
+```
+127.0.0.1 www.c-koi.fr
+127.0.0.1 ws.c-koi.fr
+```
+
+With `client/.env` and `server/.env` filled in and [mkcert](https://github.com/FiloSottile/mkcert) installed (`mkcert -install` once):
+
+```bash
+./scripts/local-up.sh
+```
+
+Then open https://www.c-koi.fr. `compose.local.yaml` overrides the URLs of both `.env` files that target the dev servers. Run the script again after changing the code, and stop the stack with `docker compose -f compose.local.yaml down`. To sign in with Spotify there, add `https://www.c-koi.fr/` to the app's Redirect URIs.
+
 ## Testing & linting
 
 ```bash

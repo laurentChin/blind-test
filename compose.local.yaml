@@ -1,0 +1,64 @@
+# The whole app on https://www.c-koi.fr, with that name and ws.c-koi.fr routed
+# to 127.0.0.1. Start it with scripts/local-up.sh (see README).
+name: blind-test-local
+
+services:
+  web:
+    build:
+      context: ./client
+      args:
+        REACT_APP_URL: https://www.c-koi.fr
+        REACT_APP_SOCKET_URI: https://ws.c-koi.fr
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/certs:/etc/nginx/certs:ro
+    depends_on:
+      - server
+    restart: unless-stopped
+
+  server:
+    build: ./server
+    image: blind-test-local-server
+    env_file: server/.env
+    # Override the values of server/.env that target the dev servers.
+    environment: &server-environment
+      PORT: "5001"
+      CLIENT_URL: https://www.c-koi.fr
+      BACKSTAGE_URL: https://www.c-koi.fr
+      BETTER_AUTH_URL: https://www.c-koi.fr
+      DATABASE_URL: postgres://blindtest:blindtest@postgres:5432/blindtest
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  migrate:
+    build: ./server
+    image: blind-test-local-server
+    command: npm run db:migrate
+    env_file: server/.env
+    environment: *server-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Its own database, apart from the one of compose.yaml.
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: blindtest
+      POSTGRES_PASSWORD: blindtest
+      POSTGRES_DB: blindtest
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "blindtest"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
