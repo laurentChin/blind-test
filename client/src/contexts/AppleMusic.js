@@ -234,6 +234,16 @@ async function search(terms, { limit, offset } = {}) {
   return { items: (results.songs?.data || []).map(toTrack) };
 }
 
+// The song an administrator validated for a theme. The request rejects when
+// the storefront doesn't have it.
+async function getTrack(id) {
+  const { data } = await apiRequest(
+    `/v1/catalog/${storefrontId}/songs/${encodeURIComponent(id)}`
+  ).catch(() => ({}));
+
+  return data?.[0] && toTrack(data[0]);
+}
+
 // Apple Music's editorial playlists ("80s Hits Essentials", "Disney Hits",
 // ...) are hand-curated around a theme with original recordings, which is
 // far more accurate than any search — so they're looked up first, and only
@@ -351,6 +361,7 @@ function buildPlayerState(music) {
     track_window: {
       current_track: currentTrack
         ? {
+            uri: `apple-music:track:${currentTrack.id}`,
             name: currentTrack.title,
             artists: [{ name: currentTrack.artistName }],
             album: toAlbum(currentTrack),
@@ -417,6 +428,8 @@ async function startPlayer(_deviceID, trackUris) {
 }
 
 const AppleMusicContext = createContext({
+  id: "appleMusic",
+  getTrack,
   isAuthenticated,
   login,
   getPlaylists,

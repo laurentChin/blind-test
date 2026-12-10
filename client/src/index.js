@@ -2,8 +2,11 @@ import React from "react";
 import "@/index.css";
 import App from "@/App";
 import * as serviceWorker from "@/serviceWorker";
+import { restoreAuthReturn } from "@helpers/authReturn";
 
 import { createRoot } from "react-dom/client";
+restoreAuthReturn();
+
 const container = document.getElementById("root");
 const root = createRoot(container);
 root.render(<App />);

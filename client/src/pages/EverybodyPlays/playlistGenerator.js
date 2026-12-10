@@ -184,14 +184,33 @@ function isSameSong(track, { title, performers }) {
   );
 }
 
-// The provider's version of a theme's track, or undefined when it has none.
-async function findTrack(musicProvider, wanted) {
+// The provider's version of a theme's track, or undefined when it has none:
+// the audio validated in the backstage, else the best match of a search.
+export async function findTrack(musicProvider, wanted) {
+  const audioId = wanted.audioIds?.[musicProvider.id];
+  const validated = audioId && (await musicProvider.getTrack(audioId));
+
+  if (validated) {
+    return validated;
+  }
+
   const result = await musicProvider.search(
     `${wanted.title} ${wanted.performers[0]}`,
     { limit: musicProvider.searchPageSize, offset: 0 }
   );
 
   return result?.items?.find((track) => isSameSong(track, wanted));
+}
+
+// The game shows a theme's track under the title and performers written in
+// the backstage, not the provider's ("... - 2011 Remaster").
+function withThemeNames(track, { title, performers }) {
+  return {
+    ...track,
+    name: title,
+    artists: performers.map((name) => ({ name })),
+    fromTheme: true,
+  };
 }
 
 // Draws the theme's own tracks at random until `count` of them were found at
@@ -206,7 +225,11 @@ async function pickThemeTracks(musicProvider, tracks, count) {
       Math.min(LOOKUPS_PER_BATCH, count - picked.length)
     );
     const found = await Promise.all(
-      batch.map((wanted) => findTrack(musicProvider, wanted))
+      batch.map(async (wanted) => {
+        const track = await findTrack(musicProvider, wanted);
+
+        return track && withThemeNames(track, wanted);
+      })
     );
 
     found.forEach((track) => {

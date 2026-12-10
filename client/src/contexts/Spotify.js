@@ -179,7 +179,8 @@ async function login() {
 
   if (code) {
     await getAccessToken(code);
-    window.history.pushState({}, document.title, redirectUri);
+    // Only the code goes: the screen that asked for the sign-in stays.
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 
   if (isAuthenticated && (await validateSession())) {
@@ -230,6 +231,14 @@ async function search(terms, { limit, offset } = {}) {
   ).json();
 
   return tracks;
+}
+
+// The track an administrator validated for a theme, shaped like a search
+// result. Resolves to undefined when Spotify no longer has it.
+async function getTrack(id) {
+  const response = await apiFetch(`/tracks/${encodeURIComponent(id)}`);
+
+  return response.ok ? response.json() : undefined;
 }
 
 async function getTracks() {
@@ -421,6 +430,8 @@ async function startPlayer(deviceID, trackUris) {
 }
 
 const SpotifyContext = createContext({
+  id: "spotify",
+  getTrack,
   isAuthenticated,
   login,
   getPlaylists,

@@ -347,6 +347,59 @@
   inline-size: auto;
 }
 
+.Backstage-audio-icons {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Opaque only for a validated audio, which is the one in a button. */
+.Backstage-audio-missing img {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+
+.Backstage-audio-icon {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.Backstage-audio-icon[aria-pressed="true"] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.Backstage-audio {
+  padding: 0;
+  list-style: none;
+}
+
+.Backstage-audio li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+
+.Backstage-audio li > .btn {
+  margin-inline-start: auto;
+}
+
+.Backstage-preview {
+  font-size: var(--font-size-lg);
+}
+
+.Backstage-preview[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.5;
+}
+
 /* Dialogs */
 
 .Backstage-dialog {

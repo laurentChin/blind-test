@@ -4,6 +4,7 @@ import PropTypes from "prop-types";
 import { useToast } from "@components/Toast/Toast";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { themesApi } from "@pages/Backstage/themesApi";
+import { PreviewButton, previewShape } from "@pages/Backstage/PreviewButton";
 
 const PAGE_SIZE = 20;
 
@@ -101,7 +102,7 @@ TrackDialog.propTypes = {
   onSubmit: PropTypes.func.isRequired,
 };
 
-const MusicSearch = ({ tracks, onAdd }) => {
+const MusicSearch = ({ tracks, onAdd, preview }) => {
   const id = useId();
   const showToast = useToast();
   const searching = useAsyncAction();
@@ -197,6 +198,7 @@ const MusicSearch = ({ tracks, onAdd }) => {
                   {result.album && <small>{result.album}</small>}
                 </span>
                 <span className="Backstage-result-actions">
+                  <PreviewButton track={result} preview={preview} />
                   <button
                     type="button"
                     className="btn btn-accent"
@@ -251,6 +253,7 @@ const MusicSearch = ({ tracks, onAdd }) => {
 MusicSearch.propTypes = {
   tracks: PropTypes.arrayOf(trackShape).isRequired,
   onAdd: PropTypes.func.isRequired,
+  preview: previewShape.isRequired,
 };
 
 export { MusicSearch };

@@ -11,7 +11,7 @@ import {
   IllustrationPicker,
   illustrationOf,
 } from "@pages/Backstage/IllustrationPicker";
-import { MusicSearch } from "@pages/Backstage/MusicSearch";
+import { ThemeTracks } from "@pages/Backstage/ThemeTracks";
 
 const formatDate = (value) => new Date(value).toLocaleString();
 
@@ -36,13 +36,6 @@ DeleteThemeButton.propTypes = {
   name: PropTypes.string.isRequired,
   onDelete: PropTypes.func.isRequired,
 };
-
-const trackShape = PropTypes.shape({
-  id: PropTypes.string.isRequired,
-  title: PropTypes.string.isRequired,
-  performers: PropTypes.arrayOf(PropTypes.string).isRequired,
-  year: PropTypes.number.isRequired,
-});
 
 const themeShape = PropTypes.shape({
   name: PropTypes.string.isRequired,
@@ -148,41 +141,6 @@ ThemeForm.propTypes = {
   onDelete: PropTypes.func,
 };
 
-const Tracks = ({ tracks, onRemove }) => (
-  <section className="Backstage-tracks" aria-labelledby="tracks-title">
-    <h3 id="tracks-title">Tracks ({tracks.length})</h3>
-    {tracks.length === 0 ? (
-      <p>No track yet: search the catalog below to add some.</p>
-    ) : (
-      <ol>
-        {tracks.map((track) => (
-          <li key={track.id} className="Backstage-track">
-            <span>
-              <strong>{track.title}</strong>
-              <span>
-                {track.performers.join(", ")} · {track.year}
-              </span>
-            </span>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              aria-label={`Remove ${track.title}`}
-              onClick={() => onRemove(track)}
-            >
-              Remove
-            </button>
-          </li>
-        ))}
-      </ol>
-    )}
-  </section>
-);
-
-Tracks.propTypes = {
-  tracks: PropTypes.arrayOf(trackShape).isRequired,
-  onRemove: PropTypes.func.isRequired,
-};
-
 const NEW_THEME = { name: "", tracks: [] };
 
 // At /backstage/themes/new until it is saved, then at its own address.
@@ -253,6 +211,12 @@ const Theme = () => {
       await load();
     }, `${track.title} added`);
 
+  const updateTrack = (track, changes) =>
+    attempt(async () => {
+      await themesApi.updateTrack(id, track.id, changes);
+      await load();
+    }, `${changes.title ?? track.title} saved`);
+
   const removeTrack = (track) =>
     attempt(async () => {
       await themesApi.removeTrack(id, track.id);
@@ -274,10 +238,12 @@ const Theme = () => {
         onDelete={isNew ? undefined : remove}
       />
       {!isNew && (
-        <>
-          <Tracks tracks={theme.tracks} onRemove={removeTrack} />
-          <MusicSearch tracks={theme.tracks} onAdd={addTrack} />
-        </>
+        <ThemeTracks
+          tracks={theme.tracks}
+          onAdd={addTrack}
+          onRemove={removeTrack}
+          onUpdate={updateTrack}
+        />
       )}
     </article>
   );

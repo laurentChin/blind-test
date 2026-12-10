@@ -47,7 +47,8 @@ export async function getTheme(pool, id) {
   }
 
   const { rows: tracks } = await pool.query(
-    `SELECT track.id, track.title, track.performers, track.year
+    `SELECT track.id, track.title, track.performers, track.year,
+       track."audioIds"
      FROM theme_track JOIN track ON track.id = theme_track."trackId"
      WHERE theme_track."themeId" = $1
      ORDER BY theme_track."addedAt" DESC, track.title`,
@@ -126,7 +127,7 @@ export async function addTrack(pool, themeId, { title, performers, year }) {
       `INSERT INTO track (title, performers, year) VALUES ($1, $2, $3)
        ON CONFLICT (title, performers, year)
          DO UPDATE SET title = EXCLUDED.title
-       RETURNING id, title, performers, year`,
+       RETURNING id, title, performers, year, "audioIds"`,
       [title, performers, year]
     );
     await client.query(
@@ -137,6 +138,64 @@ export async function addTrack(pool, themeId, { title, performers, year }) {
 
     return rows[0];
   });
+}
+
+// Only the fields given change. A track is shared: every theme holding it
+// sees the change. `audioIds` is merged provider by provider, null removing
+// one. Resolves to false when another track already has the new title,
+// performers and year.
+export async function updateTrack(
+  pool,
+  themeId,
+  trackId,
+  { title, performers, audioIds = {} }
+) {
+  const removed = Object.keys(audioIds).filter(key => audioIds[key] === null);
+  const added = Object.fromEntries(
+    Object.entries(audioIds).filter(([, value]) => value !== null)
+  );
+
+  try {
+    return await withTransaction(pool, async client => {
+      const { rows } = await client.query(
+        `UPDATE track SET
+           title = COALESCE($3, title),
+           performers = COALESCE($4, performers),
+           "audioIds" = ("audioIds" - $5::text[]) || $6::jsonb
+         WHERE id = $2 AND EXISTS
+           (SELECT 1 FROM theme_track
+            WHERE "themeId" = $1 AND "trackId" = $2)
+         RETURNING id, title, performers, year, "audioIds"`,
+        [
+          themeId,
+          trackId,
+          title ?? null,
+          performers ?? null,
+          removed,
+          JSON.stringify(added),
+        ]
+      );
+
+      if (rows.length === 0) {
+        return null;
+      }
+
+      await client.query(
+        `UPDATE theme SET "updatedAt" = now() WHERE id IN
+           (SELECT "themeId" FROM theme_track WHERE "trackId" = $1)`,
+        [trackId]
+      );
+
+      return rows[0];
+    });
+  } catch (err) {
+    // unique_violation
+    if (err.code === "23505") {
+      return false;
+    }
+
+    throw err;
+  }
 }
 
 export async function removeTrack(pool, themeId, trackId) {

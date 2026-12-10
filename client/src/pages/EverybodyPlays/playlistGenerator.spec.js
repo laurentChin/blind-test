@@ -138,3 +138,53 @@ describe("generateThemePlaylist with a managed theme", () => {
     expect(musicProvider.search).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("a theme's validated audio", () => {
+  const theme = {
+    managed: true,
+    locked: true,
+    tracks: [
+      {
+        title: "Le Freak",
+        performers: ["Chic"],
+        audioIds: { spotify: "abc" },
+      },
+    ],
+  };
+  const providerTrack = {
+    id: "abc",
+    uri: "uri:abc",
+    name: "Le Freak - 2018 Remaster",
+    artists: [{ name: "CHIC" }],
+  };
+
+  const musicProvider = (validated) => ({
+    id: "spotify",
+    searchPageSize: 10,
+    getTrack: jest.fn().mockResolvedValue(validated),
+    search: jest.fn().mockResolvedValue({ items: [providerTrack] }),
+  });
+
+  it("is fetched by its id and shown under the theme's names", async () => {
+    const provider = musicProvider(providerTrack);
+
+    const [{ track }] = await generateThemePlaylist(provider, theme, 1);
+
+    expect(provider.getTrack).toHaveBeenCalledWith("abc");
+    expect(provider.search).not.toHaveBeenCalled();
+    expect(track).toMatchObject({
+      uri: "uri:abc",
+      name: "Le Freak",
+      artists: [{ name: "Chic" }],
+    });
+  });
+
+  it("falls back to a search when the provider no longer has it", async () => {
+    const provider = musicProvider(undefined);
+
+    const [{ track }] = await generateThemePlaylist(provider, theme, 1);
+
+    expect(provider.search).toHaveBeenCalled();
+    expect(track.uri).toBe("uri:abc");
+  });
+});
