@@ -31,6 +31,14 @@ describe("<RoleSelect />", () => {
     expect(onSelect).toHaveBeenCalledWith("classic");
   });
 
+  it("offers the roles as actions, not toggles", () => {
+    render(<RoleSelect onSelect={jest.fn()} />);
+
+    for (const button of screen.getAllByRole("button")) {
+      expect(button).not.toHaveAttribute("aria-pressed");
+    }
+  });
+
   it("keeps the separator out of the accessibility tree", () => {
     render(<RoleSelect onSelect={jest.fn()} />);
 

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import Button from "@design-system/Button/Button";
 import LogoAppLockup from "@design-system/LogoAppLockup/LogoAppLockup";
 import { ProviderSelect } from "@components/ProviderSelect/ProviderSelect";
 import { RoleSelect } from "@pages/CreateSession/RoleSelect";
@@ -60,13 +61,13 @@ const CreateSession = () => {
           </h1>
           <RoleSelect onSelect={openConfiguration} />
           <div className="create-session-actions">
-            <button
-              type="button"
-              className="btn"
+            <Button
+              variant="secondary"
+              size="medium"
               onClick={() => setChangingProvider(true)}
             >
               Changer de source
-            </button>
+            </Button>
           </div>
         </section>
       ) : (

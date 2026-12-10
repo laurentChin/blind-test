@@ -1,7 +1,6 @@
-/* The role cards: a stopgap for `CardGameSelection` (#130), which brings the
-   participant images. The surface, halo and ring are the ones of
-   `CardMusicSelection`, so the two kinds of card already read as one family;
-   345px is the width the game selection card is drawn at. */
+/* The two role cards (`CardGameSelection`) side by side, or stacked where the
+   row has no room for both. The card takes the width it is given: 345px is the
+   one it is drawn at. */
 
 .role-select {
   display: flex;
@@ -11,44 +10,8 @@
   gap: var(--gap-lg);
 }
 
-.role-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-xs);
+.role-select > .card-game-selection {
   inline-size: min(345px, 100%);
-  padding: var(--padding-lg);
-  border: none;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-background-surface);
-  box-shadow: var(--shadow-card-default);
-  color: var(--color-text-on-light);
-  text-align: start;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .role-card:hover {
-    box-shadow: var(--shadow-card-hover);
-  }
-}
-
-.role-card:active {
-  background-color: var(--color-background-surface-pressed);
-  box-shadow: none;
-}
-
-.role-card:focus-visible {
-  outline: var(--border-width-focus) solid var(--color-brand-secondary);
-  outline-offset: var(--padding-2xs);
-}
-
-.role-card-title {
-  font: var(--font-heading-md);
-}
-
-.role-card-text {
-  font: var(--font-body-md);
-  color: var(--color-text-muted);
 }
 
 .role-select-separator {
