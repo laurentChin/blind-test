@@ -1,6 +1,9 @@
 import React from "react";
 import PropTypes from "prop-types";
 
+import CardGameSelection from "@design-system/CardGameSelection/CardGameSelection";
+import ImageParticipant from "@design-system/ImageParticipant/ImageParticipant";
+
 import "@pages/CreateSession/RoleSelect.css";
 
 // The mockup's two roles, each the game mode it picks: the player sets up a
@@ -10,12 +13,14 @@ import "@pages/CreateSession/RoleSelect.css";
 const ROLES = [
   {
     mode: "everybody-plays",
+    participant: "player",
     testId: "select-player-role-btn",
     title: "Joueur",
     text: "Tu joues comme les autres mais tu décides du passage au titre suivant.",
   },
   {
     mode: "classic",
+    participant: "host",
     testId: "select-host-role-btn",
     title: "Animateur",
     text: "Tu ne joues pas. Tu choisis les titres et tu gères le rythme de la partie.",
@@ -24,14 +29,10 @@ const ROLES = [
 
 /**
  * The choice of a role (mockup: `Desktop - Choix du rôle`).
- *
- * A stopgap: the cards are drawn here from what the design system has today,
- * and give way to `CardGameSelection` and its participant images once that
- * component lands (#130).
  */
 const RoleSelect = ({ onSelect }) => (
   <div className="role-select">
-    {ROLES.map(({ mode, testId, title, text }, index) => (
+    {ROLES.map(({ mode, participant, testId, title, text }, index) => (
       <React.Fragment key={mode}>
         {index > 0 && (
           // Between two buttons, "or" adds nothing a screen reader needs.
@@ -39,15 +40,15 @@ const RoleSelect = ({ onSelect }) => (
             ou
           </span>
         )}
-        <button
-          type="button"
-          className="role-card"
+        <CardGameSelection
+          image={<ImageParticipant participant={participant} />}
+          title={title}
+          text={text}
+          // A role is picked at once: the card is an action, not a toggle.
+          selected={null}
           data-testid={testId}
           onClick={() => onSelect(mode)}
-        >
-          <span className="role-card-title">{title}</span>
-          <span className="role-card-text">{text}</span>
-        </button>
+        />
       </React.Fragment>
     ))}
   </div>
