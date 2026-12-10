@@ -1,0 +1,6 @@
+# .env stays in: only its REACT_APP_ values reach the bundle, and the final
+# image holds nothing but the build.
+node_modules
+build
+storybook-static
+.certs

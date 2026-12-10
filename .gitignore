@@ -19,3 +19,6 @@ server/node_modules
 
 # Husky
 .husky/_
+
+# Certificate of the local Docker stack
+docker/certs/
