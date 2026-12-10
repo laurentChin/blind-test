@@ -116,7 +116,9 @@ describe("Spotify OAuth redirect", () => {
       code: "abc",
       redirectUri: encodeURIComponent(`${window.location.origin}/`),
     });
-    expect(window.location.pathname + window.location.search).toBe("/");
+    expect(window.location.pathname + window.location.search).toBe(
+      "/create-session/everybody-plays"
+    );
   });
 });
 

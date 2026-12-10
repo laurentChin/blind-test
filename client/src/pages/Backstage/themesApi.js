@@ -38,6 +38,11 @@ const themesApi = {
   remove: (id) => request(`themes/${id}`, { method: "DELETE" }),
   addTrack: (id, track) =>
     request(`themes/${id}/tracks`, { method: "POST", body: track }),
+  updateTrack: (id, trackId, changes) =>
+    request(`themes/${id}/tracks/${trackId}`, {
+      method: "PATCH",
+      body: changes,
+    }),
   removeTrack: (id, trackId) =>
     request(`themes/${id}/tracks/${trackId}`, { method: "DELETE" }),
   searchMusic: (term) =>

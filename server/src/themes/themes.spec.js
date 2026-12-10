@@ -213,7 +213,7 @@ describe(
       assert.equal(again.id, added.id);
       assert.deepEqual(
         (await (await api(admin, `themes/${first.id}`)).json()).tracks,
-        [{ id: added.id, ...track }]
+        [{ id: added.id, ...track, audioIds: {} }]
       );
 
       await api(admin, `themes/${first.id}/tracks/${added.id}`, {
@@ -227,6 +227,50 @@ describe(
       assert.equal(rows.length, 0);
 
       await api(admin, `themes/${first.id}`, { method: "DELETE" });
+    });
+
+    it("renames a track and saves its validated audio", async () => {
+      const theme = await (
+        await api(admin, "themes", {
+          method: "POST",
+          body: { name: "Audio" },
+        })
+      ).json();
+      const add = async title =>
+        (
+          await api(admin, `themes/${theme.id}/tracks`, {
+            method: "POST",
+            body: { title, performers: ["Chic"], year: 1978 },
+          })
+        ).json();
+      const track = await add("Le Freak (remaster)");
+      await add("Good Times");
+      const patch = body =>
+        api(admin, `themes/${theme.id}/tracks/${track.id}`, {
+          method: "PATCH",
+          body,
+        });
+
+      assert.deepEqual(track.audioIds, {});
+      await patch({ audioIds: { spotify: "abc123" } });
+      const updated = await (
+        await patch({ title: "Le Freak", audioIds: { appleMusic: "42" } })
+      ).json();
+
+      assert.equal(updated.title, "Le Freak");
+      assert.deepEqual(updated.audioIds, {
+        spotify: "abc123",
+        appleMusic: "42",
+      });
+      const cleared = await (
+        await patch({ audioIds: { spotify: null } })
+      ).json();
+      assert.deepEqual(cleared.audioIds, { appleMusic: "42" });
+
+      assert.equal((await patch({ title: "Good Times" })).status, 409);
+      assert.equal((await patch({ performers: [] })).status, 400);
+      assert.equal((await patch({ audioIds: { deezer: "1" } })).status, 400);
+      await api(admin, `themes/${theme.id}`, { method: "DELETE" });
     });
 
     it("refuses a track without performers or year", async () => {

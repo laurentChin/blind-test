@@ -27,6 +27,21 @@ const TrackListDebug =
         )
       );
 
+// A theme's track is announced under its backstage names; the player only
+// knows the provider's. Spotify can play another release of the track asked
+// for, which it then names in linked_from.
+function withThemeNames(playing, tracks) {
+  const own = tracks.find(
+    ({ track }) =>
+      track.fromTheme &&
+      [playing.uri, playing.linked_from?.uri].includes(track.uri)
+  )?.track;
+
+  return own
+    ? { ...playing, name: own.name, artists: own.artists }
+    : playing;
+}
+
 const SESSION_UUID = v4();
 const HOST_CONTROLS_ID = "host-controls-panel";
 
@@ -68,6 +83,9 @@ const EverybodyPlaysHost = () => {
 
   useEffect(() => {
     if (!identity) return;
+
+    // Set along with the identity, at launch.
+    const tracks = selectedTracks;
 
     musicProvider.setupPlayer(
       (readyDeviceId) => setDeviceId(readyDeviceId),
@@ -114,9 +132,10 @@ const EverybodyPlaysHost = () => {
       // like a no-op (same name already seen) and never get announced.
       if (!hasSessionStartRef.current) return;
 
-      const track = state.track_window?.current_track;
-      if (track && track.name && track.name !== lastTrackName) {
-        lastTrackName = track.name;
+      const playing = state.track_window?.current_track;
+      if (playing && playing.name && playing.name !== lastTrackName) {
+        lastTrackName = playing.name;
+        const track = withThemeNames(playing, tracks);
         socket.emit("trackReady", {
           sessionUuid: SESSION_UUID,
           track: {

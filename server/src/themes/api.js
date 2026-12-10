@@ -10,6 +10,7 @@ import {
   listThemes,
   removeTrack,
   updateTheme,
+  updateTrack,
 } from "./themes.js";
 
 export const API_PREFIX = "/api/backstage/";
@@ -87,6 +88,24 @@ const routes = [
     `themes/(${UUID})/tracks`,
     async ({ pool, params, body }) =>
       new Reply(201, await found(addTrack(pool, params[0], parseTrack(body)))),
+  ],
+  [
+    "PATCH",
+    `themes/(${UUID})/tracks/(${UUID})`,
+    async ({ pool, params, body }) => {
+      const track = await updateTrack(
+        pool,
+        params[0],
+        params[1],
+        parseTrackChanges(body)
+      );
+
+      if (track === false) {
+        throw new HttpError(409, "Another track already has this title");
+      }
+
+      return found(track);
+    },
   ],
   [
     "DELETE",
@@ -222,15 +241,62 @@ function optionalFlag(value, field) {
   throw new HttpError(400, `${field} must be true or false`);
 }
 
-function parseTrack(body) {
-  const performers = Array.isArray(body.performers)
-    ? body.performers.map(name => requireText(name, "performers"))
+// The music providers a validated audio can be saved for.
+const AUDIO_PROVIDERS = ["spotify", "appleMusic"];
+const AUDIO_ID = /^[A-Za-z0-9.]{1,64}$/;
+
+function optionalAudioIds(value) {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const isValid =
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.entries(value).every(
+      ([provider, id]) =>
+        AUDIO_PROVIDERS.includes(provider) &&
+        (id === null || (typeof id === "string" && AUDIO_ID.test(id)))
+    );
+
+  if (!isValid) {
+    throw new HttpError(
+      400,
+      "audioIds must map a music provider to a track id"
+    );
+  }
+
+  return value;
+}
+
+function parsePerformers(value) {
+  const performers = Array.isArray(value)
+    ? value.map(name => requireText(name, "performers"))
     : [];
-  const year = body.year;
 
   if (performers.length === 0) {
     throw new HttpError(400, "performers must list at least one name");
   }
+
+  return performers;
+}
+
+function parseTrackChanges(body) {
+  return {
+    title:
+      body.title === undefined ? undefined : requireText(body.title, "title"),
+    performers:
+      body.performers === undefined
+        ? undefined
+        : parsePerformers(body.performers),
+    audioIds: optionalAudioIds(body.audioIds),
+  };
+}
+
+function parseTrack(body) {
+  const performers = parsePerformers(body.performers);
+  const year = body.year;
 
   if (!Number.isInteger(year) || year < 1000 || year > 9999) {
     throw new HttpError(400, "year must be a four-digit year");
