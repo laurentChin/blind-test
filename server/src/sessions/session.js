@@ -7,24 +7,18 @@ import {
   DEFAULT_TOTAL_TRACKS,
 } from "../constants.js";
 
-// Builds a fresh session's in-memory state. `colorPool` is copied rather than
-// referenced so each session can hand out and reclaim colors independently of
-// every other session sharing the same master palette.
-export function createSessionState(
-  {
-    mode,
-    timerSeconds,
-    cooldownSeconds,
-    almostPoints,
-    fullPoints,
-    totalTracks,
-  },
-  colorPool
-) {
+// Builds a fresh session's in-memory state.
+export function createSessionState({
+  mode,
+  timerSeconds,
+  cooldownSeconds,
+  almostPoints,
+  fullPoints,
+  totalTracks,
+}) {
   return {
     currentChallenger: null,
     challengers: new Map(),
-    colors: [...colorPool],
     mode: mode || GAME_MODE.CLASSIC,
     excludedPlayers: new Set(),
     challengeTimerSeconds: timerSeconds ?? DEFAULT_CHALLENGE_TIMER_SECONDS,
@@ -49,5 +43,29 @@ export function createSessionState(
     // lets a reconnecting player know to show that same reveal screen
     // instead of the interactive challenge button.
     roundRevealed: false,
+  };
+}
+
+// The host can change a game's settings until its first track is played.
+export function updateSessionSettings(
+  session,
+  { timerSeconds, cooldownSeconds, almostPoints, fullPoints, totalTracks }
+) {
+  if (session.playedCount > 0) {
+    return null;
+  }
+
+  session.challengeTimerSeconds = timerSeconds;
+  session.challengeCooldownSeconds = cooldownSeconds;
+  session.almostPoints = almostPoints;
+  session.fullPoints = fullPoints;
+  session.totalTracks = totalTracks;
+
+  return {
+    challengeTimerSeconds: timerSeconds,
+    challengeCooldownSeconds: cooldownSeconds,
+    almostPoints,
+    fullPoints,
+    totalTracks,
   };
 }

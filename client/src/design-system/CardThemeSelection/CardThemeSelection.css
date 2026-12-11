@@ -20,6 +20,7 @@
   outline: var(--border-width-default) solid var(--color-border-default);
   outline-offset: calc(var(--border-width-default) * -1);
   cursor: pointer;
+  user-select: none;
 }
 
 .card-theme-selection[data-layout="vertical"] {
@@ -91,4 +92,17 @@
 
 .card-theme-selection:active:not([aria-pressed="true"], :focus-visible) {
   outline-color: transparent;
+}
+
+/* Pressing squashes the card, which springs back on release. A card is a large
+   surface: it gives less than an avatar. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-theme-selection {
+    transition: scale var(--motion-spring-duration) var(--motion-spring-easing);
+  }
+
+  .card-theme-selection:active {
+    scale: 102% 95%;
+    transition: scale var(--motion-press-duration) var(--motion-press-easing);
+  }
 }

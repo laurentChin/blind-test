@@ -1,0 +1,27 @@
+/* The movement of the round controls, after the principles of animation of
+   Disney's "The Illusion of Life": squash and stretch (the volume stays, what
+   is lost in height is gained in width), slow in and slow out, follow through
+   (the movement passes its target, then settles). */
+
+:root {
+  /* Into the pose: quick, slowing down as it arrives. */
+  --motion-press-duration: 90ms;
+  --motion-press-easing: cubic-bezier(0.2, 0, 0, 1);
+  /* Out of it: past the target, back under it, then still. */
+  --motion-spring-duration: 600ms;
+  --motion-spring-easing: linear(
+    0,
+    0.23 7%,
+    0.66 14%,
+    1.07 23%,
+    1.22 30%,
+    1.18 36%,
+    0.99 47%,
+    0.93 54%,
+    0.96 62%,
+    1.03 72%,
+    1.01 80%,
+    0.99 87%,
+    1
+  );
+}

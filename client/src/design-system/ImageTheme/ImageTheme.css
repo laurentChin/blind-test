@@ -18,6 +18,11 @@
   block-size: var(--size-64);
 }
 
+.image-theme[data-size="90"] {
+  inline-size: var(--size-90);
+  block-size: var(--size-90);
+}
+
 .image-theme[data-size="180"] {
   inline-size: var(--size-180);
   block-size: var(--size-180);

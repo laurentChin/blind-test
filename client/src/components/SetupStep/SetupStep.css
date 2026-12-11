@@ -1,0 +1,62 @@
+/* A step before a game. The screen runs edge to edge: `main` and the wrappers
+   between it and the step give up their padding and stretch. */
+
+.App main:has(.setup-step) {
+  padding: 0;
+}
+
+.App main:has(.setup-step),
+.App main *:has(.setup-step) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: stretch;
+  gap: 0;
+}
+
+.setup-step {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  inline-size: 100%;
+}
+
+/* The title, on the dark background of the screen. */
+.setup-step-title {
+  margin: 0;
+  color: var(--color-text-on-dark);
+  font: var(--font-heading-xl-mobile);
+}
+
+.setup-step-footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding: var(--padding-lg);
+  border-block-start: var(--border-width-default) solid
+    var(--color-border-default);
+  background-color: var(--color-background-surface);
+}
+
+.setup-step-error {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  margin: 0;
+  color: var(--color-feedback-error);
+  font: var(--font-caption);
+}
+
+.setup-step-error .icon {
+  flex: none;
+}
+
+@media (width >= 1024px) {
+  .setup-step-title {
+    font: var(--font-heading-xl-desktop);
+  }
+}

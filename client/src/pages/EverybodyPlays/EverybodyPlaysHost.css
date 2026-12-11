@@ -1,3 +1,23 @@
+.EverybodyPlaysHost.EverybodyPlaysHost:has(.setup-step) {
+  max-inline-size: none;
+  inline-size: 100%;
+  margin: 0;
+}
+
+.EverybodyPlaysHost-room {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+}
+
+.EverybodyPlaysHost-game:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  inline-size: 100%;
+}
+
 .EverybodyPlaysHost {
   display: flex;
   flex-direction: column;

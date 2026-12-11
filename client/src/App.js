@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useState } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -6,6 +6,7 @@ import {
   Outlet,
   Link,
   useMatch,
+  useNavigate,
 } from "react-router-dom";
 import PropTypes from "prop-types";
 
@@ -20,6 +21,10 @@ import { Privacy } from "@pages/Privacy/Privacy";
 import { ToastProvider } from "@components/Toast/Toast";
 import NavigationTopBar from "@design-system/NavigationTopBar/NavigationTopBar";
 import { getSelectedProvider } from "@contexts/MusicProvider";
+import {
+  TopBarActionContext,
+  TopBarShownContext,
+} from "@contexts/TopBarAction";
 import SetupScreen from "@components/SetupScreen/SetupScreen";
 import { useSplashscreen } from "@/hooks/useSplashscreen";
 
@@ -45,24 +50,39 @@ const AppShell = ({ header }) => (
 // The game-setup screens: the setup backdrop stays behind them, the splash
 // screen fades out over it and the screen fades in.
 //
-// The first steps of a game — the music provider, then the role — carry the
-// logo the splash screen lands on, so they have no top bar. The screens after
-// them have `Navigation/Top bar`, which shows the music source the game plays
-// from (read on every render: the first steps change it).
+// The first step of a game, the music provider, carries the logo the splash
+// screen lands on, so it has no top bar. The screens after it have
+// `Navigation/Top bar`, which shows the music source the game plays from (read
+// on every render: the first step changes it). The role step asks for it too,
+// once a source is connected (`useTopBarShown`).
 const SetupLayout = ({ splash }) => {
+  const navigate = useNavigate();
   const isFirstSteps = useMatch("/") !== null;
+  // A screen's own button takes the place of the connection status.
+  const [action, setAction] = useState();
+  const [isBarAsked, setIsBarAsked] = useState(false);
 
   return (
     <SetupScreen splashPhase={splash.phase} fadeDuration={splash.fadeDuration}>
-      <AppShell
-        header={
-          isFirstSteps ? null : (
-            <NavigationTopBar
-              musicProvider={getSelectedProvider() || undefined}
-            />
-          )
-        }
-      />
+      <TopBarActionContext.Provider value={setAction}>
+        <TopBarShownContext.Provider value={setIsBarAsked}>
+          <AppShell
+            header={
+              isFirstSteps && !isBarAsked ? null : (
+                <NavigationTopBar
+                  action={action}
+                  onMusicProviderClick={() =>
+                    navigate("/", { state: { changeProvider: true } })
+                  }
+                  musicProvider={
+                    action ? undefined : getSelectedProvider() || undefined
+                  }
+                />
+              )
+            }
+          />
+        </TopBarShownContext.Provider>
+      </TopBarActionContext.Provider>
     </SetupScreen>
   );
 };

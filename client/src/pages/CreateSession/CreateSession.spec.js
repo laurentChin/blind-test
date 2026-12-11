@@ -1,12 +1,14 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { CreateSession } from "@pages/CreateSession/CreateSession";
 import { useMusicProvider } from "@contexts/MusicProvider";
+import { TopBarShownContext } from "@contexts/TopBarAction";
 
 jest.mock("react-router-dom", () => ({
   useNavigate: jest.fn(),
+  useLocation: jest.fn(),
 }));
 
 jest.mock("@contexts/MusicProvider", () => ({
@@ -50,11 +52,14 @@ describe("<CreateSession />", () => {
 
   beforeEach(() => {
     useNavigate.mockReturnValue(navigate);
+    useLocation.mockReturnValue({ key: "a", state: null });
+    sessionStorage.setItem("providerHintSeen", "true");
     mockAuth(false);
   });
 
   afterEach(() => {
     jest.clearAllMocks();
+    sessionStorage.clear();
   });
 
   it("asks for a music source first", () => {
@@ -98,7 +103,7 @@ describe("<CreateSession />", () => {
     expect(navigate).toHaveBeenCalledWith("/create-session/everybody-plays");
   });
 
-  it("flies the logo into the configuration screen's top bar", () => {
+  it("swaps the page in a transition that keeps the top bar still", () => {
     mockAuth(true);
     document.startViewTransition = jest.fn((callback) => {
       expect(document.documentElement.dataset.viewTransition).toBe("top-bar");
@@ -115,14 +120,82 @@ describe("<CreateSession />", () => {
     delete document.startViewTransition;
   });
 
-  it("goes back to the source step, and on with the connected source", () => {
+  it("has no button to change the source: the top bar does it", () => {
     mockAuth(true);
     render(<CreateSession />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Changer de source" }));
+    expect(
+      screen.queryByRole("button", { name: "Changer de source" }),
+    ).toBeNull();
+  });
+
+  it("goes back to the source step when the top bar asks, and on with the connected source", () => {
+    mockAuth(true);
+    useLocation.mockReturnValue({ key: "b", state: { changeProvider: true } });
+    render(<CreateSession />);
+
     expect(screen.getByTestId("mock-provider-select")).toBeInTheDocument();
+    // The request is consumed, so a reload does not repeat it.
+    expect(navigate).toHaveBeenCalledWith(".", { replace: true, state: null });
 
     fireEvent.click(screen.getByTestId("mock-provider-connected"));
     expect(roleHeading()).toBeInTheDocument();
+  });
+
+  describe("hint on the music source", () => {
+    beforeEach(() => sessionStorage.clear());
+
+    it("shows once per session, pointing at the music source of the top bar", () => {
+      mockAuth(true);
+      const { unmount } = render(<CreateSession />);
+
+      expect(screen.getByText(/pour changer de source/i)).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: /C’est compris/ }));
+
+      expect(screen.queryByText(/pour changer de source/i)).toBeNull();
+
+      unmount();
+      render(<CreateSession />);
+
+      expect(screen.queryByText(/pour changer de source/i)).toBeNull();
+    });
+
+    it("does not show on the source step", () => {
+      mockAuth(false);
+      render(<CreateSession />);
+
+      expect(screen.queryByText(/pour changer de source/i)).toBeNull();
+    });
+  });
+
+  describe("top bar", () => {
+    const renderWithBar = () => {
+      const setShown = jest.fn();
+
+      render(
+        <TopBarShownContext.Provider value={setShown}>
+          <CreateSession />
+        </TopBarShownContext.Provider>,
+      );
+
+      return setShown;
+    };
+
+    it("asks for the top bar once a source is connected, in place of the big logo", () => {
+      mockAuth(true);
+      const setShown = renderWithBar();
+
+      expect(setShown).toHaveBeenLastCalledWith(true);
+      expect(document.querySelector(".create-session-logo")).toBeNull();
+    });
+
+    it("keeps the big logo, with no top bar, on the source step", () => {
+      mockAuth(false);
+      const setShown = renderWithBar();
+
+      expect(setShown).toHaveBeenLastCalledWith(false);
+      expect(document.querySelector(".create-session-logo")).not.toBeNull();
+    });
   });
 });

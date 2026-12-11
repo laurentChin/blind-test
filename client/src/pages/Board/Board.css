@@ -67,19 +67,20 @@
   margin: 0;
   padding: var(--space-16) var(--space-6);
   border-radius: var(--radius-md);
-  border: 1px solid var(--player-color);
-  background-color: var(--player-color);
+  background-color: var(--color-brand-tertiary);
   color: var(--color-text);
-  text-shadow: var(--shadow-text-contrast);
   text-align: center;
   font-family: var(--font-display);
   font-size: var(--font-size-2xl);
   font-weight: bold;
+}
 
-  @supports (color: contrast-color(red)) {
-    color: contrast-color(var(--player-color));
-    text-shadow: none;
-  }
+.active-challenger-big .player-avatar {
+  display: block;
+  inline-size: var(--size-130);
+  margin: 0 auto var(--gap-sm);
+  border: var(--border-width-default) solid var(--color-text-on-dark);
+  border-radius: var(--radius-full);
 }
 
 @container board (min-width: 640px) {

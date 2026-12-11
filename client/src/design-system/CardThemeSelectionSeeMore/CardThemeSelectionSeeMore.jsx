@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 
 import Icon from "@design-system/Icon/Icon";
 
+import "@design-system/effects/motion.css";
 import "@design-system/CardThemeSelectionSeeMore/CardThemeSelectionSeeMore.css";
 
 /**

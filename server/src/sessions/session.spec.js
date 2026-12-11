@@ -1,11 +1,9 @@
-import test from "node:test";
+import test, { describe } from "node:test";
 import assert from "node:assert/strict";
-import { createSessionState } from "./session.js";
-
-const colorPool = [{ background: "1, 2, 3" }];
+import { createSessionState, updateSessionSettings } from "./session.js";
 
 test("createSessionState applies the game-mode defaults", () => {
-  const session = createSessionState({}, colorPool);
+  const session = createSessionState({});
 
   assert.equal(session.mode, "classic");
   assert.equal(session.challengeTimerSeconds, 5);
@@ -19,17 +17,14 @@ test("createSessionState applies the game-mode defaults", () => {
 });
 
 test("createSessionState honors explicit overrides", () => {
-  const session = createSessionState(
-    {
-      mode: "everybodyPlays",
-      timerSeconds: 10,
-      cooldownSeconds: 1,
-      almostPoints: 0.25,
-      fullPoints: 2,
-      totalTracks: 15,
-    },
-    colorPool
-  );
+  const session = createSessionState({
+    mode: "everybodyPlays",
+    timerSeconds: 10,
+    cooldownSeconds: 1,
+    almostPoints: 0.25,
+    fullPoints: 2,
+    totalTracks: 15,
+  });
 
   assert.equal(session.mode, "everybodyPlays");
   assert.equal(session.challengeTimerSeconds, 10);
@@ -39,10 +34,30 @@ test("createSessionState honors explicit overrides", () => {
   assert.equal(session.totalTracks, 15);
 });
 
-test("createSessionState copies the color pool instead of sharing it", () => {
-  const session = createSessionState({}, colorPool);
-  session.colors.pop();
+describe("updateSessionSettings", () => {
+  const settings = {
+    timerSeconds: 8,
+    cooldownSeconds: 3,
+    almostPoints: 1,
+    fullPoints: 2,
+    totalTracks: 20,
+  };
 
-  assert.equal(colorPool.length, 1);
-  assert.equal(session.colors.length, 0);
+  test("changes a game not yet played", () => {
+    const session = createSessionState({ mode: "everybodyPlays" });
+
+    assert.equal(
+      updateSessionSettings(session, settings).challengeTimerSeconds,
+      8
+    );
+    assert.equal(session.totalTracks, 20);
+  });
+
+  test("leaves a game being played as it is", () => {
+    const session = createSessionState({ mode: "everybodyPlays" });
+    session.playedCount = 1;
+
+    assert.equal(updateSessionSettings(session, settings), null);
+    assert.equal(session.totalTracks === 20, false);
+  });
 });

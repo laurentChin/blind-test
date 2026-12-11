@@ -3,7 +3,10 @@ import PropTypes from "prop-types";
 
 import CardThemeSelection from "@design-system/CardThemeSelection/CardThemeSelection";
 import CardThemeSelectionSeeMore from "@design-system/CardThemeSelectionSeeMore/CardThemeSelectionSeeMore";
-import ImageTheme, { illustrationOf } from "@design-system/ImageTheme/ImageTheme";
+import FormField from "@design-system/FormField/FormField";
+import ImageTheme, {
+  illustrationOf,
+} from "@design-system/ImageTheme/ImageTheme";
 
 import "@pages/EverybodyPlays/ThemePicker.css";
 
@@ -28,7 +31,6 @@ const ThemePicker = ({
   onCustomThemeChange,
 }) => {
   const [showAll, setShowAll] = useState(false);
-  const inputId = useId();
   const titleId = useId();
 
   const featured = featuredOf(themes ?? []);
@@ -37,50 +39,52 @@ const ThemePicker = ({
 
   return (
     <div className="ThemePicker">
-      <h3 id={titleId}>Thèmes à la une</h3>
-      {themes === null && <p role="status">Chargement des thèmes…</p>}
-      {themes?.length === 0 && <p>Aucun thème disponible pour le moment.</p>}
-      {shown.length > 0 && (
-        <ul className="theme-picker-grid" aria-labelledby={titleId}>
-          {shown.map((theme) => (
-            <li key={theme.id}>
-              <CardThemeSelection
-                data-testid={`select-theme-${theme.id}-btn`}
-                theme={illustrationOf(theme.illustration)}
-                title={theme.name}
-                selected={theme.id === selectedId}
-                onClick={() => onToggle(theme.id)}
-              />
-            </li>
-          ))}
-          {others.length > 0 && (
-            <li>
-              <CardThemeSelectionSeeMore
-                title={showAll ? "Voir moins" : "Voir plus"}
-                aria-expanded={showAll}
-                onClick={() => setShowAll(!showAll)}
-              />
-            </li>
-          )}
-        </ul>
-      )}
-      <span className="panel-separator">ou</span>
-      <div className="panel theme-picker-custom">
-        <ImageTheme theme="default" size="md" />
-        <div>
-          <label htmlFor={inputId}>Génère ton propre thème</label>
-          <input
-            id={inputId}
-            className="field"
-            data-testid="custom-theme-input"
-            type="text"
-            placeholder="Ex : Daniel Balavoine"
-            value={customTheme}
-            onChange={({ currentTarget }) =>
-              onCustomThemeChange(currentTarget.value)
-            }
-          />
-        </div>
+      <div className="theme-picker-featured">
+        <h2 id={titleId}>Thèmes à la une</h2>
+        {themes === null && <p role="status">Chargement des thèmes…</p>}
+        {themes?.length === 0 && <p>Aucun thème disponible pour le moment.</p>}
+        {shown.length > 0 && (
+          <ul className="theme-picker-grid" aria-labelledby={titleId}>
+            {shown.map((theme) => (
+              <li
+                key={theme.id}
+                data-revealed={!featured.includes(theme) || undefined}
+              >
+                <CardThemeSelection
+                  data-testid={`select-theme-${theme.id}-btn`}
+                  theme={illustrationOf(theme.illustration)}
+                  title={theme.name}
+                  selected={theme.id === selectedId}
+                  onClick={() => onToggle(theme.id)}
+                />
+              </li>
+            ))}
+            {others.length > 0 && (
+              <li>
+                <CardThemeSelectionSeeMore
+                  title={showAll ? "Voir moins" : "Voir plus"}
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll(!showAll)}
+                />
+              </li>
+            )}
+          </ul>
+        )}
+        <span className="theme-picker-separator">ou</span>
+      </div>
+      <div className="theme-picker-custom">
+        <ImageTheme theme="default" size="90" />
+        <FormField
+          className="theme-picker-custom-field"
+          tone="onLight"
+          label="Génère ton propre thème"
+          data-testid="custom-theme-input"
+          placeholder="Ex : Daniel Balavoine"
+          value={customTheme}
+          onChange={({ currentTarget }) =>
+            onCustomThemeChange(currentTarget.value)
+          }
+        />
       </div>
     </div>
   );
@@ -93,7 +97,7 @@ ThemePicker.propTypes = {
       name: PropTypes.string.isRequired,
       illustration: PropTypes.string,
       highlighted: PropTypes.bool,
-    })
+    }),
   ),
   selectedId: PropTypes.string,
   onToggle: PropTypes.func.isRequired,

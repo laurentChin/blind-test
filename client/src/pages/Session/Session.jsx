@@ -120,6 +120,28 @@ const Session = () => {
     [navigate, showToast]
   );
 
+  // The host changed the game's settings while it was waiting to start.
+  useEffect(() => {
+    const applySettings = (settings) => {
+      const keys = {
+        challengeTimerSeconds: ["timerSeconds", setTimerSeconds],
+        challengeCooldownSeconds: ["cooldownSeconds", setCooldownSeconds],
+        almostPoints: ["almostPoints", setAlmostPoints],
+        fullPoints: ["fullPoints", setFullPoints],
+      };
+
+      Object.entries(keys).forEach(([field, [storageKey, set]]) => {
+        set(settings[field]);
+        sessionStorage.setItem(storageKey, settings[field]);
+      });
+      setTotalTracks(settings.totalTracks);
+    };
+
+    socket.on("settingsUpdate", applySettings);
+
+    return () => socket.off?.("settingsUpdate", applySettings);
+  }, []);
+
   useEffect(() => {
     if (player.uuid && !inSession) {
       socket.emit(
@@ -170,26 +192,23 @@ const Session = () => {
   return (
     <div className="Session">
       {!player.uuid && (
-        <>
-          <h1 className="visually-hidden">Join the session</h1>
-          <JoinForm
-            sessionUuid={uuid}
-            onJoin={(response) => {
-              setPlayer(response.player);
-              setMode(response.mode || "classic");
-              setTimerSeconds(response.challengeTimerSeconds || 5);
-              setCooldownSeconds(response.challengeCooldownSeconds ?? 2);
-              setAlmostPoints(response.almostPoints ?? 0.5);
-              setFullPoints(response.fullPoints ?? 1);
-              setTotalTracks(response.totalTracks);
-              setPlayedCount(response.playedCount);
-              setInSession(true);
-              setChallengers(response.challengers);
-            }}
-            onSessionUnavailable={goHome}
-            socket={socket}
-          />
-        </>
+        <JoinForm
+          sessionUuid={uuid}
+          onJoin={(response) => {
+            setPlayer(response.player);
+            setMode(response.mode || "classic");
+            setTimerSeconds(response.challengeTimerSeconds || 5);
+            setCooldownSeconds(response.challengeCooldownSeconds ?? 2);
+            setAlmostPoints(response.almostPoints ?? 0.5);
+            setFullPoints(response.fullPoints ?? 1);
+            setTotalTracks(response.totalTracks);
+            setPlayedCount(response.playedCount);
+            setInSession(true);
+            setChallengers(response.challengers);
+          }}
+          onSessionUnavailable={goHome}
+          socket={socket}
+        />
       )}
       {player.uuid && (
         <Play

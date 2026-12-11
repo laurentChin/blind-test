@@ -16,7 +16,7 @@ const storePlayer = () =>
       getItem: jest.fn((key) => ({
         player: JSON.stringify({
           uuid: "player-12345",
-          color: { background: "245, 130, 49" },
+          avatar: "losange-rose",
         }),
         sessionUuid: "session-12345",
       }[key])),
@@ -43,10 +43,7 @@ jest.mock("socket.io-client", () => {
         case "joinWaitingRoom":
           callback({
             challengers: [],
-            colors: [
-              { background: "230, 25, 75" },
-              { background: "245, 130, 49" },
-            ],
+            takenAvatars: [],
             ...joinWaitingRoomResponseOverrides,
           });
           break;
@@ -57,7 +54,7 @@ jest.mock("socket.io-client", () => {
           callback({
             player: {
               uuid: "player-12345",
-              color: { background: "245, 130, 49" },
+              avatar: "losange-rose",
             },
             sessionUuid: "session-12345",
           });
@@ -108,7 +105,7 @@ describe("<Session />", () => {
   it("Should display the join session form when user is not in a session", async () => {
     const { getByText } = render(<Session />);
 
-    expect(getByText("Join")).toBeInTheDocument();
+    expect(getByText("Rejoindre")).toBeInTheDocument();
   });
 
   it("Should display the play screen when user is in a session", async () => {
@@ -118,7 +115,7 @@ describe("<Session />", () => {
         getItem: jest.fn((key) => ({
           player: JSON.stringify({
             uuid: "player-12345",
-            color: { background: "245, 130, 49" },
+            avatar: "losange-rose",
           }),
           sessionUuid: "session-12345",
         }[key])),
@@ -141,7 +138,7 @@ describe("<Session />", () => {
         getItem: jest.fn((key) => ({
           player: JSON.stringify({
             uuid: "player-12345",
-            color: { background: "245, 130, 49" },
+            avatar: "losange-rose",
           }),
           sessionUuid: "session-12345",
         }[key])),
@@ -162,7 +159,7 @@ describe("<Session />", () => {
         getItem: jest.fn((key) => ({
           player: JSON.stringify({
             uuid: "player-12345",
-            color: { background: "245, 130, 49" },
+            avatar: "losange-rose",
           }),
           sessionUuid: "a-previous-session",
         }[key])),
@@ -173,7 +170,7 @@ describe("<Session />", () => {
     const { getByText, queryByTestId } = render(<Session />);
 
     expect(queryByTestId("challenge-button")).toBeFalsy();
-    expect(getByText("Join")).toBeInTheDocument();
+    expect(getByText("Rejoindre")).toBeInTheDocument();
     expect(window.sessionStorage.removeItem).toHaveBeenCalledWith("player");
     expect(window.sessionStorage.removeItem).toHaveBeenCalledWith(
       "sessionUuid"
@@ -253,7 +250,7 @@ describe("<Session />", () => {
 
       const { getByText } = renderWithToasts();
 
-      expect(getByText("Join")).toBeInTheDocument();
+      expect(getByText("Rejoindre")).toBeInTheDocument();
       expect(navigate).not.toHaveBeenCalled();
     });
   });

@@ -1,5 +1,9 @@
 import * as logger from "../logger.js";
-import { createSessionState } from "../sessions/session.js";
+import {
+  createSessionState,
+  updateSessionSettings,
+} from "../sessions/session.js";
+import { takenAvatars } from "../players/players.js";
 import {
   GAME_MODE,
   DEFAULT_CHALLENGE_TIMER_SECONDS,
@@ -9,13 +13,7 @@ import {
   SESSION_NOT_FOUND,
 } from "../constants.js";
 
-export function registerSessionHandlers(
-  io,
-  socket,
-  sessions,
-  colors,
-  verboseOutput
-) {
+export function registerSessionHandlers(io, socket, sessions, verboseOutput) {
   socket.on(
     "createSession",
     ({
@@ -29,22 +27,28 @@ export function registerSessionHandlers(
     }) => {
       sessions.set(
         sessionUuid,
-        createSessionState(
-          {
-            mode,
-            timerSeconds,
-            cooldownSeconds,
-            almostPoints,
-            fullPoints,
-            totalTracks,
-          },
-          colors
-        )
+        createSessionState({
+          mode,
+          timerSeconds,
+          cooldownSeconds,
+          almostPoints,
+          fullPoints,
+          totalTracks,
+        })
       );
 
       socket.join(sessionUuid);
     }
   );
+
+  socket.on("updateSettings", ({ sessionUuid, ...settings }) => {
+    const session = sessions.get(sessionUuid);
+    const updated = session && updateSessionSettings(session, settings);
+
+    if (updated) {
+      socket.to(sessionUuid).emit("settingsUpdate", updated);
+    }
+  });
 
   socket.on("joinWaitingRoom", (sessionUuid, ack) => {
     if (verboseOutput) {
@@ -59,9 +63,7 @@ export function registerSessionHandlers(
       // before createSession, so a missing session can't be an error here.
       sessionExists: !!session,
       challengers: session ? Array.from(session.challengers.values()) : [],
-      colors: [
-        ...(session && session.colors.length > 0 ? session.colors : colors),
-      ],
+      takenAvatars: session ? takenAvatars(session) : [],
       mode: session ? session.mode : GAME_MODE.CLASSIC,
       challengeTimerSeconds: session
         ? session.challengeTimerSeconds

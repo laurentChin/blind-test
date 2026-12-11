@@ -2,6 +2,8 @@ import React from "react";
 import PropTypes from "prop-types";
 import { AiFillCrown } from "react-icons/ai";
 
+import AvatarImage from "@design-system/AvatarImage/AvatarImage";
+
 import "@components/ChallengerList/ChallengeList.css";
 
 const ChallengerList = ({
@@ -19,12 +21,10 @@ const ChallengerList = ({
     <div className="challenger-list">
       {showActiveChallenger && currentChallenger && (
         <div className="active-challenger-row">
-          <p
-            className="active-challenger"
-            style={{
-              "--player-color": `rgb(${currentChallenger.color.background})`,
-            }}
-          >
+          <p className="active-challenger">
+            <span className="player-avatar">
+              <AvatarImage image={currentChallenger.avatar} />
+            </span>
             {currentChallenger.name}
           </p>
           {onClearChallenge && (
@@ -44,6 +44,9 @@ const ChallengerList = ({
             {index === 0 && challenger.score > 0 && (
               <AiFillCrown aria-hidden="true" />
             )}
+            <span className="ranking-avatar">
+              <AvatarImage image={challenger.avatar} />
+            </span>
             <span>{challenger.name}</span> <span>{challenger.score}</span>
           </li>
         ))}

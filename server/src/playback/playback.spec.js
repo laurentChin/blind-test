@@ -4,7 +4,7 @@ import { createSessionState } from "../sessions/session.js";
 import { setTrackReady, setPlaybackState } from "./playback.js";
 
 test("setTrackReady stores the track, clears the reveal flag and bumps playedCount", () => {
-  const session = createSessionState({}, []);
+  const session = createSessionState({});
   session.roundRevealed = true;
 
   setTrackReady(session, { id: "track-1" });
@@ -15,7 +15,7 @@ test("setTrackReady stores the track, clears the reveal flag and bumps playedCou
 });
 
 test("setPlaybackState records the reported playback state", () => {
-  const session = createSessionState({}, []);
+  const session = createSessionState({});
   setPlaybackState(session, true);
   assert.equal(session.isPlaying, true);
 });

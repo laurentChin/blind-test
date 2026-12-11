@@ -4,17 +4,27 @@ export function resolvePlayerUuid(player) {
   return player.teamUuid !== "" ? player.teamUuid : v4();
 }
 
-// Attempts to claim `player`'s chosen color and register them as a
-// challenger. Returns null (leaving session.colors untouched) if that color
-// is no longer available, or the newly created challenger otherwise.
-export function registerChallenger(session, playerUuid, player) {
-  const colorIndex = session.colors.findIndex(
-    color => color.background === player.color.background
-  );
-  if (colorIndex === -1) return null;
+// Avatars are the client's images; the server only needs them to be unique within
+// a session, and shaped like an image name.
+const AVATAR_PATTERN = /^[a-z]+(-[a-z]+)*$/;
 
-  session.colors.splice(colorIndex, 1);
-  const challenger = { ...player, score: 0, uuid: playerUuid };
+export function takenAvatars(session) {
+  return Array.from(session.challengers.values(), ({ avatar }) => avatar);
+}
+
+// Attempts to claim `player`'s chosen avatar and register them as a challenger.
+// Returns null if the avatar is missing or already taken, or the newly created
+// challenger otherwise.
+export function registerChallenger(session, playerUuid, player) {
+  const { name, avatar } = player;
+  if (
+    !AVATAR_PATTERN.test(avatar ?? "") ||
+    takenAvatars(session).includes(avatar)
+  ) {
+    return null;
+  }
+
+  const challenger = { name, avatar, teamUuid: "", score: 0, uuid: playerUuid };
   session.challengers.set(playerUuid, challenger);
 
   return challenger;
@@ -24,14 +34,13 @@ export function removeChallenger(session, playerUuid) {
   const challenger = session.challengers.get(playerUuid);
   if (!challenger) return null;
 
-  session.colors.push(challenger.color);
   session.challengers.delete(playerUuid);
 
   return challenger;
 }
 
-export function resolveJoinedPlayerColor(session, player) {
+export function resolveJoinedPlayerAvatar(session, player) {
   return player.teamUuid !== ""
-    ? session.challengers.get(player.teamUuid).color
-    : player.color;
+    ? session.challengers.get(player.teamUuid)?.avatar
+    : player.avatar;
 }

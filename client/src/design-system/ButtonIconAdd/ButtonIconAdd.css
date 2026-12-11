@@ -12,8 +12,8 @@
   /* The gap between the face and its ring. Figma draws it by hand: it is
      written here, with no token, on purpose. */
   --button-icon-add-ring-gap: 2px;
-  /* How much the face shrinks when pressed. */
-  --button-icon-add-pressed-scale: 94%;
+  /* The face when pressed, squashed: wider and shorter, for the same volume. */
+  --button-icon-add-pressed-scale: 104% 88%;
   /* The time the hover ring takes to appear. */
   --button-icon-add-ring-fade: 150ms;
 
@@ -32,6 +32,8 @@
   background: none;
   color: var(--color-text-on-light);
   cursor: pointer;
+  /* A double click would otherwise select, and paint a square over the circle. */
+  user-select: none;
 }
 
 .button-icon-add-face {
@@ -58,6 +60,24 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--button-icon-add-ring-fade);
+}
+
+/* Pressing squashes the face and, with it, springs it back on release. The
+   ring follows the same movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .button-icon-add-face {
+    transition: scale var(--motion-spring-duration) var(--motion-spring-easing);
+  }
+
+  .button-icon-add-ring {
+    transition:
+      opacity var(--button-icon-add-ring-fade),
+      scale var(--motion-spring-duration) var(--motion-spring-easing);
+  }
+
+  .button-icon-add:active .button-icon-add-face {
+    transition: scale var(--motion-press-duration) var(--motion-press-easing);
+  }
 }
 
 /* Hover is a desktop state: on a touch screen it would stay stuck on the last

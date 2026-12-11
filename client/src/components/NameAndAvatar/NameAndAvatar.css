@@ -1,0 +1,161 @@
+/* The name and avatar step: a title and the name on the dark background, the
+   avatars in a white card. */
+
+.name-and-avatar-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xl);
+  padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile);
+  color: var(--color-text-on-dark);
+}
+
+.name-and-avatar-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap-md);
+}
+
+.name-and-avatar-preview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--size-64);
+  block-size: var(--size-64);
+  border: var(--border-width-default) solid var(--color-text-on-dark);
+  border-radius: var(--radius-full);
+  font: var(--font-heading-md);
+  overflow: clip;
+}
+
+.name-and-avatar-name {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.name-and-avatar-name label {
+  margin: 0;
+}
+
+.name-and-avatar-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  gap: var(--gap-lg);
+  padding: var(--padding-lg);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+}
+
+.name-and-avatar-heading {
+  margin: 0;
+  font: var(--font-heading-sm);
+}
+
+.name-and-avatar-message {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding: var(--padding-sm);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background-surface-pressed);
+  font: var(--font-body-md);
+}
+
+.name-and-avatar-message p {
+  flex: 1;
+  margin: 0;
+}
+
+.name-and-avatar-message button {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Room under the avatar scrolled to, which the footer would cover. */
+.name-and-avatar .avatar-selectable input {
+  scroll-margin-block-end: calc(var(--size-64) + var(--padding-lg) * 3);
+}
+
+/* The chosen avatar arrives beside the name, and the "+" brings a new one into
+   the grid: squash and stretch on the way, then settling. */
+@media (prefers-reduced-motion: no-preference) {
+  .name-and-avatar-preview .avatar-image {
+    animation: name-and-avatar-pop 500ms;
+  }
+
+  .name-and-avatar .avatar-selectable:has(input[data-added]) {
+    animation: name-and-avatar-appear 700ms;
+  }
+}
+
+@keyframes name-and-avatar-pop {
+  0% {
+    scale: 60%;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
+  }
+
+  45% {
+    scale: 92% 112%;
+    animation-timing-function: ease-in-out;
+  }
+
+  70% {
+    scale: 106% 95%;
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    scale: 100%;
+  }
+}
+
+/* It comes up from below, stretched by its speed, squashes as it lands, and
+   bounces once before it rests. */
+@keyframes name-and-avatar-appear {
+  0% {
+    translate: 0 40%;
+    scale: 30%;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0, 0.4, 1);
+  }
+
+  40% {
+    translate: 0 -14%;
+    scale: 90% 114%;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+
+  60% {
+    translate: 0 0;
+    scale: 114% 86%;
+    animation-timing-function: ease-out;
+  }
+
+  78% {
+    translate: 0 -4%;
+    scale: 96% 105%;
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    translate: 0 0;
+    scale: 100%;
+  }
+}
+
+@media (width >= 1024px) {
+  .name-and-avatar-intro {
+    padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop);
+  }
+}
+
+/* An error under the name keeps the preview level with the field. */
+.name-and-avatar-identity:has([role="alert"]) .name-and-avatar-preview {
+  margin-block-end: calc(var(--size-30) + var(--gap-xs));
+}

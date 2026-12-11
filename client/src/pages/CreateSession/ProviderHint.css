@@ -1,0 +1,75 @@
+/* Overlay/Popover: its arrow touches the bottom of the top bar and aims at the
+   music source, at its right end. Same bubble as the settings hint, without
+   the veil: the source is not covered, so nothing needs to be lit. */
+
+.provider-hint {
+  --arrow-height: 12px;
+
+  position: fixed;
+  inset: calc(var(--size-40) + var(--padding-xs) * 2 + var(--arrow-height)) 10px
+    auto auto;
+  box-sizing: border-box;
+  inline-size: min(298px, 100vw - 20px);
+  margin: 0;
+  padding: var(--padding-lg);
+  overflow: visible;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  font: var(--font-body-lg);
+  text-align: center;
+  transform-origin: calc(100% - 60px) calc(var(--arrow-height) * -1);
+}
+
+@supports (anchor-name: --a) {
+  .provider-hint {
+    position-anchor: --top-bar-provider;
+    inset: calc(anchor(bottom) + var(--padding-xs) + var(--arrow-height))
+      calc(anchor(right) - 6px) auto auto;
+  }
+}
+
+.provider-hint:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+/* Aimed at the middle of the music source, whatever its width. */
+.provider-hint::before {
+  content: "";
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: 48px;
+  inline-size: 24px;
+  block-size: var(--arrow-height);
+  background-color: inherit;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.provider-hint p {
+  margin: 0;
+}
+
+.provider-hint .button {
+  align-self: stretch;
+}
+
+.provider-hint::backdrop {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .provider-hint:popover-open {
+    animation: provider-hint-appear var(--motion-spring-duration)
+      var(--motion-spring-easing);
+  }
+}
+
+@keyframes provider-hint-appear {
+  from {
+    scale: 20% 10%;
+    opacity: 0;
+  }
+}

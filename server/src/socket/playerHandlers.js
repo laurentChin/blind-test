@@ -3,7 +3,8 @@ import {
   resolvePlayerUuid,
   registerChallenger,
   removeChallenger,
-  resolveJoinedPlayerColor,
+  resolveJoinedPlayerAvatar,
+  takenAvatars,
 } from "../players/players.js";
 import { SESSION_NOT_FOUND } from "../constants.js";
 
@@ -25,18 +26,22 @@ export function registerPlayerHandlers(io, socket, sessions, verboseOutput) {
 
     const playerUuid = resolvePlayerUuid(player);
 
-    if (player.name !== "") {
+    if (player.name !== "" && !player.teamUuid) {
       const challenger = registerChallenger(session, playerUuid, player);
 
       if (!challenger) {
-        callback({ error: "colorTaken", colors: session.colors });
+        callback({
+          error: "avatarTaken",
+          takenAvatars: takenAvatars(session),
+        });
         return;
       }
 
-      io.to(sessionUuid).emit("availableColorsUpdate", session.colors);
+      // Not to the player who just took it: the ack is theirs.
+      socket.to(sessionUuid).emit("takenAvatarsUpdate", takenAvatars(session));
       if (verboseOutput) {
         logger.notice(
-          `availableColorsUpdate has been emitted to session ${sessionUuid}`
+          `takenAvatarsUpdate has been emitted to session ${sessionUuid}`
         );
       }
     }
@@ -45,7 +50,7 @@ export function registerPlayerHandlers(io, socket, sessions, verboseOutput) {
     callback({
       player: {
         uuid: playerUuid,
-        color: resolveJoinedPlayerColor(session, player),
+        avatar: resolveJoinedPlayerAvatar(session, player),
       },
       challengers,
       sessionUuid,
@@ -88,7 +93,7 @@ export function registerPlayerHandlers(io, socket, sessions, verboseOutput) {
         "challengersUpdate",
         Array.from(session.challengers.values())
       );
-      io.to(sessionUuid).emit("availableColorsUpdate", session.colors);
+      io.to(sessionUuid).emit("takenAvatarsUpdate", takenAvatars(session));
     }
 
     // Acked even when there was nothing left to remove (session already

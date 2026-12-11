@@ -1,271 +1,201 @@
 import React from "react";
-import {
-  createEvent,
-  render,
-  fireEvent,
-  act,
-  prettyDOM,
-} from "@testing-library/react";
+import { render, fireEvent, act, within } from "@testing-library/react";
 import { JoinForm } from "@pages/Session/JoinForm";
+import { AVATAR_IDS } from "@design-system/AvatarImage/AvatarImage";
 
 let mockSocket;
 
+const bob = { uuid: "qqqwqq-qeqeq-qeqw", name: "bob", avatar: "lotus-rose" };
+
+const answers = {
+  joinWaitingRoom: { challengers: [bob], takenAvatars: [bob.avatar] },
+  join: {
+    player: { uuid: "player-12345", avatar: "arcs-bleu" },
+    sessionUuid: "session-12345",
+  },
+};
+
+const mockEmit = (overrides = {}) =>
+  jest.fn((event, _, callback) => callback({ ...answers, ...overrides }[event]));
+
+const setup = (props = {}) => {
+  const onJoin = jest.fn();
+  const onSessionUnavailable = jest.fn();
+  const utils = render(
+    <JoinForm
+      socket={mockSocket}
+      onJoin={onJoin}
+      onSessionUnavailable={onSessionUnavailable}
+      sessionUuid="525452ee-5863-412f-b6e2-0cf9385c09e6"
+      {...props}
+    />,
+  );
+  const type = (value) =>
+    fireEvent.change(utils.getByTestId("player-name-input"), {
+      target: { value },
+    });
+  const submit = () => fireEvent.click(utils.getByTestId("join-session-btn"));
+
+  return { ...utils, onJoin, onSessionUnavailable, type, submit };
+};
+
+const sentPlayer = () =>
+  mockSocket.emit.mock.calls.find(([event]) => event === "join")?.[1].player;
+
 describe("<JoinForm />", () => {
   beforeEach(() => {
-    mockSocket = {
-      emit: jest.fn((event, _, callback) => {
-        switch (event) {
-          case "joinWaitingRoom":
-            callback({
-              challengers: [
-                {
-                  uuid: "qqqwqq-qeqeq-qeqw",
-                  name: "bob",
-                  color: { background: "230, 25, 75" },
-                },
-              ],
-              colors: [
-                { background: "230, 25, 75" },
-                { background: "245, 130, 49" },
-              ],
-            });
-            break;
-          case "join":
-            callback({
-              player: {
-                uuid: "player-12345",
-                color: { background: "245, 130, 49" },
-              },
-              sessionUuid: "session-12345",
-            });
-            break;
-        }
-      }),
-      on: jest.fn(),
-      off: jest.fn(),
-    };
+    mockSocket = { emit: mockEmit(), on: jest.fn(), off: jest.fn() };
   });
 
-  afterEach(() => {
-    jest.clearAllMocks();
-  });
+  it("offers 10 avatars, the first one chosen, and none already taken", () => {
+    const { getByRole, getAllByRole } = setup();
 
-  it("Should display join button if the user has given a name and picked a color", async () => {
-    const onJoin = jest.fn();
-
-    const { getByText, queryByText, container } = render(
-      <JoinForm
-        socket={mockSocket}
-        onJoin={onJoin}
-        onSessionUnavailable={jest.fn()}
-        sessionUuid="525452ee-5863-412f-b6e2-0cf9385c09e6"
-      />
+    const radios = within(getByRole("group", { name: "Avatar" })).getAllByRole(
+      "radio",
     );
 
-    expect(queryByText("Join")).toBeDisabled();
-
-    const nameInput = container.querySelector(
-      "[data-testid='player-name-input']"
-    );
-    const changeEvent = createEvent.change(nameInput, {
-      target: { value: "John" },
-    });
-
-    const colorInput = container.querySelector(".color-button");
-
-    await act(async () => {
-      fireEvent(nameInput, changeEvent);
-      fireEvent.click(colorInput);
-    });
-
-    expect(getByText("Join")).not.toBeDisabled();
-  });
-
-  it("Should default to the solo mode and disable the team option when no player is registered", async () => {
-    mockSocket.emit = jest.fn((event, _, callback) => {
-      if (event === "joinWaitingRoom") {
-        callback({ challengers: [], colors: [] });
-      }
-    });
-
-    const { getByLabelText } = render(
-      <JoinForm
-        socket={mockSocket}
-        onJoin={jest.fn()}
-        onSessionUnavailable={jest.fn()}
-        sessionUuid="525452ee-5863-412f-b6e2-0cf9385c09e6"
-      />
-    );
-
-    expect(getByLabelText("Play solo")).toBeChecked();
-    expect(getByLabelText("Join a team")).toBeDisabled();
-  });
-
-  it("Should isolate the solo and team forms and display join button once a team is selected", async () => {
-    const onJoin = jest.fn();
-
-    const { getByText, getByLabelText, queryByText, queryByTestId, container } =
-      render(
-        <JoinForm
-          socket={mockSocket}
-          onJoin={onJoin}
-          onSessionUnavailable={jest.fn()}
-          sessionUuid="525452ee-5863-412f-b6e2-0cf9385c09e6"
-        />
-      );
-
-    expect(queryByText("Join")).toBeDisabled();
-    expect(getByLabelText("Play solo")).toBeChecked();
-    expect(queryByTestId("player-name-input")).toBeInTheDocument();
-    expect(queryByText("Join a team", { selector: "h2" })).not.toBeInTheDocument();
-
-    await act(async () => {
-      fireEvent.click(getByLabelText("Join a team"));
-    });
-
-    expect(queryByTestId("player-name-input")).not.toBeInTheDocument();
-    expect(getByText("Join a team", { selector: "h2" })).toBeInTheDocument();
-
-    await act(async () => {
-      fireEvent.change(container.querySelector("select"), {
-        target: { value: "qqqwqq-qeqeq-qeqw" },
-      });
-    });
-
-    expect(getByText("Join")).not.toBeDisabled();
-  });
-
-  it("Should display the list of already-joined players below the form", () => {
-    const { getByText } = render(
-      <JoinForm
-        socket={mockSocket}
-        onJoin={jest.fn()}
-        onSessionUnavailable={jest.fn()}
-        sessionUuid="525452ee-5863-412f-b6e2-0cf9385c09e6"
-      />
-    );
-
-    expect(getByText("bob")).toBeInTheDocument();
-  });
-
-  it("Should let the player pick another color when theirs was just taken", async () => {
-    mockSocket.emit = jest.fn((event, _, callback) => {
-      switch (event) {
-        case "joinWaitingRoom":
-          callback({
-            challengers: [],
-            colors: [
-              { background: "230, 25, 75" },
-              { background: "245, 130, 49" },
-            ],
-          });
-          break;
-        case "join":
-          callback({
-            error: "colorTaken",
-            colors: [{ background: "245, 130, 49" }],
-          });
-          break;
-      }
-    });
-
-    const onJoin = jest.fn();
-    const { getByText, container } = render(
-      <JoinForm
-        socket={mockSocket}
-        onJoin={onJoin}
-        onSessionUnavailable={jest.fn()}
-        sessionUuid="525452ee-5863-412f-b6e2-0cf9385c09e6"
-      />
-    );
-
-    const nameInput = container.querySelector(
-      "[data-testid='player-name-input']"
-    );
-
-    await act(async () => {
-      fireEvent(
-        nameInput,
-        createEvent.change(nameInput, { target: { value: "Jane" } })
-      );
-      fireEvent.click(container.querySelector(".color-button"));
-    });
-
-    fireEvent.click(getByText("Join"));
-
-    expect(onJoin).not.toHaveBeenCalled();
+    expect(radios).toHaveLength(10);
+    expect(radios[0]).toBeChecked();
+    expect(radios.map((radio) => radio.value)).not.toContain(bob.avatar);
     expect(
-      getByText("That color was just taken — please pick another one.")
-    ).toBeInTheDocument();
-    expect(container.querySelectorAll(".color-button")).toHaveLength(1);
-    expect(getByText("Join")).toBeDisabled();
+      getAllByRole("button", { name: "Ajouter un avatar" }),
+    ).toHaveLength(1);
   });
 
-  it("Should call the onJoin props when joining a session", async () => {
-    const onJoin = jest.fn();
+  it("adds and chooses an avatar with '+', until none is left", () => {
+    const { getByRole, queryByRole, getAllByRole } = setup();
 
-    const { getByText, queryByText, container } = render(
-      <JoinForm
-        socket={mockSocket}
-        onJoin={onJoin}
-        onSessionUnavailable={jest.fn()}
-        sessionUuid="525452ee-5863-412f-b6e2-0cf9385c09e6"
-      />
+    fireEvent.click(getByRole("button", { name: "Ajouter un avatar" }));
+    const radios = within(getByRole("group", { name: "Avatar" })).getAllByRole(
+      "radio",
     );
+    expect(radios).toHaveLength(11);
+    expect(radios[10]).toBeChecked();
 
-    expect(queryByText("Join")).toBeDisabled();
-    const nameInput = container.querySelector(
-      "[data-testid='player-name-input']"
+    for (let left = AVATAR_IDS.length - 1 - 11; left > 0; left -= 1) {
+      fireEvent.click(getByRole("button", { name: "Ajouter un avatar" }));
+    }
+
+    expect(queryByRole("button", { name: "Ajouter un avatar" })).toBeNull();
+    expect(getAllByRole("radio", { name: /^Avatar/ })).toHaveLength(
+      AVATAR_IDS.length - 1,
     );
-    const changeEvent = createEvent.change(nameInput, {
-      target: { value: "James" },
+  });
+
+  it("asks for a name before joining", () => {
+    const { getByRole, submit } = setup();
+
+    submit();
+
+    expect(getByRole("alert")).toHaveTextContent(
+      "Choisis un nom pour continuer",
+    );
+    expect(sentPlayer()).toBeUndefined();
+  });
+
+  it("joins with the name and the chosen avatar", () => {
+    const { type, submit, getByRole, onJoin } = setup();
+    type(" James ");
+    const radio = within(getByRole("group", { name: "Avatar" })).getAllByRole(
+      "radio",
+    )[2];
+    fireEvent.click(radio);
+
+    submit();
+
+    expect(sentPlayer()).toEqual({
+      name: "James",
+      avatar: radio.value,
+      teamUuid: "",
     });
+    expect(onJoin).toHaveBeenCalledWith(answers.join);
+  });
 
-    const colorInput = container.querySelector(".color-button");
+  it("asks for another avatar when the chosen one is taken meanwhile", () => {
+    const { getByRole, getAllByRole, submit, type } = setup();
+    const chosen = getAllByRole("radio", { name: /^Avatar/ })[0].value;
+    const onTaken = mockSocket.on.mock.calls.findLast(
+      ([event]) => event === "takenAvatarsUpdate",
+    )[1];
 
-    await act(async () => {
-      fireEvent(nameInput, changeEvent);
-      fireEvent.click(colorInput);
+    act(() => onTaken([bob.avatar, chosen]));
+
+    expect(getByRole("alert")).toHaveTextContent("vient d'être pris");
+    const radios = getAllByRole("radio", { name: /^Avatar/ });
+    expect(radios.map((radio) => radio.value)).not.toContain(chosen);
+    radios.forEach((radio) => expect(radio).not.toBeChecked());
+
+    type("Jane");
+    submit();
+    expect(sentPlayer()).toBeUndefined();
+  });
+
+  it("asks for another avatar when the server refuses the chosen one", () => {
+    mockSocket.emit = mockEmit({
+      join: { error: "avatarTaken", takenAvatars: [bob.avatar] },
     });
+    const { type, submit, getByRole, onJoin } = setup();
+    type("Jane");
 
-    fireEvent.click(getByText("Join"));
-    expect(onJoin).toHaveBeenCalledWith({
-      player: {
-        color: { background: "245, 130, 49" },
-        uuid: "player-12345",
-      },
-      sessionUuid: 'session-12345'
+    submit();
+
+    expect(getByRole("alert")).toHaveTextContent("vient d'être pris");
+    expect(onJoin).not.toHaveBeenCalled();
+  });
+
+  it("tells when every avatar is taken", () => {
+    mockSocket.emit = mockEmit({
+      joinWaitingRoom: { challengers: [bob], takenAvatars: AVATAR_IDS },
+    });
+    const { getByRole, queryByRole } = setup();
+
+    expect(getByRole("alert")).toHaveTextContent("Tous les avatars sont pris");
+    expect(queryByRole("button", { name: "Ajouter un avatar" })).toBeNull();
+  });
+
+  it("disables the team option when no player is registered", () => {
+    mockSocket.emit = mockEmit({
+      joinWaitingRoom: { challengers: [], takenAvatars: [] },
+    });
+    const { getByLabelText } = setup();
+
+    expect(getByLabelText("Jouer en solo")).toBeChecked();
+    expect(getByLabelText("Rejoindre une équipe")).toBeDisabled();
+  });
+
+  it("joins a team without a name nor an avatar", () => {
+    const { getByLabelText, queryByTestId, submit } = setup();
+
+    fireEvent.click(getByLabelText("Rejoindre une équipe"));
+    expect(queryByTestId("player-name-input")).not.toBeInTheDocument();
+
+    submit();
+    expect(sentPlayer()).toBeUndefined();
+
+    fireEvent.change(getByLabelText("Équipe"), {
+      target: { value: bob.uuid },
+    });
+    submit();
+
+    expect(sentPlayer()).toEqual({
+      name: "",
+      avatar: undefined,
+      teamUuid: bob.uuid,
     });
   });
 
-  it("Should call the onSessionUnavailable props when the session is gone by the time the player joins", async () => {
-    const onJoin = jest.fn();
-    const onSessionUnavailable = jest.fn();
-    const emit = mockSocket.emit.getMockImplementation();
-    mockSocket.emit = jest.fn((event, data, callback) =>
-      event === "join"
-        ? callback({ error: "sessionNotFound" })
-        : emit(event, data, callback)
-    );
+  it("lists the players who already joined", () => {
+    const { getByText } = setup();
 
-    const { getByText, container } = render(
-      <JoinForm
-        socket={mockSocket}
-        onJoin={onJoin}
-        onSessionUnavailable={onSessionUnavailable}
-        sessionUuid="525452ee-5863-412f-b6e2-0cf9385c09e6"
-      />
-    );
+    expect(getByText("bob", { selector: "li span" })).toBeInTheDocument();
+  });
 
-    await act(async () => {
-      fireEvent.change(
-        container.querySelector("[data-testid='player-name-input']"),
-        { target: { value: "James" } }
-      );
-      fireEvent.click(container.querySelector(".color-button"));
-    });
+  it("sends the player away when the session is gone by the time they join", () => {
+    mockSocket.emit = mockEmit({ join: { error: "sessionNotFound" } });
+    const { type, submit, onSessionUnavailable, onJoin } = setup();
+    type("James");
 
-    fireEvent.click(getByText("Join"));
+    submit();
 
     expect(onSessionUnavailable).toHaveBeenCalledWith("lost");
     expect(onJoin).not.toHaveBeenCalled();

@@ -3,13 +3,24 @@ import { v4 } from "uuid";
 import io from "socket.io-client";
 import { Navigate, useNavigate } from "react-router-dom";
 import { FaPlay, FaPause } from "react-icons/fa";
-import { MdSkipNext, MdSettings, MdExpandMore, MdExpandLess } from "react-icons/md";
+import {
+  MdSkipNext,
+  MdSettings,
+  MdExpandMore,
+  MdExpandLess,
+} from "react-icons/md";
 
 import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
 import { useProviderAuth } from "@/hooks/useProviderAuth";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { useConfirmAction } from "@/hooks/useConfirmAction";
+import { useTopBarAction } from "@contexts/TopBarAction";
 import { ConfigureEverybodyPlaysSession } from "@pages/EverybodyPlays/ConfigureEverybodyPlaysSession";
+import { ThemeStep } from "@pages/EverybodyPlays/ThemeStep";
+import { WaitingRoom } from "@pages/EverybodyPlays/WaitingRoom";
+import { SettingsHint } from "@pages/EverybodyPlays/SettingsHint";
+import { SettingsPanel } from "@pages/EverybodyPlays/SettingsPanel";
+import { buildPlaylist } from "@pages/EverybodyPlays/buildPlaylist";
 import { JoinCode } from "@components/JoinCode/JoinCode";
 import { Play } from "@pages/Session/Play";
 import { useToast } from "@components/Toast/Toast";
@@ -23,8 +34,8 @@ const TrackListDebug =
     ? null
     : lazy(() =>
         import("@components/TrackListDebug/TrackListDebug").then(
-          ({ TrackListDebug }) => ({ default: TrackListDebug })
-        )
+          ({ TrackListDebug }) => ({ default: TrackListDebug }),
+        ),
       );
 
 // A theme's track is announced under its backstage names; the player only
@@ -34,12 +45,10 @@ function withThemeNames(playing, tracks) {
   const own = tracks.find(
     ({ track }) =>
       track.fromTheme &&
-      [playing.uri, playing.linked_from?.uri].includes(track.uri)
+      [playing.uri, playing.linked_from?.uri].includes(track.uri),
   )?.track;
 
-  return own
-    ? { ...playing, name: own.name, artists: own.artists }
-    : playing;
+  return own ? { ...playing, name: own.name, artists: own.artists } : playing;
 }
 
 const SESSION_UUID = v4();
@@ -58,6 +67,15 @@ const EverybodyPlaysHost = () => {
   // Picked candidates from playlistGenerator ({ track, weight, editorial }),
   // kept whole rather than as bare uris for the dev-only TrackListDebug.
   const [selectedTracks, setSelectedTracks] = useState([]);
+  const tracksRef = useRef([]);
+  tracksRef.current = selectedTracks;
+  const [theme, setTheme] = useState(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isChangingTheme, setIsChangingTheme] = useState(false);
+  // Shown once per game, as the waiting room opens.
+  const [isHintSeen, setIsHintSeen] = useState(false);
+  const [startError, setStartError] = useState("");
+  const [isStarting, setIsStarting] = useState(false);
   const [selfPlayer, setSelfPlayer] = useState(null);
   const [challengers, setChallengers] = useState([]);
   const [challengeTimerSeconds, setChallengeTimerSeconds] = useState();
@@ -81,22 +99,58 @@ const EverybodyPlaysHost = () => {
   const { run, className: startLoadingClassName } = useAsyncAction();
   const { run: runCloseSession, isArmed: isCloseArmed } = useConfirmAction();
 
+  const isWaiting = !!identity && !hasSessionStart && !isChangingTheme;
+
+  const dismissHint = () => setIsHintSeen(true);
+
+  const settingsPanel = useRef();
+
+  const openSettings = () => {
+    dismissHint();
+    setIsSettingsOpen(true);
+  };
+
+  // Closing keeps what was changed; a wrong value keeps the panel open.
+  const closeSettings = async () => {
+    if (await settingsPanel.current.save()) setIsSettingsOpen(false);
+  };
+
+  const toggleSettings = () =>
+    isSettingsOpen ? closeSettings() : openSettings();
+
+  useTopBarAction({
+    enabled: isWaiting,
+    icon: isSettingsOpen ? "close" : "settings",
+    label: isSettingsOpen ? "Fermer les réglages" : "Réglages de la partie",
+    onClick: toggleSettings,
+  });
+
+  useEffect(() => {
+    if (!isSettingsOpen) return;
+
+    const onKeyDown = (event) => event.key === "Escape" && closeSettings();
+
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => document.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSettingsOpen]);
+
   useEffect(() => {
     if (!identity) return;
 
-    // Set along with the identity, at launch.
-    const tracks = selectedTracks;
+    socket.on("challengersUpdate", setChallengers);
 
     musicProvider.setupPlayer(
       (readyDeviceId) => setDeviceId(readyDeviceId),
-      (message) => showToast(message, { persistent: true })
+      (message) => showToast(message, { persistent: true }),
     );
 
     socket.emit(
       "join",
       {
         sessionUuid: SESSION_UUID,
-        player: { name: identity.name, color: identity.color, teamUuid: "" },
+        player: { name: identity.name, avatar: identity.avatar, teamUuid: "" },
       },
       (response) => {
         setSelfPlayer(response.player);
@@ -107,7 +161,7 @@ const EverybodyPlaysHost = () => {
         setFullPoints(response.fullPoints);
         setTotalTracks(response.totalTracks);
         setPlayedCount(response.playedCount);
-      }
+      },
     );
 
     // No visible "current/next track" display in this mode (unlike the
@@ -135,7 +189,7 @@ const EverybodyPlaysHost = () => {
       const playing = state.track_window?.current_track;
       if (playing && playing.name && playing.name !== lastTrackName) {
         lastTrackName = playing.name;
-        const track = withThemeNames(playing, tracks);
+        const track = withThemeNames(playing, tracksRef.current);
         socket.emit("trackReady", {
           sessionUuid: SESSION_UUID,
           track: {
@@ -153,7 +207,9 @@ const EverybodyPlaysHost = () => {
     // The only client that can drive playback for the whole room: whoever
     // scores (or the host's own "Skip") triggers this broadcast, and this is
     // the one tab holding the actual Spotify/Apple Music player instance.
-    socket.on("startNewChallenge", () => musicProvider.getPlayer().nextTrack?.());
+    socket.on("startNewChallenge", () =>
+      musicProvider.getPlayer().nextTrack?.(),
+    );
     // Same player instance is the one that must stop the music as soon as
     // anyone buzzes in (mirrors ManageSession.jsx's classic-mode handler).
     // Playback stays paused through the timeout and the answer-reveal
@@ -184,6 +240,8 @@ const EverybodyPlaysHost = () => {
     // whether it arrives before or after startPlayer's fetch resolves — is
     // captured instead of ignored as a pre-session stray.
     hasSessionStartRef.current = true;
+    setStartError("");
+    setIsStarting(true);
     const trackUris = selectedTracks.map(({ track }) => track.uri);
 
     return run(() =>
@@ -194,8 +252,58 @@ const EverybodyPlaysHost = () => {
         // resume() is what makes both providers actually start playing here.
         musicProvider.getPlayer().resume?.();
         setHasSessionStart(true);
-      })
-    );
+      }),
+    ).catch(() => {
+      hasSessionStartRef.current = false;
+      setIsStarting(false);
+      setStartError("La lecture n'a pas démarré : réessaie.");
+    });
+  };
+
+  const start = () => {
+    if (!deviceId) {
+      setStartError("Le lecteur se connecte : réessaie dans un instant.");
+      return;
+    }
+
+    startSession();
+  };
+
+  const settings = {
+    totalTracks,
+    timerSeconds: challengeTimerSeconds,
+    cooldownSeconds: challengeCooldownSeconds,
+    almostPoints,
+    fullPoints,
+  };
+
+  // The players already in the room are told by the server.
+  const saveSettings = async (next) => {
+    const merged = { ...settings, ...next };
+
+    if (JSON.stringify(merged) === JSON.stringify(settings)) return;
+
+    // Another count of songs takes another playlist.
+    if (merged.totalTracks !== totalTracks) {
+      const playlist = await buildPlaylist(
+        musicProvider,
+        theme,
+        merged.totalTracks,
+      );
+      setSelectedTracks(playlist.tracks);
+    }
+
+    setChallengeTimerSeconds(merged.timerSeconds);
+    setAlmostPoints(merged.almostPoints);
+    setTotalTracks(merged.totalTracks);
+    socket.emit("updateSettings", { sessionUuid: SESSION_UUID, ...merged });
+  };
+
+  const changeTheme = async (choice) => {
+    const playlist = await buildPlaylist(musicProvider, choice, totalTracks);
+    setSelectedTracks(playlist.tracks);
+    setTheme(playlist.theme);
+    setIsChangingTheme(false);
   };
 
   const closeSession = () =>
@@ -208,18 +316,26 @@ const EverybodyPlaysHost = () => {
   if (!identity) {
     return (
       <div className="EverybodyPlaysHost">
-        <h1>Everybody plays</h1>
         {isAuthenticated ? (
           <ConfigureEverybodyPlaysSession
             sessionUuid={SESSION_UUID}
             socket={socket}
-            onLaunch={({ name, color, tracks }) => {
-              setIdentity({ name, color });
+            onLaunch={({ name, avatar, tracks, theme, settings }) => {
+              setIdentity({ name, avatar });
               setSelectedTracks(tracks);
+              setTheme(theme);
+              setChallengeTimerSeconds(settings.timerSeconds);
+              setChallengeCooldownSeconds(settings.cooldownSeconds);
+              setAlmostPoints(settings.almostPoints);
+              setFullPoints(settings.fullPoints);
+              setTotalTracks(settings.totalTracks);
             }}
           />
         ) : (
-          <p>Connecting…</p>
+          <>
+            <h1>Everybody plays</h1>
+            <p>Connecting…</p>
+          </>
         )}
       </div>
     );
@@ -232,103 +348,142 @@ const EverybodyPlaysHost = () => {
 
   return (
     <section className="EverybodyPlaysHost">
-      <h1 className="visually-hidden">Everybody plays</h1>
-
-      <button
-        type="button"
-        className="settings-trigger"
-        popoverTarget={HOST_CONTROLS_ID}
-        popoverTargetAction="show"
-      >
-        <MdSettings aria-hidden="true" />
-        Settings
-        <MdExpandMore aria-hidden="true" />
-      </button>
-
-      <div id={HOST_CONTROLS_ID} popover="auto" className="host-controls">
-        <button
-          type="button"
-          className="host-controls-opener"
-          popoverTarget={HOST_CONTROLS_ID}
-          popoverTargetAction="hide"
-        >
-          Hide settings
-          <MdExpandLess aria-hidden="true" />
-        </button>
-        {!hasSessionStart && deviceId && (
-          <button
-            type="button"
-            className={`btn btn-positive ${startLoadingClassName}`.trim()}
-            data-testid="start-session-btn"
-            onClick={startSession}
-          >
-            Start the session
-          </button>
-        )}
-        {hasSessionStart && (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            data-testid="toggle-play-pause-btn"
-            aria-label={isPaused ? "Play" : "Pause"}
-            onClick={() => musicProvider.getPlayer().togglePlay()}
-          >
-            {isPaused ? <FaPlay /> : <FaPause />}
-          </button>
-        )}
-        {hasSessionStart && !isLastTrack && (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            data-testid="skip-track-btn"
-            onClick={() => socket.emit("startNewChallenge", SESSION_UUID)}
-          >
-            <MdSkipNext aria-hidden="true" /> Skip
-          </button>
-        )}
-        <div className="host-controls-row">
-          {deviceId && (
-            <button
-              type="button"
-              className={`btn btn-danger close-session-btn ${
-                isCloseArmed ? "btn-confirm is-armed" : ""
-              }`.trim()}
-              data-testid="close-session-btn"
-              onClick={closeSession}
-            >
-              {isCloseArmed
-                ? "Click again to confirm"
-                : "Close the session for all players"}
-            </button>
+      {isWaiting && (
+        <>
+          {/* Out of reach while the settings panel covers it. */}
+          <div className="EverybodyPlaysHost-room" inert={isSettingsOpen}>
+            <WaitingRoom
+              joinUrl={joinUrl}
+              theme={theme}
+              players={challengers}
+              selfUuid={selfPlayer?.uuid}
+              error={startError}
+              busy={isStarting}
+              onStart={start}
+            />
+          </div>
+          {!isHintSeen && (
+            <SettingsHint onDiscover={openSettings} onDismiss={dismissHint} />
           )}
-          <JoinCode joinUrl={joinUrl} variant="button" />
-        </div>
-      </div>
-
-      {TrackListDebug && (
-        <Suspense fallback={null}>
-          <TrackListDebug tracks={selectedTracks} />
-        </Suspense>
+          <SettingsPanel
+            ref={settingsPanel}
+            open={isSettingsOpen}
+            settings={settings}
+            theme={theme}
+            onSave={saveSettings}
+            onChangeTheme={async () => {
+              if (await settingsPanel.current.save()) {
+                setIsSettingsOpen(false);
+                setIsChangingTheme(true);
+              }
+            }}
+            onCancelGame={() => {
+              socket.emit("closeSession", { sessionUuid: SESSION_UUID });
+              navigate("/");
+            }}
+          />
+        </>
       )}
 
-      {selfPlayer && (
-        <Play
-          mode="everybodyPlays"
-          sessionUuid={SESSION_UUID}
-          player={selfPlayer}
-          socket={socket}
-          challengers={challengers}
-          timerSeconds={challengeTimerSeconds}
-          cooldownSeconds={challengeCooldownSeconds}
-          almostPoints={almostPoints}
-          fullPoints={fullPoints}
-          totalTracks={totalTracks}
-          playedCount={playedCount}
-          isHost
-          onSkipTrack={() => socket.emit("startNewChallenge", SESSION_UUID)}
-          onLeave={closeSession}
+      {isChangingTheme && (
+        <ThemeStep
+          initialTheme={theme}
+          submitLabel="Valider le thème"
+          busyLabel="Génération…"
+          onSubmit={changeTheme}
         />
       )}
+
+      {/* Mounted before the game starts, so it misses none of its events. */}
+      <div className="EverybodyPlaysHost-game" hidden={!hasSessionStart}>
+        <h1 className="visually-hidden">Everybody plays</h1>
+
+        <button
+          type="button"
+          className="settings-trigger"
+          popoverTarget={HOST_CONTROLS_ID}
+          popoverTargetAction="show"
+        >
+          <MdSettings aria-hidden="true" />
+          Settings
+          <MdExpandMore aria-hidden="true" />
+        </button>
+
+        <div id={HOST_CONTROLS_ID} popover="auto" className="host-controls">
+          <button
+            type="button"
+            className="host-controls-opener"
+            popoverTarget={HOST_CONTROLS_ID}
+            popoverTargetAction="hide"
+          >
+            Hide settings
+            <MdExpandLess aria-hidden="true" />
+          </button>
+          {hasSessionStart && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              data-testid="toggle-play-pause-btn"
+              aria-label={isPaused ? "Play" : "Pause"}
+              onClick={() => musicProvider.getPlayer().togglePlay()}
+            >
+              {isPaused ? <FaPlay /> : <FaPause />}
+            </button>
+          )}
+          {hasSessionStart && !isLastTrack && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              data-testid="skip-track-btn"
+              onClick={() => socket.emit("startNewChallenge", SESSION_UUID)}
+            >
+              <MdSkipNext aria-hidden="true" /> Skip
+            </button>
+          )}
+          <div className="host-controls-row">
+            {deviceId && (
+              <button
+                type="button"
+                className={`btn btn-danger close-session-btn ${
+                  isCloseArmed ? "btn-confirm is-armed" : ""
+                }`.trim()}
+                data-testid="close-session-btn"
+                onClick={closeSession}
+              >
+                {isCloseArmed
+                  ? "Click again to confirm"
+                  : "Close the session for all players"}
+              </button>
+            )}
+            <JoinCode joinUrl={joinUrl} variant="button" />
+          </div>
+        </div>
+
+        {TrackListDebug && (
+          <Suspense fallback={null}>
+            <TrackListDebug tracks={selectedTracks} />
+          </Suspense>
+        )}
+
+        {selfPlayer && (
+          <Play
+            mode="everybodyPlays"
+            sessionUuid={SESSION_UUID}
+            player={selfPlayer}
+            socket={socket}
+            challengers={challengers}
+            timerSeconds={challengeTimerSeconds}
+            cooldownSeconds={challengeCooldownSeconds}
+            almostPoints={almostPoints}
+            fullPoints={fullPoints}
+            totalTracks={totalTracks}
+            playedCount={playedCount}
+            isHost
+            onSkipTrack={() => socket.emit("startNewChallenge", SESSION_UUID)}
+            onLeave={closeSession}
+          />
+        )}
+      </div>
     </section>
   );
 };

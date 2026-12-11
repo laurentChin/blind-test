@@ -77,3 +77,40 @@
   outline: var(--border-width-focus) solid var(--color-brand-secondary);
   outline-offset: calc(var(--border-width-focus) * -1);
 }
+
+/* An icon that turns into another: the one leaving shrinks and spins away, the
+   one arriving grows from a spin and, with the spring, passes its place and
+   settles. */
+.button-icon-swap {
+  display: grid;
+}
+
+.button-icon-swap > span {
+  display: grid;
+  grid-area: 1 / 1;
+  opacity: 0;
+  scale: 30%;
+}
+
+.button-icon-swap > span[data-active] {
+  opacity: 1;
+  scale: 100%;
+  rotate: 0deg;
+}
+
+.button-icon-swap > span:has([data-name="settings"]):not([data-active]) {
+  rotate: 120deg;
+}
+
+.button-icon-swap > span:has([data-name="close"]):not([data-active]) {
+  rotate: -90deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button-icon-swap > span {
+    transition:
+      opacity 160ms linear,
+      scale var(--motion-spring-duration) var(--motion-spring-easing),
+      rotate var(--motion-spring-duration) var(--motion-spring-easing);
+  }
+}
