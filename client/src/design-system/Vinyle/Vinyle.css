@@ -1,0 +1,99 @@
+/* Vinyle.
+
+   The record is too specific for the size scale: its dimensions are its own,
+   all derived from `--vinyle-size`, the diameter of the disc. The large one is
+   1.2 times the default, obtained by that variable and never by a scale: the
+   circles behind the record would stop blending into the screen. For the same
+   reason the root and the circles take nothing that would put them on a layer
+   of their own. */
+
+.vinyle {
+  --vinyle-size: 272px;
+  /* One pixel of the default size, at the size being drawn. */
+  --vinyle-unit: calc(var(--vinyle-size) / 272);
+
+  position: relative;
+  /* In a flex row the record keeps its size. */
+  flex: none;
+  inline-size: var(--vinyle-size);
+  block-size: var(--vinyle-size);
+}
+
+.vinyle[data-size="large"] {
+  --vinyle-size: 326.4px;
+}
+
+/* The drawing is larger than the disc, by the room its halo takes. */
+.vinyle-layer {
+  position: absolute;
+  inset-block-start: calc(var(--vinyle-unit) * -24.4);
+  inset-inline-start: calc(var(--vinyle-unit) * -22.47);
+  inline-size: calc(var(--vinyle-unit) * 317);
+  block-size: calc(var(--vinyle-unit) * 319);
+  overflow: visible;
+}
+
+/* The sound beat: three white circles behind the record, shown while the music
+   plays.
+
+   Figma draws them in soft light, but its formula is not the browser's:
+   `soft-light` here lifts dark colors twice as much and washes the screen out.
+   `overlay` at 85% of the Figma opacity gives the colors of the design; they are
+   then softened by a further 20%, to 68%, to melt better into the screen. */
+.vinyle-beats {
+  position: absolute;
+  inset: 0;
+}
+
+.vinyle-beat {
+  position: absolute;
+  inset: calc(
+    (var(--vinyle-size) - var(--vinyle-unit) * var(--vinyle-beat-width)) / 2
+  );
+  border-radius: var(--radius-full);
+  background: white;
+  mix-blend-mode: overlay;
+  opacity: 0;
+}
+
+.vinyle-beat:nth-child(1) {
+  --vinyle-beat-width: 424;
+  --vinyle-beat-opacity: 0.2;
+}
+
+.vinyle-beat:nth-child(2) {
+  --vinyle-beat-width: 378;
+  --vinyle-beat-opacity: 0.4;
+}
+
+.vinyle-beat:nth-child(3) {
+  --vinyle-beat-width: 316;
+  --vinyle-beat-opacity: 0.6;
+}
+
+.vinyle[data-playing] .vinyle-beat {
+  opacity: calc(var(--vinyle-beat-opacity) * 0.68);
+}
+
+.vinyle-sector {
+  mix-blend-mode: overlay;
+}
+
+.vinyle-label {
+  fill: var(--color-background-default);
+}
+
+.vinyle-core {
+  fill: var(--color-brand-secondary);
+}
+
+/* Greyed whenever the player can't act on the record. */
+.vinyle[data-type="timer-disabled"] .vinyle-core,
+.vinyle[data-type="disabled"] .vinyle-core {
+  fill: var(--color-background-disabled);
+}
+
+.vinyle-text {
+  fill: var(--color-text-on-dark);
+  font: var(--font-timer);
+}

@@ -110,6 +110,11 @@ the host's — `100%` on both axes with `object-fit: contain` — so the same ma
 screen and a top bar without a size of its own. A component that is _not_ a logo takes its size
 from the size scale above.
 
+[`Vinyle`](Vinyle) is the other exception, for part of itself: the scenery of the record (disc,
+grooves, reflections, halo, outline of the label, sound beat circles) is written in raw colors, and
+its dimensions are its own rather than steps of the size scale. What carries meaning — the label,
+its core and its text — takes the tokens.
+
 The lockup composes rather than duplicates: it renders `LogoApp` next to a wordmark asset, the way
 the Figma component places an instance of `Logo/App` beside the `C-KOI` vector. Its numbers are
 ratios, never lengths — the box carries the aspect ratio of the Figma frame, the two children take
