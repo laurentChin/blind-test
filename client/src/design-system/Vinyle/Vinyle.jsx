@@ -1,7 +1,8 @@
-import { useId, useRef } from "react";
+import { useId, useImperativeHandle, useRef } from "react";
 import PropTypes from "prop-types";
 
 import VinyleDisc from "@design-system/Vinyle/VinyleDisc";
+import playScratchSound from "@design-system/Vinyle/scratchSound";
 import useTurntable from "@design-system/Vinyle/useTurntable";
 
 import "@design-system/Vinyle/Vinyle.css";
@@ -15,6 +16,23 @@ const VINYLE_SIZES = ["default", "large"];
 const CX = 158.469;
 const CY = 160.398;
 const COVER_R = 80;
+
+// The buzz: the record goes back, forth, and twice more, damped, in 700 ms.
+// Added to its angle of rest, on the `rotate` property: a transform would
+// reach the circles' blending.
+const SCRATCH_MS = 700;
+const SCRATCH_KEYFRAMES = [
+  { rotate: "0deg", easing: "cubic-bezier(.3,0,.2,1)" },
+  { rotate: "-34deg", offset: 0.2, easing: "cubic-bezier(.4,0,.2,1)" },
+  { rotate: "16deg", offset: 0.42, easing: "cubic-bezier(.4,0,.2,1)" },
+  { rotate: "-22deg", offset: 0.62, easing: "cubic-bezier(.4,0,.2,1)" },
+  { rotate: "6deg", offset: 0.82, easing: "ease-out" },
+  { rotate: "0deg" },
+];
+const VIBRATION_MS = 60;
+
+const prefersReducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 const isCountdown = (type) => type === "timer" || type === "timer-disabled";
 
@@ -44,6 +62,12 @@ const labelOf = ({ type, playing, remaining, coverAlt }) =>
  * or without it, they follow the pattern of the Figma prototype. The component
  * only listens to that element: playing and pausing it is the screen's job.
  *
+ * `ref.current.scratch()` is the buzz: the record brakes hard, scratches back
+ * and forth with its sound, and the phone vibrates. The screen stops the music
+ * itself, then calls it; the returned promise resolves after 700 ms, when the
+ * answer timer may start. With reduced motion, only the sound and the
+ * vibration remain.
+ *
  * The circles blend into whatever is behind them. For that, the screen that
  * holds the background must set
  * `isolation: isolate` and no `transform`, and nothing between it and this
@@ -58,12 +82,37 @@ const Vinyle = ({
   coverSrc,
   coverAlt = "Pochette de l’album",
   audio,
+  ref,
   ...divProps
 }) => {
   const id = useId();
   const discRef = useRef(null);
   const beatsRef = useRef(null);
-  useTurntable({ discRef, beatsRef, playing, audio });
+  const labelRef = useRef(null);
+  const brake = useTurntable({ discRef, beatsRef, playing, audio });
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      scratch: () => {
+        brake();
+        playScratchSound();
+        navigator.vibrate?.(VIBRATION_MS);
+        if (!prefersReducedMotion()) {
+          [discRef.current, labelRef.current].forEach((layer) =>
+            layer?.animate?.(SCRATCH_KEYFRAMES, {
+              duration: SCRATCH_MS,
+              composite: "add",
+            }),
+          );
+        }
+        return new Promise((resolve) => {
+          setTimeout(resolve, SCRATCH_MS);
+        });
+      },
+    }),
+    [brake],
+  );
   const { seconds, elapsed = 0 } = countdown;
   const remaining = Math.max(0, Math.ceil(seconds - elapsed));
   const progress =
@@ -91,7 +140,12 @@ const Vinyle = ({
       />
       {/* A layer of its own: the record turns under it, and the label above
           stays upright — digit, question mark or album cover. */}
-      <svg className="vinyle-layer" viewBox="0 0 317 319" aria-hidden="true">
+      <svg
+        ref={labelRef}
+        className="vinyle-layer vinyle-label-layer"
+        viewBox="0 0 317 319"
+        aria-hidden="true"
+      >
         {type === "reveal" ? (
           coverSrc && (
             <>
@@ -138,6 +192,7 @@ Vinyle.propTypes = {
   }),
   coverSrc: PropTypes.string,
   coverAlt: PropTypes.string,
+  ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
   audio: PropTypes.instanceOf(
     typeof HTMLAudioElement === "undefined" ? Object : HTMLAudioElement,
   ),

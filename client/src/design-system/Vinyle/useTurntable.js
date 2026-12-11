@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import createBassMeter from "@design-system/Vinyle/bassMeter";
 import checkSoundBeat from "@design-system/Vinyle/soundBeatGuard";
@@ -8,6 +8,8 @@ const SPEED = 360 / 1800;
 // How long the platter takes to reach its speed, and to stop.
 const SPIN_UP_MS = 500;
 const SPIN_DOWN_MS = 1200;
+// The hard stop of a buzz.
+const BRAKE_MS = 160;
 // The circles fade in when the music starts, and out faster when it stops.
 const FADE_IN_MS = 200;
 const FADE_OUT_MS = 120;
@@ -77,6 +79,9 @@ const approach = (current, target, dt, ms) =>
  * screen's blending.
  *
  * The loop stops once everything is at rest.
+ *
+ * Returns `brake()`: once the music stops, the record then halts in 160 ms
+ * rather than slowing down over 1.2 s, until it plays again.
  */
 const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
   const state = useRef({
@@ -86,6 +91,7 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
     scales: [1, 1, 1],
     clock: 0,
     checked: false,
+    braking: false,
   });
   const playingRef = useRef(playing);
   playingRef.current = playing;
@@ -104,6 +110,7 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
     if (playing) {
       s.clock = 0;
       s.checked = false;
+      s.braking = false;
     }
 
     const write = () => {
@@ -126,7 +133,7 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
         s.speed,
         target,
         dt * 3,
-        target > s.speed ? SPIN_UP_MS : SPIN_DOWN_MS,
+        target > s.speed ? SPIN_UP_MS : s.braking ? BRAKE_MS : SPIN_DOWN_MS,
       );
       if (!on && s.speed < 1e-4) s.speed = 0;
       s.angle = (s.angle + s.speed * dt) % 360;
@@ -177,6 +184,10 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [discRef, beatsRef, playing, audio]);
+
+  return useCallback(() => {
+    state.current.braking = true;
+  }, []);
 };
 
 export default useTurntable;

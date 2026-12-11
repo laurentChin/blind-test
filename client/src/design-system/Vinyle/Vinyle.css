@@ -42,6 +42,12 @@
     calc(var(--vinyle-unit) * 160.398);
 }
 
+/* The label turns only when the record is scratched, around the same centre. */
+.vinyle-label-layer {
+  transform-origin: calc(var(--vinyle-unit) * 158.469)
+    calc(var(--vinyle-unit) * 160.398);
+}
+
 /* The sound beat: three white circles behind the record, shown while the music
    plays.
 

@@ -1,13 +1,14 @@
 // The energy of the bass of the music playing, for the sound beat circles.
 //
 // An `<audio>` element can be routed into Web Audio only once in its life, so
-// its analyser is kept here for good, and every record shares one context.
+// its analyser is kept here for good.
+
+import getAudioContext from "@design-system/Vinyle/audioContext";
 
 const FFT_SIZE = 1024;
 // About 40–220 Hz at that size.
 const BASS_BINS = [1, 5];
 
-let context = null;
 const analysers = new WeakMap();
 
 // A cross-origin track that is not fetched with CORS cannot be analysed: worse,
@@ -30,9 +31,8 @@ const analyserOf = (audio) => {
 
   let analyser = null;
   try {
-    const AudioContext = window.AudioContext ?? window.webkitAudioContext;
-    if (AudioContext && isReadable(audio)) {
-      context ??= new AudioContext();
+    const context = isReadable(audio) ? getAudioContext() : null;
+    if (context) {
       const source = context.createMediaElementSource(audio);
       analyser = context.createAnalyser();
       analyser.fftSize = FFT_SIZE;
@@ -58,8 +58,6 @@ const analyserOf = (audio) => {
 const createBassMeter = (audio) => {
   const analyser = audio ? analyserOf(audio) : null;
   if (!analyser) return () => null;
-
-  if (context.state === "suspended") context.resume();
 
   const bins = new Uint8Array(analyser.frequencyBinCount);
   const [first, last] = BASS_BINS;

@@ -1,6 +1,8 @@
 // An album cover for the reveal stories only: the game takes its covers from
 // the music source. Kept as exported, 500px: enough for the large record
 // (192px) on a dense screen, where a smaller copy looked blurred.
+import { useRef, useState } from "react";
+
 import demoCover from "@design-system/Vinyle/assets/demo-cover.jpg";
 import Vinyle, {
   VINYLE_SIZES,
@@ -189,4 +191,34 @@ export const Desktop = {
       />
     </>
   ),
+};
+
+// The buzz, as a screen would do it: stop the music, then scratch. The record
+// plays again on a second press.
+const ScratchDemo = () => {
+  const vinyle = useRef(null);
+  const [playing, setPlaying] = useState(true);
+
+  const buzz = () => {
+    if (!playing) {
+      setPlaying(true);
+      return;
+    }
+    setPlaying(false);
+    vinyle.current.scratch();
+  };
+
+  return (
+    <div style={{ display: "grid", justifyItems: "center", gap: 120 }}>
+      <Vinyle ref={vinyle} playing={playing} />
+      <button type="button" onClick={buzz}>
+        {playing ? "Buzz" : "Relancer la musique"}
+      </button>
+    </div>
+  );
+};
+
+export const Scratch = {
+  parameters: { controls: { disable: true } },
+  render: () => <ScratchDemo />,
 };
