@@ -1,33 +1,35 @@
-// An album cover for the reveal stories only: the game takes its covers from
-// the music source. Kept as exported, 500px: enough for the large record
-// (192px) on a dense screen, where a smaller copy looked blurred.
 import { useRef, useState } from "react";
 
-import demoCover from "@design-system/Vinyle/assets/demo-cover.jpg";
 import Vinyle, {
   VINYLE_SIZES,
   VINYLE_TYPES,
 } from "@design-system/Vinyle/Vinyle";
+// An album cover for the reveal story only: the game takes its covers from the
+// music source. Kept as exported, 500px: enough for the large record (192px)
+// on a dense screen, where a smaller copy looked blurred.
+import demoCover from "@design-system/Vinyle/assets/demo-cover.jpg";
 
-// The record sits on the game screen. `isolation: isolate` is what that screen
-// must set for the circles to blend into its background. The padding leaves them
-// room. `parameters.onDark` swaps the gradient for the dark screen.
-const backdrop = (onDark) => ({
+// The screens the record sits on: the game being played (gradient), or paused
+// for the player (dark, with its halos). Either sets `isolation: isolate`, as
+// every screen must for the circles to blend into its background. The padding
+// leaves them room.
+const SCREENS = ["game", "paused"];
+const backdrop = (screen) => ({
   position: "relative",
-  display: "flex",
-  flexWrap: "wrap",
-  justifyContent: "center",
-  gap: 180,
+  display: "grid",
+  justifyItems: "center",
+  gap: 120,
   padding: 100,
   isolation: "isolate",
   overflow: "hidden",
-  background: onDark
-    ? "var(--color-background-default)"
-    : "var(--gradient-brand-2)",
+  background:
+    screen === "paused"
+      ? "var(--color-background-default)"
+      : "var(--gradient-brand-2)",
 });
 
-// The three blurred halos of the dark screen (Figma: \`Template/Screen 1\`,
-// \`Background\` layer of \`Mauvaise réponse\`), placed so that the record falls
+// The three blurred halos of the dark screen (Figma: `Template/Screen 1`,
+// `Background` layer of `Mauvaise réponse`), placed so that the record falls
 // where it does on that screen. Story scenery: the screens will draw their own.
 const DarkHalos = () => (
   <svg
@@ -112,16 +114,24 @@ export default {
     type: { control: "inline-radio", options: VINYLE_TYPES },
     size: { control: "inline-radio", options: VINYLE_SIZES },
     playing: { control: "boolean" },
+    screen: {
+      control: "inline-radio",
+      options: SCREENS,
+      description:
+        "The screen of the story behind the record — not a prop of the " +
+        "component.",
+    },
   },
-  args: { type: "guess", size: "default", playing: false },
+  args: { type: "guess", size: "default", playing: false, screen: "game" },
   decorators: [
-    (Story, { parameters }) => (
-      <div style={backdrop(parameters.onDark)}>
-        {parameters.onDark && <DarkHalos />}
+    (Story, { args }) => (
+      <div style={backdrop(args.screen)}>
+        {args.screen === "paused" && <DarkHalos />}
         <Story />
       </div>
     ),
   ],
+  render: ({ screen: _screen, ...args }) => <Vinyle {...args} />,
   parameters: {
     layout: "fullscreen",
     docs: {
@@ -136,23 +146,41 @@ export default {
   },
 };
 
+// Turn `playing` on for the rotation and the sound beat circles.
 export const Guess = {};
 
-// The values of the Figma frame: 6 seconds left, a ninth of the record covered.
-const countdown = { seconds: 6.75, elapsed: 0.75 };
+// A countdown as a screen runs it. Changing its length or its type, or
+// pressing the button, starts it over; once over, it stays at 0.
+const CountdownDemo = ({ seconds, ...args }) => {
+  const [run, setRun] = useState(0);
+
+  return (
+    <>
+      <Vinyle
+        {...args}
+        countdown={{ seconds, id: `${run}-${seconds}-${args.type}` }}
+      />
+      <button type="button" onClick={() => setRun((count) => count + 1)}>
+        Rejouer
+      </button>
+    </>
+  );
+};
 
 export const Timer = {
-  args: { type: "timer", countdown },
-};
-
-export const TimerDisabled = {
-  name: "Timer disabled",
-  args: { type: "timer-disabled", countdown },
-};
-
-export const TimerOver = {
-  name: "Timer disabled, over",
-  args: { type: "timer-disabled", countdown: { seconds: 5, elapsed: 5 } },
+  args: { type: "timer", seconds: 5 },
+  argTypes: {
+    type: { control: "inline-radio", options: ["timer", "timer-disabled"] },
+    seconds: {
+      control: "inline-radio",
+      options: [5, 3],
+      description:
+        "The length of the countdown: 5 s before the game and to answer, 3 s " +
+        "before the next track.",
+    },
+    playing: { control: false },
+  },
+  render: ({ screen: _screen, ...args }) => <CountdownDemo {...args} />,
 };
 
 export const Reveal = {
@@ -163,39 +191,14 @@ export const Reveal = {
   },
 };
 
+// After a wrong answer, while the others are still looking.
 export const Disabled = {
-  args: { type: "disabled" },
+  args: { type: "disabled", screen: "paused" },
 };
 
-export const Playing = {
-  args: { playing: true },
-};
-
-export const PlayingOnDark = {
-  name: "Playing, dark screen",
-  args: { playing: true },
-  parameters: { onDark: true },
-};
-
-export const Desktop = {
-  parameters: { onDark: true, controls: { disable: true } },
-  render: () => (
-    <>
-      <Vinyle size="large" playing />
-      <Vinyle
-        size="large"
-        type="reveal"
-        coverSrc={demoCover}
-        coverAlt="Sehnsucht, Rammstein"
-        playing
-      />
-    </>
-  ),
-};
-
-// The buzz, as a screen would do it: stop the music, then scratch. The record
-// plays again on a second press.
-const ScratchDemo = () => {
+// The buzz, as a screen does it: stop the music, then scratch. A second press
+// plays the music again.
+const ScratchDemo = (args) => {
   const vinyle = useRef(null);
   const [playing, setPlaying] = useState(true);
 
@@ -209,16 +212,16 @@ const ScratchDemo = () => {
   };
 
   return (
-    <div style={{ display: "grid", justifyItems: "center", gap: 120 }}>
-      <Vinyle ref={vinyle} playing={playing} />
+    <>
+      <Vinyle {...args} ref={vinyle} playing={playing} />
       <button type="button" onClick={buzz}>
         {playing ? "Buzz" : "Relancer la musique"}
       </button>
-    </div>
+    </>
   );
 };
 
 export const Scratch = {
-  parameters: { controls: { disable: true } },
-  render: () => <ScratchDemo />,
+  argTypes: { type: { control: false }, playing: { control: false } },
+  render: ({ screen: _screen, ...args }) => <ScratchDemo {...args} />,
 };

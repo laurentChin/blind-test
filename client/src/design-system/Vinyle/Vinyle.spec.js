@@ -8,7 +8,11 @@ import Vinyle, { VINYLE_TYPES } from "@design-system/Vinyle/Vinyle";
 const renderVinyle = (props) => render(<Vinyle {...props} />);
 
 const text = (container) => container.querySelector("text")?.textContent;
-const sector = (container) => container.querySelectorAll("[data-sector]");
+// The sector paths are always there; a sector is drawn once they have a shape.
+const sector = (container) =>
+  [...container.querySelectorAll("[data-sector]")].filter((path) =>
+    path.getAttribute("d"),
+  );
 const cover = (container) => container.querySelector("image");
 
 describe("Vinyle", () => {
@@ -42,7 +46,7 @@ describe("Vinyle", () => {
       expect(sector(container)).toHaveLength(2);
       // A quarter of the countdown is gone: the sector ends at three o'clock.
       expect(sector(container)[0].getAttribute("d")).toContain(
-        "A 136 136 0 0 1 294.469 160.398",
+        "A 135 135 0 0 1 293.469 160.398",
       );
     },
   );

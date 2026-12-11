@@ -1,8 +1,10 @@
-import { useId, useImperativeHandle, useRef } from "react";
+import { useEffect, useId, useImperativeHandle, useRef } from "react";
 import PropTypes from "prop-types";
 
 import VinyleDisc from "@design-system/Vinyle/VinyleDisc";
+import { CX, CY } from "@design-system/Vinyle/geometry";
 import playScratchSound from "@design-system/Vinyle/scratchSound";
+import useCountdown from "@design-system/Vinyle/useCountdown";
 import useTurntable from "@design-system/Vinyle/useTurntable";
 
 import "@design-system/Vinyle/Vinyle.css";
@@ -11,10 +13,7 @@ import "@design-system/Vinyle/Vinyle.css";
 const VINYLE_TYPES = ["guess", "timer", "timer-disabled", "reveal", "disabled"];
 const VINYLE_SIZES = ["default", "large"];
 
-// The centre of the disc, in the coordinates of the drawing, and the radius of
-// the album cover that replaces the label on reveal: 160px wide.
-const CX = 158.469;
-const CY = 160.398;
+// The radius of the album cover that replaces the label on reveal: 160px wide.
 const COVER_R = 80;
 
 // The buzz: the record goes back, forth, and twice more, damped, in 700 ms.
@@ -30,6 +29,9 @@ const SCRATCH_KEYFRAMES = [
   { rotate: "0deg" },
 ];
 const VIBRATION_MS = 60;
+// Each new digit of the countdown lands with a small bounce.
+const TICK_KEYFRAMES = [{ scale: 1.18 }, { scale: 1 }];
+const TICK_OPTIONS = { duration: 260, easing: "cubic-bezier(.3,1.6,.5,1)" };
 
 const prefersReducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -53,8 +55,11 @@ const labelOf = ({ type, playing, remaining, coverAlt }) =>
  * It is an image named after its state, and it is not clickable: the area that
  * buzzes belongs to the screen. It holds no game logic.
  *
- * `countdown` is read by the two timer types: `seconds` is its whole length,
- * `elapsed` how much of it is gone.
+ * The two timer types count down `countdown.seconds` (5 or 3, never assumed),
+ * from `countdown.elapsed` when one joins late, and start over for each new
+ * `countdown.id`. The sector fills smoothly, the digit drops each second, and
+ * `onCountdownEnd` is called once at the end; the record then stays at 0, its
+ * sector full, until the screen changes its type, which clears the sector.
  *
  * While `playing`, the record turns at 33 rpm and the circles behind it beat
  * on the bass of `audio`, the `<audio>` element of the track, when it can be
@@ -79,6 +84,7 @@ const Vinyle = ({
   size = "default",
   playing = false,
   countdown = { seconds: 0 },
+  onCountdownEnd,
   coverSrc,
   coverAlt = "Pochette de l’album",
   audio,
@@ -89,6 +95,21 @@ const Vinyle = ({
   const discRef = useRef(null);
   const beatsRef = useRef(null);
   const labelRef = useRef(null);
+  const sectorsRef = useRef(null);
+  const textRef = useRef(null);
+  const counting = isCountdown(type);
+  const remaining = useCountdown({
+    counting,
+    countdown,
+    onEnd: onCountdownEnd,
+    sectorsRef,
+  });
+
+  useEffect(() => {
+    if (counting && !prefersReducedMotion()) {
+      textRef.current?.animate?.(TICK_KEYFRAMES, TICK_OPTIONS);
+    }
+  }, [counting, remaining]);
   const brake = useTurntable({ discRef, beatsRef, playing, audio });
 
   useImperativeHandle(
@@ -113,10 +134,6 @@ const Vinyle = ({
     }),
     [brake],
   );
-  const { seconds, elapsed = 0 } = countdown;
-  const remaining = Math.max(0, Math.ceil(seconds - elapsed));
-  const progress =
-    seconds > 0 ? Math.min(1, Math.max(0, elapsed / seconds)) : 1;
 
   return (
     <div
@@ -133,11 +150,7 @@ const Vinyle = ({
         <span className="vinyle-beat" />
         <span className="vinyle-beat" />
       </span>
-      <VinyleDisc
-        ref={discRef}
-        id={id}
-        progress={isCountdown(type) ? progress : 0}
-      />
+      <VinyleDisc ref={discRef} sectorsRef={sectorsRef} id={id} />
       {/* A layer of its own: the record turns under it, and the label above
           stays upright — digit, question mark or album cover. */}
       <svg
@@ -167,13 +180,14 @@ const Vinyle = ({
           <>
             <circle className="vinyle-core" cx={CX} cy={CY} r="37.8435" />
             <text
+              ref={textRef}
               className="vinyle-text"
               x={CX}
               y="162.4"
               textAnchor="middle"
               dominantBaseline="central"
             >
-              {isCountdown(type) ? remaining : "?"}
+              {counting ? remaining : "?"}
             </text>
           </>
         )}
@@ -189,7 +203,9 @@ Vinyle.propTypes = {
   countdown: PropTypes.shape({
     seconds: PropTypes.number.isRequired,
     elapsed: PropTypes.number,
+    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   }),
+  onCountdownEnd: PropTypes.func,
   coverSrc: PropTypes.string,
   coverAlt: PropTypes.string,
   ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),

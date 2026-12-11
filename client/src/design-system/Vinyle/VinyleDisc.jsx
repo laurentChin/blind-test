@@ -1,31 +1,13 @@
 import PropTypes from "prop-types";
 
-// The drawing of the record, in the coordinates of the Figma export: a 317 × 319
-// box around a disc of radius 136, the rest being room for its halo.
-const CX = 158.469;
-const CY = 160.398;
-const R = 136;
+import { CX, CY, R } from "@design-system/Vinyle/geometry";
 
 const DARK_GROOVES = [125.357, 111.165, 93.4261, 79.2348];
 const LIGHT_GROOVES = [117.67, 104.407, 87.828, 74.5651, 54.6708];
 
-// A wedge from noon, clockwise, over `progress` (0 to 1) of the record. A single
-// arc cannot draw a full turn, so that one takes two halves.
-const sectorPath = (progress) => {
-  if (progress >= 1) {
-    return `M ${CX} ${CY - R} A ${R} ${R} 0 1 1 ${CX} ${CY + R} A ${R} ${R} 0 1 1 ${CX} ${CY - R} Z`;
-  }
-
-  const angle = progress * 2 * Math.PI;
-  const x = Number((CX + R * Math.sin(angle)).toFixed(3));
-  const y = Number((CY - R * Math.cos(angle)).toFixed(3));
-
-  return `M ${CX} ${CY} L ${CX} ${CY - R} A ${R} ${R} 0 ${progress > 0.5 ? 1 : 0} 1 ${x} ${y} Z`;
-};
-
 // The colors written here are the scenery of the record, on purpose outside the
 // tokens. The ones that carry meaning are in the stylesheet.
-const VinyleDisc = ({ ref, id, progress = 0 }) => {
+const VinyleDisc = ({ ref, sectorsRef, id }) => {
   const halo = `${id}-halo`;
   const sheen = `${id}-sheen`;
   const blueBlur = `${id}-blue-blur`;
@@ -138,18 +120,17 @@ const VinyleDisc = ({ ref, id, progress = 0 }) => {
           fill="#4AA3FF"
         />
       </g>
-      {/* The countdown sector sits between the two reflections. */}
-      {progress > 0 &&
-        [1, 0.31].map((opacity) => (
-          <path
-            key={opacity}
-            className="vinyle-sector"
-            data-sector
-            d={sectorPath(progress)}
-            fill="white"
-            fillOpacity={opacity}
-          />
-        ))}
+      {/* The countdown sector sits between the two reflections. Its shape
+          is written by the countdown, frame by frame. */}
+      <g ref={sectorsRef}>
+        <path className="vinyle-sector" data-sector fill="white" />
+        <path
+          className="vinyle-sector"
+          data-sector
+          fill="white"
+          fillOpacity="0.31"
+        />
+      </g>
       <g opacity="0.25" filter={`url(#${pinkBlur})`}>
         <ellipse
           cx="100.197"
@@ -170,7 +151,7 @@ const VinyleDisc = ({ ref, id, progress = 0 }) => {
 VinyleDisc.propTypes = {
   ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
   id: PropTypes.string.isRequired,
-  progress: PropTypes.number,
+  sectorsRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
 };
 
 export default VinyleDisc;

@@ -114,4 +114,7 @@
 .vinyle-text {
   fill: var(--color-text-on-dark);
   font: var(--font-timer);
+  /* The bounce of each new digit grows from its own centre. */
+  transform-box: fill-box;
+  transform-origin: center;
 }
