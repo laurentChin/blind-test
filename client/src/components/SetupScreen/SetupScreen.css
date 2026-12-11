@@ -115,6 +115,54 @@
   }
 }
 
+/* The halos are spotlights sweeping a stage: each one drifts and tilts a few
+   degrees around its place, and breathes in intensity, in a slow loop. The
+   three have their own duration (coprime-ish, so the composition takes a long
+   time to repeat) and start at a different point of their cycle through a
+   negative delay, so they never move together. `alternate` with an ease makes
+   every turn-around gradual, never abrupt. Only `translate`, `rotate` and
+   `opacity` move: the blur is rasterised once and the browser composites the
+   rest. Reduced motion keeps the halos still, as drawn above. */
+@media (prefers-reduced-motion: no-preference) {
+  .setup-screen-halo {
+    animation: setup-screen-halo-sweep var(--halo-sweep-duration) ease-in-out
+      var(--halo-sweep-delay) infinite alternate;
+  }
+
+  .setup-screen-halo[data-color="secondary"] {
+    --halo-sweep-duration: 11s;
+    --halo-sweep-delay: -3s;
+    --halo-drift-x: 110;
+    --halo-drift-y: -70;
+    --halo-tilt: 16deg;
+  }
+
+  .setup-screen-halo[data-color="tertiary"] {
+    --halo-sweep-duration: 14s;
+    --halo-sweep-delay: -8s;
+    --halo-drift-x: -90;
+    --halo-drift-y: 100;
+    --halo-tilt: -14deg;
+  }
+
+  .setup-screen-halo[data-color="primary"] {
+    --halo-sweep-duration: 17s;
+    --halo-sweep-delay: -12s;
+    --halo-drift-x: 100;
+    --halo-drift-y: 80;
+    --halo-tilt: 18deg;
+  }
+}
+
+@keyframes setup-screen-halo-sweep {
+  to {
+    translate: calc(-50% + var(--halo-drift-x) * var(--halo-unit))
+      calc(-50% + var(--halo-drift-y) * var(--halo-unit));
+    rotate: calc(var(--halo-rotation) + var(--halo-tilt));
+    opacity: 0.3;
+  }
+}
+
 /* The splash screen stays centred in the viewport, whatever the height of
    the content under it. */
 .setup-screen-splash {
