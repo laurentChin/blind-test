@@ -5,6 +5,7 @@ import VinyleDisc from "@design-system/Vinyle/VinyleDisc";
 import { CX, CY } from "@design-system/Vinyle/geometry";
 import playScratchSound from "@design-system/Vinyle/scratchSound";
 import useCountdown from "@design-system/Vinyle/useCountdown";
+import useFlip, { WIND_UP_MS } from "@design-system/Vinyle/useFlip";
 import useTurntable from "@design-system/Vinyle/useTurntable";
 
 import "@design-system/Vinyle/Vinyle.css";
@@ -61,6 +62,14 @@ const labelOf = ({ type, playing, remaining, coverAlt }) =>
  * `onCountdownEnd` is called once at the end; the record then stays at 0, its
  * sector full, until the screen changes its type, which clears the sector.
  *
+ * The record turns over on its own when `type` goes to `reveal`: it leans back
+ * for 600 ms, then flips onto the album cover in 900 ms. With
+ * `countdownEnd="reveal"`, a `timer` leans back during its last 600 ms, so the
+ * flip starts as soon as the screen turns to `reveal` at 0. Leaving `reveal`
+ * flips it back to the record. `ref.current.appear()` grows the record from
+ * ×0.85 in 500 ms, for the reveal to all. With reduced motion, the faces
+ * cross-fade in 300 ms and nothing else moves.
+ *
  * While `playing`, the record turns at 33 rpm and the circles behind it beat
  * on the bass of `audio`, the `<audio>` element of the track, when it can be
  * analysed (same origin, or `crossorigin` with CORS on the server); otherwise,
@@ -84,6 +93,7 @@ const Vinyle = ({
   size = "default",
   playing = false,
   countdown = { seconds: 0 },
+  countdownEnd,
   onCountdownEnd,
   coverSrc,
   coverAlt = "Pochette de l’album",
@@ -97,11 +107,18 @@ const Vinyle = ({
   const labelRef = useRef(null);
   const sectorsRef = useRef(null);
   const textRef = useRef(null);
-  const counting = isCountdown(type);
+  const recordRef = useRef(null);
+  // During a flip, the face being left stays drawn until the record is
+  // edge-on: `face` is the type drawn, `type` the one announced.
+  const { face, windUp, appear } = useFlip({ recordRef, type });
+  const counting = isCountdown(face);
   const remaining = useCountdown({
     counting,
     countdown,
     onEnd: onCountdownEnd,
+    onLastMoments:
+      type === "timer" && countdownEnd === "reveal" ? windUp : undefined,
+    leadMs: WIND_UP_MS,
     sectorsRef,
   });
 
@@ -131,15 +148,16 @@ const Vinyle = ({
           setTimeout(resolve, SCRATCH_MS);
         });
       },
+      appear,
     }),
-    [brake],
+    [brake, appear],
   );
 
   return (
     <div
       {...divProps}
       className="vinyle"
-      data-type={type}
+      data-type={face}
       data-size={size}
       data-playing={playing || undefined}
       role="img"
@@ -150,48 +168,51 @@ const Vinyle = ({
         <span className="vinyle-beat" />
         <span className="vinyle-beat" />
       </span>
-      <VinyleDisc ref={discRef} sectorsRef={sectorsRef} id={id} />
-      {/* A layer of its own: the record turns under it, and the label above
+      {/* The record, apart from the circles: it alone flips and appears. */}
+      <span ref={recordRef} className="vinyle-record">
+        <VinyleDisc ref={discRef} sectorsRef={sectorsRef} id={id} />
+        {/* A layer of its own: the record turns under it, and the label above
           stays upright — digit, question mark or album cover. */}
-      <svg
-        ref={labelRef}
-        className="vinyle-layer vinyle-label-layer"
-        viewBox="0 0 317 319"
-        aria-hidden="true"
-      >
-        {type === "reveal" ? (
-          coverSrc && (
+        <svg
+          ref={labelRef}
+          className="vinyle-layer vinyle-label-layer"
+          viewBox="0 0 317 319"
+          aria-hidden="true"
+        >
+          {face === "reveal" ? (
+            coverSrc && (
+              <>
+                <clipPath id={`${id}-cover-clip`}>
+                  <circle cx={CX} cy={CY} r={COVER_R} />
+                </clipPath>
+                <image
+                  href={coverSrc}
+                  x={CX - COVER_R}
+                  y={CY - COVER_R}
+                  width={COVER_R * 2}
+                  height={COVER_R * 2}
+                  preserveAspectRatio="xMidYMid slice"
+                  clipPath={`url(#${id}-cover-clip)`}
+                />
+              </>
+            )
+          ) : (
             <>
-              <clipPath id={`${id}-cover-clip`}>
-                <circle cx={CX} cy={CY} r={COVER_R} />
-              </clipPath>
-              <image
-                href={coverSrc}
-                x={CX - COVER_R}
-                y={CY - COVER_R}
-                width={COVER_R * 2}
-                height={COVER_R * 2}
-                preserveAspectRatio="xMidYMid slice"
-                clipPath={`url(#${id}-cover-clip)`}
-              />
+              <circle className="vinyle-core" cx={CX} cy={CY} r="37.8435" />
+              <text
+                ref={textRef}
+                className="vinyle-text"
+                x={CX}
+                y="162.4"
+                textAnchor="middle"
+                dominantBaseline="central"
+              >
+                {counting ? remaining : "?"}
+              </text>
             </>
-          )
-        ) : (
-          <>
-            <circle className="vinyle-core" cx={CX} cy={CY} r="37.8435" />
-            <text
-              ref={textRef}
-              className="vinyle-text"
-              x={CX}
-              y="162.4"
-              textAnchor="middle"
-              dominantBaseline="central"
-            >
-              {counting ? remaining : "?"}
-            </text>
-          </>
-        )}
-      </svg>
+          )}
+        </svg>
+      </span>
     </div>
   );
 };
@@ -205,6 +226,7 @@ Vinyle.propTypes = {
     elapsed: PropTypes.number,
     id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   }),
+  countdownEnd: PropTypes.oneOf(["reveal"]),
   onCountdownEnd: PropTypes.func,
   coverSrc: PropTypes.string,
   coverAlt: PropTypes.string,

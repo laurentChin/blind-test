@@ -123,19 +123,16 @@ describe("Vinyle countdown", () => {
     expect(digit(container)).toBe("0");
   });
 
-  it.each(["guess", "reveal", "disabled"])(
-    "clears the sector at once for %s",
-    (type) => {
-      const { container, rerender } = render(
-        <Vinyle type="timer" countdown={{ seconds: 5, id: "a" }} />,
-      );
-      advance(2000);
+  it.each(["guess", "disabled"])("clears the sector at once for %s", (type) => {
+    const { container, rerender } = render(
+      <Vinyle type="timer" countdown={{ seconds: 5, id: "a" }} />,
+    );
+    advance(2000);
 
-      rerender(<Vinyle type={type} countdown={{ seconds: 5, id: "a" }} />);
+    rerender(<Vinyle type={type} countdown={{ seconds: 5, id: "a" }} />);
 
-      expect(sectorOf(container)).toBe("");
-    },
-  );
+    expect(sectorOf(container)).toBe("");
+  });
 
   it("bounces each new digit", () => {
     const { container } = render(

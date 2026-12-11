@@ -12,8 +12,18 @@ import { sectorPath } from "@design-system/Vinyle/geometry";
  * A countdown starts over for each new `id` (or length); leaving the timer
  * types clears the sector. The sector carries the information, so it moves
  * even with reduced motion.
+ *
+ * `onLastMoments(ms)`, when given, is called once `leadMs` before the end,
+ * with the time left: at once when one joins later than that.
  */
-const useCountdown = ({ counting, countdown, onEnd, sectorsRef }) => {
+const useCountdown = ({
+  counting,
+  countdown,
+  onEnd,
+  onLastMoments,
+  leadMs = 0,
+  sectorsRef,
+}) => {
   const { seconds, elapsed = 0, id } = countdown;
   const [remaining, setRemaining] = useState(() =>
     Math.max(0, Math.ceil(seconds - elapsed)),
@@ -21,6 +31,8 @@ const useCountdown = ({ counting, countdown, onEnd, sectorsRef }) => {
   const progress = useRef(0);
   const onEndRef = useRef(onEnd);
   onEndRef.current = onEnd;
+  const onLastMomentsRef = useRef(onLastMoments);
+  onLastMomentsRef.current = onLastMoments;
   const elapsedRef = useRef(elapsed);
   elapsedRef.current = elapsed;
 
@@ -59,10 +71,15 @@ const useCountdown = ({ counting, countdown, onEnd, sectorsRef }) => {
       show(total);
       onEndRef.current?.();
     }, total - already);
+    const lead = setTimeout(
+      () => onLastMomentsRef.current?.(Math.min(leadMs, total - already)),
+      Math.max(0, total - already - leadMs),
+    );
 
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(end);
+      clearTimeout(lead);
       draw(0);
     };
     // `elapsed` is where a countdown starts, not a reason to start over.

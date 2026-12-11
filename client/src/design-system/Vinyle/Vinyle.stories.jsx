@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useArgs } from "storybook/preview-api";
 
 import Vinyle, {
   VINYLE_SIZES,
@@ -150,17 +151,29 @@ export default {
 export const Guess = {};
 
 // A countdown as a screen runs it. Changing its length or its type, or
-// pressing the button, starts it over; once over, it stays at 0.
-const CountdownDemo = ({ seconds, ...args }) => {
+// pressing the button, starts it over. With `countdownEnd` set to `reveal`,
+// the record leans back in the last 600 ms and turns over onto the cover at 0;
+// otherwise it stays at 0.
+const CountdownDemo = ({ seconds, countdownEnd, ...args }) => {
   const [run, setRun] = useState(0);
+  const [over, setOver] = useState(false);
+  const replay = () => {
+    setOver(false);
+    setRun((count) => count + 1);
+  };
 
   return (
     <>
       <Vinyle
         {...args}
+        type={over && countdownEnd === "reveal" ? "reveal" : args.type}
         countdown={{ seconds, id: `${run}-${seconds}-${args.type}` }}
+        countdownEnd={countdownEnd}
+        onCountdownEnd={() => setOver(true)}
+        coverSrc={demoCover}
+        coverAlt="Sehnsucht, Rammstein"
       />
-      <button type="button" onClick={() => setRun((count) => count + 1)}>
+      <button type="button" onClick={replay}>
         Rejouer
       </button>
     </>
@@ -168,7 +181,7 @@ const CountdownDemo = ({ seconds, ...args }) => {
 };
 
 export const Timer = {
-  args: { type: "timer", seconds: 5 },
+  args: { type: "timer", seconds: 5, countdownEnd: "none" },
   argTypes: {
     type: { control: "inline-radio", options: ["timer", "timer-disabled"] },
     seconds: {
@@ -178,16 +191,131 @@ export const Timer = {
         "The length of the countdown: 5 s before the game and to answer, 3 s " +
         "before the next track.",
     },
+    countdownEnd: {
+      control: "inline-radio",
+      options: ["none", "reveal"],
+      description:
+        "`reveal`: the record leans back in the last 600 ms of a `timer`, so " +
+        "that it turns over onto the cover as soon as the screen turns to " +
+        "`reveal`, here at 0.",
+    },
     playing: { control: false },
   },
-  render: ({ screen: _screen, ...args }) => <CountdownDemo {...args} />,
+  render: ({ screen: _screen, countdownEnd, ...args }) => (
+    <CountdownDemo
+      {...args}
+      countdownEnd={countdownEnd === "reveal" ? "reveal" : undefined}
+    />
+  ),
+};
+
+// The record turns over from the question mark onto the cover, and back:
+// no one found the track, then the next one starts.
+const RevealDemo = (args) => {
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <>
+      <Vinyle {...args} type={revealed ? "reveal" : "guess"} />
+      <button type="button" onClick={() => setRevealed((shown) => !shown)}>
+        Retourner
+      </button>
+    </>
+  );
 };
 
 export const Reveal = {
+  args: { coverSrc: demoCover, coverAlt: "Sehnsucht, Rammstein" },
+  argTypes: { type: { control: false }, playing: { control: false } },
+  render: ({ screen: _screen, ...args }) => <RevealDemo {...args} />,
+};
+
+// The answer shown to everyone (Figma: `Reveal pour tous`), as the screens
+// reach it, then the next track. For the other players, from "Marc vérifie sa
+// réponse" (dark screen, another player's record at 0): the record turns over
+// onto the cover. For Marc, who buzzed and already sees the cover: it comes
+// back in, grown from ×0.85. Then the track plays again, until the host skips
+// to the next one: the record turns back to the question mark and plays.
+const STEPS = ["Révéler à tous", "Titre suivant", "Recommencer"];
+// The lean and the flip onto the cover, the flip back: the music starts after.
+const TO_COVER_MS = 1500;
+const TO_RECORD_MS = 900;
+
+const RevealToAllDemo = ({ player, updateArgs, ...args }) => {
+  const vinyle = useRef(null);
+  const timer = useRef(null);
+  const [step, setStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const fromMarc = player === "Marc";
+
+  const playAfter = (ms) => {
+    clearTimeout(timer.current);
+    setPlaying(false);
+    timer.current = setTimeout(() => setPlaying(true), ms);
+  };
+
+  const goTo = (next) => {
+    setStep(next);
+    clearTimeout(timer.current);
+    if (next === 0) {
+      setPlaying(false);
+      updateArgs({ screen: fromMarc ? "game" : "paused" });
+    } else if (next === 1) {
+      updateArgs({ screen: "game" });
+      if (fromMarc) {
+        vinyle.current.appear();
+        setPlaying(true);
+      } else {
+        playAfter(TO_COVER_MS);
+      }
+    } else {
+      playAfter(TO_RECORD_MS);
+    }
+  };
+
+  useEffect(() => goTo(0), [fromMarc]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const types = [fromMarc ? "reveal" : "timer-disabled", "reveal", "guess"];
+
+  return (
+    <>
+      <Vinyle
+        {...args}
+        ref={vinyle}
+        type={types[step]}
+        countdown={{ seconds: 5, elapsed: 5 }}
+        playing={playing}
+      />
+      <button type="button" onClick={() => goTo((step + 1) % STEPS.length)}>
+        {STEPS[step]}
+      </button>
+    </>
+  );
+};
+
+export const RevealToAll = {
+  name: "Reveal pour tous",
   args: {
-    type: "reveal",
+    player: "un autre joueur",
     coverSrc: demoCover,
     coverAlt: "Sehnsucht, Rammstein",
+  },
+  argTypes: {
+    player: {
+      control: "inline-radio",
+      options: ["un autre joueur", "Marc"],
+      description:
+        "Whose screen: another player, who saw Marc answer, or Marc, who " +
+        "buzzed and already sees the cover.",
+    },
+    type: { control: false },
+    playing: { control: false },
+  },
+  // Storybook hooks belong to the story function, not to the demo.
+  render: function RevealToAllStory({ screen: _screen, ...args }) {
+    const [, updateArgs] = useArgs();
+    return <RevealToAllDemo {...args} updateArgs={updateArgs} />;
   },
 };
 

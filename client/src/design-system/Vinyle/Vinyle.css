@@ -24,6 +24,13 @@
 }
 
 /* The drawing is larger than the disc, by the room its halo takes. */
+/* The record and its label, apart from the circles: what flips and appears.
+   Its centre is the centre of the disc, the origin of those moves. */
+.vinyle-record {
+  position: absolute;
+  inset: 0;
+}
+
 .vinyle-layer {
   position: absolute;
   inset-block-start: calc(var(--vinyle-unit) * -24.4);
