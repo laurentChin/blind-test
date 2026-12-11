@@ -43,7 +43,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "230, 25, 75" },
+          avatar: "losange-rose",
         }}
         socket={mockSocket}
         onLeave={jest.fn}
@@ -59,7 +59,7 @@ describe("<Play />", () => {
         {
           uuid: "player-12345",
           name: "bob",
-          color: { background: "230, 25, 75" },
+          avatar: "losange-rose",
         },
       ]);
       mockSocket.emit("lockChallenge", "player-12345");
@@ -76,7 +76,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "230, 25, 75" },
+          avatar: "losange-rose",
         }}
         socket={mockSocket}
         onLeave={jest.fn}
@@ -104,7 +104,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "230, 25, 75" },
+          avatar: "losange-rose",
         }}
         socket={mockSocket}
         onLeave={jest.fn}
@@ -144,7 +144,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "230, 25, 75" },
+          avatar: "losange-rose",
         }}
         socket={mockSocket}
         onLeave={jest.fn}
@@ -179,7 +179,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "255, 255, 255" },
+          avatar: "losange-rose",
         }}
         challengers={[]}
       />
@@ -205,7 +205,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "255, 255, 255" },
+          avatar: "losange-rose",
         }}
         challengers={[]}
       />
@@ -229,7 +229,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "255, 255, 255" },
+          avatar: "losange-rose",
         }}
         challengers={[]}
       />
@@ -251,7 +251,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "255, 255, 255" },
+          avatar: "losange-rose",
         }}
         challengers={[]}
       />
@@ -279,7 +279,7 @@ describe("<Play />", () => {
         player={{
           uuid: "player-12345",
           name: "bob",
-          color: { background: "255, 255, 255" },
+          avatar: "losange-rose",
         }}
         challengers={[]}
       />
@@ -294,7 +294,7 @@ describe("<Play />", () => {
     const player = {
       uuid: "player-12345",
       name: "bob",
-      color: { background: "230, 25, 75" },
+      avatar: "losange-rose",
     };
 
     it("should show a non-interactive answering timer instead of the buzzer once this player is locked in, then auto-reveal the score buttons once the timer times out", async () => {
@@ -357,7 +357,7 @@ describe("<Play />", () => {
           {
             uuid: "other-player",
             name: "alice",
-            color: { background: "1, 2, 3" },
+            avatar: "losange-rose",
           },
         ]);
         mockSocket.emit("lockChallenge", "other-player");
@@ -457,7 +457,7 @@ describe("<Play />", () => {
       const bystander = {
         uuid: "player-bystander",
         name: "alice",
-        color: { background: "1, 2, 3" },
+        avatar: "losange-rose",
       };
       const { getByTestId, queryByTestId } = render(
         <Play
@@ -645,7 +645,7 @@ describe("<Play />", () => {
       const bystander = {
         uuid: "player-bystander",
         name: "alice",
-        color: { background: "1, 2, 3" },
+        avatar: "losange-rose",
       };
       const { getByTestId } = render(
         <Play

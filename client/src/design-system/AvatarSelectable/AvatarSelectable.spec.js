@@ -127,8 +127,8 @@ describe("AvatarSelectable stylesheet", () => {
     expect(css).toMatch(/box-shadow:[^;]*var\(--color-background-surface\)/);
   });
 
-  it("shrinks the face to 94% when pressed", () => {
-    expect(css).toMatch(/--avatar-selectable-pressed-scale:\s*94%/);
+  it("squashes the face when pressed, keeping its volume", () => {
+    expect(css).toMatch(/--avatar-selectable-pressed-scale:\s*104% 88%/);
     expect(css).toMatch(
       /:active \.avatar-selectable-face\s*{\s*scale:\s*var\(--avatar-selectable-pressed-scale\)/,
     );

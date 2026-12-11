@@ -90,8 +90,8 @@ describe("ButtonIconAdd stylesheet", () => {
     expect(css).toMatch(/box-shadow:[^;]*var\(--color-background-surface\)/);
   });
 
-  it("shrinks the face to 94% when pressed", () => {
-    expect(css).toMatch(/--button-icon-add-pressed-scale:\s*94%/);
+  it("squashes the face when pressed, keeping its volume", () => {
+    expect(css).toMatch(/--button-icon-add-pressed-scale:\s*104% 88%/);
     expect(css).toMatch(
       /:active \.button-icon-add-face\s*{\s*scale:\s*var\(--button-icon-add-pressed-scale\)/,
     );

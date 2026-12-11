@@ -7,6 +7,8 @@ import { ChallengerList } from "@components/ChallengerList/ChallengerList";
 import { JoinCode } from "@components/JoinCode/JoinCode";
 import { useToast } from "@components/Toast/Toast";
 
+import AvatarImage from "@design-system/AvatarImage/AvatarImage";
+
 import "@pages/Board/Board.css";
 
 let socket = io(process.env.REACT_APP_SOCKET_URI);
@@ -172,12 +174,10 @@ const Board = () => {
           </div>
         ) : (
           currentChallenger && (
-            <p
-              className="active-challenger-big"
-              style={{
-                "--player-color": `rgb(${currentChallenger.color.background})`,
-              }}
-            >
+            <p className="active-challenger-big">
+              <span className="player-avatar">
+                <AvatarImage image={currentChallenger.avatar} />
+              </span>
               {currentChallenger.name}
             </p>
           )

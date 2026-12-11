@@ -170,26 +170,23 @@ const Session = () => {
   return (
     <div className="Session">
       {!player.uuid && (
-        <>
-          <h1 className="visually-hidden">Join the session</h1>
-          <JoinForm
-            sessionUuid={uuid}
-            onJoin={(response) => {
-              setPlayer(response.player);
-              setMode(response.mode || "classic");
-              setTimerSeconds(response.challengeTimerSeconds || 5);
-              setCooldownSeconds(response.challengeCooldownSeconds ?? 2);
-              setAlmostPoints(response.almostPoints ?? 0.5);
-              setFullPoints(response.fullPoints ?? 1);
-              setTotalTracks(response.totalTracks);
-              setPlayedCount(response.playedCount);
-              setInSession(true);
-              setChallengers(response.challengers);
-            }}
-            onSessionUnavailable={goHome}
-            socket={socket}
-          />
-        </>
+        <JoinForm
+          sessionUuid={uuid}
+          onJoin={(response) => {
+            setPlayer(response.player);
+            setMode(response.mode || "classic");
+            setTimerSeconds(response.challengeTimerSeconds || 5);
+            setCooldownSeconds(response.challengeCooldownSeconds ?? 2);
+            setAlmostPoints(response.almostPoints ?? 0.5);
+            setFullPoints(response.fullPoints ?? 1);
+            setTotalTracks(response.totalTracks);
+            setPlayedCount(response.playedCount);
+            setInSession(true);
+            setChallengers(response.challengers);
+          }}
+          onSessionUnavailable={goHome}
+          socket={socket}
+        />
       )}
       {player.uuid && (
         <Play

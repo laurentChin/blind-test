@@ -6,7 +6,6 @@ import { createServer } from "http";
 import { createServer as createHttpsServer } from "https";
 import { Server } from "socket.io";
 import * as logger from "./src/logger.js";
-import { generateSessionColors } from "./src/colors.js";
 import { createHttpRequestListener } from "./src/httpRouter.js";
 import { resolveTlsCredentials } from "./src/tls.js";
 import { registerSocketHandlers } from "./src/socket/registerSocketHandlers.js";
@@ -16,12 +15,6 @@ import { createBackstageApi } from "./src/themes/api.js";
 import { createThemesApi } from "./src/themes/publicApi.js";
 
 const sessions = new Map();
-
-// Generated once and reused as the template for every session's color pool
-// (each session gets its own copy, see createSessionState) — each entry
-// pairs a background with the text color (black or white) that reads best
-// on it, computed from actual WCAG contrast rather than assumed.
-const colors = generateSessionColors();
 
 const verboseOutput = process.env.VERBOSE;
 
@@ -55,7 +48,7 @@ const io = new Server(httpServer, {
   },
 });
 
-registerSocketHandlers(io, sessions, colors, verboseOutput);
+registerSocketHandlers(io, sessions, verboseOutput);
 
 httpServer.listen(process.env.PORT, () => {
   logger.notice(

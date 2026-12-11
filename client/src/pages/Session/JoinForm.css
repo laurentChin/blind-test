@@ -3,22 +3,12 @@
   flex-direction: column;
 }
 
-.Join-Session-Form .panel {
-  display: flex;
-  flex-direction: column;
-  position: relative;
-}
-
-.Join-Session-Form .panel .ColorPicker {
-  margin-top: var(--space-3);
-}
-
 .Join-Session-Form .join-mode-picker {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--gap-xs);
   border: none;
   padding: 0;
-  margin: 0 0 var(--space-16);
+  margin: 0;
 }
 
 .Join-Session-Form .join-mode-option {
@@ -26,15 +16,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  height: 2.5rem;
-  padding: 0 var(--space-16);
-  border: 1px solid var(--color-surface-border);
+  gap: var(--gap-xs);
+  margin: 0;
+  padding: var(--padding-xs) var(--padding-sm);
+  border: var(--border-width-default) solid var(--color-border-default);
   border-radius: var(--radius-sm);
-  background-color: var(--color-surface);
-  color: var(--color-text);
+  color: var(--color-text-on-dark);
+  font: var(--font-caption);
+  text-align: center;
   cursor: pointer;
-  transition: background-color var(--duration-base) var(--ease-standard);
 }
 
 .Join-Session-Form .join-mode-option input {
@@ -50,13 +40,13 @@
 }
 
 .Join-Session-Form .join-mode-option:has(input:checked) {
-  background-color: var(--color-surface-strong);
-  border-color: var(--color-accent);
+  background-color: var(--color-background-surface);
+  border-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
 }
 
 .Join-Session-Form .join-mode-option:has(input:focus-visible) {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: var(--border-width-focus) solid var(--color-brand-secondary);
 }
 
 .Join-Session-Form .join-mode-option:has(input:disabled) {
@@ -64,41 +54,52 @@
   cursor: not-allowed;
 }
 
-.Join-Session-Form .join-button {
-  width: 150px;
-  align-self: center;
-  margin-top: var(--space-16);
+.Join-Session-Form .join-team {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
 }
 
-.Join-Session-Form select {
-  box-sizing: border-box;
+.Join-Session-Form .join-team label {
+  margin: 0;
+  font: var(--font-label-md);
 }
 
-.Join-Session-Form .join-error {
-  color: var(--color-danger);
-  margin: var(--space-2) 0 0;
+.Join-Session-Form .join-team select {
+  block-size: var(--size-56);
+  padding: var(--padding-sm);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  color-scheme: light;
+  font: var(--font-body-md);
 }
 
 .Join-Session-Form .joined-players-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: var(--space-2);
+  gap: var(--gap-xs);
   list-style: none;
   padding: 0;
-  margin: var(--space-16) 0 0;
+  margin: 0;
 }
 
 .Join-Session-Form .joined-players-list li {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--gap-2xs);
 }
 
-.Join-Session-Form .joined-player-swatch {
-  flex-shrink: 0;
-  width: 1rem;
-  height: 1rem;
-  border-radius: var(--radius-sm);
-  background-color: var(--swatch-color);
+.Join-Session-Form .joined-player-avatar {
+  flex: none;
+  inline-size: var(--size-30);
+  border: var(--border-width-default) solid var(--color-text-on-dark);
+  border-radius: var(--radius-full);
+}
+
+/* The join screen is not on the setup backdrop: it paints its own. */
+.App:has(.Join-Session-Form) {
+  background-color: var(--color-background-default);
 }

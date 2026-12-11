@@ -5,6 +5,7 @@ import AvatarImage, {
 } from "@design-system/AvatarImage/AvatarImage";
 
 import "@design-system/effects/hoverRing.css";
+import "@design-system/effects/motion.css";
 import "@design-system/AvatarSelectable/AvatarSelectable.css";
 
 /**

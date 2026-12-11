@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useState } from "react";
 import PropTypes from "prop-types";
 
-import { ColorPicker } from "@components/ColorPicker/ColorPicker";
+import { NameAndAvatar } from "@components/NameAndAvatar/NameAndAvatar";
 import { useMusicProvider } from "@contexts/MusicProvider";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { MIN_TRACKS } from "@pages/Master/ConfigureSession";
@@ -30,12 +30,14 @@ const TRACK_COUNT_PRESETS = [10, 20, 40];
 
 const ConfigureEverybodyPlaysSession = ({ sessionUuid, socket, onLaunch }) => {
   const musicProvider = useMusicProvider();
-  const nameInputId = useId();
   const customTrackCountInputId = useId();
 
+  // Name and avatar have a screen of their own, before the game's settings.
+  const [step, setStep] = useState("identity");
   const [creatorName, setCreatorName] = useState("");
-  const [creatorColor, setCreatorColor] = useState(null);
-  const [colors, setColors] = useState([]);
+  const [creatorAvatar, setCreatorAvatar] = useState();
+  const [nameError, setNameError] = useState("");
+  const [avatarError, setAvatarError] = useState("");
 
   // null until the themes managed in the backstage are loaded.
   const [themes, setThemes] = useState(null);
@@ -50,12 +52,6 @@ const ConfigureEverybodyPlaysSession = ({ sessionUuid, socket, onLaunch }) => {
 
   const [error, setError] = useState("");
   const { run, className: loadingClassName } = useAsyncAction();
-
-  useEffect(() => {
-    socket.emit("joinWaitingRoom", sessionUuid, (response) => {
-      setColors(response.colors);
-    });
-  }, [socket, sessionUuid]);
 
   useEffect(() => {
     // The player's own theme still works without them.
@@ -78,10 +74,9 @@ const ConfigureEverybodyPlaysSession = ({ sessionUuid, socket, onLaunch }) => {
 
   const ownTheme = buildCustomTheme(customTheme);
 
-  const isIdentityValid = creatorName.trim() !== "" && !!creatorColor;
   const isThemeValid = !!themeId || !!ownTheme;
   const isTrackCountValid = trackCount >= MIN_TRACKS && trackCount <= MAX_TRACKS;
-  const isReadyToLaunch = isIdentityValid && isThemeValid && isTrackCountValid;
+  const isReadyToLaunch = isThemeValid && isTrackCountValid;
 
   const generateAndLaunch = () =>
     run(async () => {
@@ -129,36 +124,50 @@ const ConfigureEverybodyPlaysSession = ({ sessionUuid, socket, onLaunch }) => {
       }
 
       onLaunch({
-        name: creatorName,
-        color: creatorColor,
+        name: creatorName.trim(),
+        avatar: creatorAvatar,
         tracks: selected,
       });
     });
 
+  const validateIdentity = () => {
+    if (!creatorName.trim()) {
+      setNameError("Choisis un nom pour continuer");
+    } else if (!creatorAvatar) {
+      setAvatarError("Choisis un avatar pour continuer.");
+    } else {
+      setStep("settings");
+    }
+  };
+
+  if (step === "identity") {
+    return (
+      <NameAndAvatar
+        name={creatorName}
+        onNameChange={(value) => {
+          setNameError("");
+          setCreatorName(value);
+        }}
+        nameError={nameError}
+        avatar={creatorAvatar}
+        onAvatarChange={(value) => {
+          setAvatarError("");
+          setCreatorAvatar(value);
+        }}
+        message={avatarError}
+        onDismissMessage={() => setAvatarError("")}
+        submitLabel="Suivant"
+        submitTestId="identity-next-btn"
+        onSubmit={validateIdentity}
+      />
+    );
+  }
+
   return (
     <div className="ConfigureEverybodyPlaysSession">
+      <h1>Everybody plays</h1>
       <section className="config-step">
-        <h2>1. Choose a name and a color</h2>
-        <label htmlFor={nameInputId}>Your name</label>
-        <input
-          id={nameInputId}
-          className="field"
-          data-testid="creator-name-input"
-          type="text"
-          value={creatorName}
-          onChange={({ currentTarget }) => setCreatorName(currentTarget.value)}
-        />
-        {colors.length > 0 && (
-          <ColorPicker
-            colors={colors}
-            value={creatorColor}
-            onChange={setCreatorColor}
-          />
-        )}
-      </section>
-
-      <section className="config-step" inert={!isIdentityValid}>
-        <h2>2. Choisis un thème</h2>
+        <h2>1. Choisis un thème</h2>
         <p className="config-step-hint">
           The songs are picked for you — you won't see the list.
         </p>
@@ -171,8 +180,8 @@ const ConfigureEverybodyPlaysSession = ({ sessionUuid, socket, onLaunch }) => {
         />
       </section>
 
-      <section className="config-step" inert={!isIdentityValid || !isThemeValid}>
-        <h2>3. How many tracks?</h2>
+      <section className="config-step" inert={!isThemeValid}>
+        <h2>2. How many tracks?</h2>
         <div className="track-count-grid">
           {TRACK_COUNT_PRESETS.map((count) => (
             <button
@@ -219,8 +228,8 @@ const ConfigureEverybodyPlaysSession = ({ sessionUuid, socket, onLaunch }) => {
         )}
       </section>
 
-      <section className="config-step" inert={!isIdentityValid || !isThemeValid}>
-        <h2>4. Timer settings</h2>
+      <section className="config-step" inert={!isThemeValid}>
+        <h2>3. Timer settings</h2>
         <ChallengeTimerConfig
           timerSeconds={timerSeconds}
           cooldownSeconds={cooldownSeconds}
@@ -231,8 +240,8 @@ const ConfigureEverybodyPlaysSession = ({ sessionUuid, socket, onLaunch }) => {
         />
       </section>
 
-      <section className="config-step" inert={!isIdentityValid || !isThemeValid}>
-        <h2>5. Scoring</h2>
+      <section className="config-step" inert={!isThemeValid}>
+        <h2>4. Scoring</h2>
         <AnswerScoreConfig
           almostPoints={almostPoints}
           fullPoints={fullPoints}

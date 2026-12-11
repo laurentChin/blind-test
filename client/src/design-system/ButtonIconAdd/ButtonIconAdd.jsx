@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import Icon from "@design-system/Icon/Icon";
 
 import "@design-system/effects/hoverRing.css";
+import "@design-system/effects/motion.css";
 import "@design-system/ButtonIconAdd/ButtonIconAdd.css";
 
 /**

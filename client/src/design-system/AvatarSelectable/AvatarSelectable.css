@@ -13,8 +13,8 @@
   /* The gap between the face and its ring. Figma draws it by hand: it is
      written here, with no token, on purpose. */
   --avatar-selectable-ring-gap: 2px;
-  /* How much the face shrinks when pressed. */
-  --avatar-selectable-pressed-scale: 94%;
+  /* The face when pressed, squashed: wider and shorter, for the same volume. */
+  --avatar-selectable-pressed-scale: 104% 88%;
   /* The time the hover ring takes to appear. */
   --avatar-selectable-ring-fade: 150ms;
 
@@ -29,6 +29,9 @@
   aspect-ratio: 1;
   border-radius: var(--radius-full);
   cursor: pointer;
+  /* A tap or a double click would otherwise paint a square over the circle. */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 /* The radio is the control, over the face: it takes the pointer and the focus,
@@ -68,6 +71,24 @@
   transition: opacity var(--avatar-selectable-ring-fade);
 }
 
+/* Pressing squashes the face and, with it, springs it back on release. The
+   ring follows the same movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .avatar-selectable-face {
+    transition: scale var(--motion-spring-duration) var(--motion-spring-easing);
+  }
+
+  .avatar-selectable-ring {
+    transition:
+      opacity var(--avatar-selectable-ring-fade),
+      scale var(--motion-spring-duration) var(--motion-spring-easing);
+  }
+
+  .avatar-selectable:active .avatar-selectable-face {
+    transition: scale var(--motion-press-duration) var(--motion-press-easing);
+  }
+}
+
 /* Hover is a desktop state: on a touch screen it would stay stuck on the last
    avatar tapped. */
 @media (hover: hover) {
@@ -90,6 +111,22 @@
 .avatar-selectable input:focus-visible ~ .avatar-selectable-ring {
   background: var(--color-brand-secondary);
   opacity: 1;
+}
+
+/* Not chosen yet, the ring waits a little inside its place: choosing makes it
+   spring out. */
+.avatar-selectable
+  input:not(:checked, :focus-visible)
+  ~ .avatar-selectable-ring {
+  scale: 90%;
+}
+
+@media (hover: hover) {
+  .avatar-selectable:hover
+    input:not(:checked, :focus-visible)
+    ~ .avatar-selectable-ring {
+    scale: 100%;
+  }
 }
 
 .avatar-selectable input:checked ~ .avatar-selectable-face,

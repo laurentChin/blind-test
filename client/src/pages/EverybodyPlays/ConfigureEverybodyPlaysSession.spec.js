@@ -1,6 +1,7 @@
 import React from "react";
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, fireEvent, waitFor } from "@testing-library/react";
 
+import { AVATAR_IDS } from "@design-system/AvatarImage/AvatarImage";
 import { ConfigureEverybodyPlaysSession } from "@pages/EverybodyPlays/ConfigureEverybodyPlaysSession";
 import { useMusicProvider } from "@contexts/MusicProvider";
 import { getTheme, listThemes } from "@helpers/themesCatalog";
@@ -47,18 +48,7 @@ const setup = ({ candidateCount = 15 } = {}) => {
     tracks: [],
   }));
 
-  const socket = {
-    emit: jest.fn((event, data, callback) => {
-      if (event === "joinWaitingRoom") {
-        callback({
-          colors: [
-            { background: "1, 2, 3" },
-            { background: "4, 5, 6" },
-          ],
-        });
-      }
-    }),
-  };
+  const socket = { emit: jest.fn() };
   const onLaunch = jest.fn();
 
   const utils = render(
@@ -72,21 +62,30 @@ const setup = ({ candidateCount = 15 } = {}) => {
   return { ...utils, musicProvider, socket, onLaunch };
 };
 
-const fillIdentity = async ({
-  getByTestId,
-  getAllByTestId,
-  findByTestId,
-}) => {
-  await findByTestId("select-theme-80s-btn");
-  fireEvent.change(getByTestId("creator-name-input"), {
+// The first screen, then the settings of the game.
+const fillIdentity = async ({ getByTestId, findByTestId }) => {
+  fireEvent.change(getByTestId("player-name-input"), {
     target: { value: "Alice" },
   });
-  fireEvent.click(getAllByTestId("color-button")[0]);
+  fireEvent.click(getByTestId("identity-next-btn"));
+  await findByTestId("select-theme-80s-btn");
 };
 
 describe("<ConfigureEverybodyPlaysSession />", () => {
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it("should stay on the name and avatar screen until a name is given", async () => {
+    const { getByTestId, getByRole } = setup();
+
+    fireEvent.click(getByTestId("identity-next-btn"));
+
+    expect(getByRole("alert")).toHaveTextContent(
+      "Choisis un nom pour continuer"
+    );
+    // Lets the themes, loading in the background, settle.
+    await act(async () => {});
   });
 
   it("should only show the launch button once identity, theme and track count are all set", async () => {
@@ -120,7 +119,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
       offset: 0,
     });
 
-    const [{ name, color, tracks }] = onLaunch.mock.calls[0];
+    const [{ name, avatar, tracks }] = onLaunch.mock.calls[0];
     const trackUris = tracks.map(({ track }) => track.uri);
 
     // Every picked uri came from the search results, and none repeats.
@@ -129,7 +128,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     trackUris.forEach((uri) => expect(uri).toMatch(/^uri:track-/));
 
     expect(name).toBe("Alice");
-    expect(color).toEqual({ background: "1, 2, 3" });
+    expect(AVATAR_IDS).toContain(avatar);
   });
 
   it("should create the session with the default timer/cooldown, or the edited values", async () => {
@@ -320,6 +319,7 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
   it("should reveal a bounded numeric input when 'Custom' track count is picked", async () => {
     const utils = setup();
     const { getByTestId, queryByLabelText } = utils;
+    await fillIdentity(utils);
 
     expect(queryByLabelText(/Number of tracks/)).toBeFalsy();
 

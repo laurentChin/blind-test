@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { MdExpandMore, MdExpandLess } from "react-icons/md";
 
-import { colorPropType } from "@components/ColorPicker/ColorPicker";
+import AvatarImage from "@design-system/AvatarImage/AvatarImage";
 
 import "@pages/Session/Play.css";
 
@@ -359,7 +359,6 @@ const Play = ({
       ) : (
         <button
           style={{
-            "--player-color": `rgb(${player.color.background})`,
             "--timer-duration": `${timerSeconds}s`,
             "--cooldown-duration": `${cooldownSeconds}s`,
           }}
@@ -370,6 +369,9 @@ const Play = ({
             isChallengeLocked ? "is-timing" : ""
           } ${isOnCooldown ? "is-cooldown" : ""}`.trim()}
         >
+          <span className="player-avatar">
+            <AvatarImage image={player.avatar} />
+          </span>
           <span
             className={`song-equalizer ${
               isSongPlaying ? "is-active" : ""
@@ -403,12 +405,10 @@ const Play = ({
           }}
         >
           {lockedChallenger && (
-            <p
-              className="dialog-challenger-name"
-              style={{
-                "--player-color": `rgb(${lockedChallenger.color.background})`,
-              }}
-            >
+            <p className="dialog-challenger-name">
+              <span className="player-avatar">
+                <AvatarImage image={lockedChallenger.avatar} />
+              </span>
               {lockedChallenger.name}
             </p>
           )}
@@ -430,6 +430,9 @@ const Play = ({
             <ol className="challenger-list">
               {ranked.map((challenger) => (
                 <li key={challenger.uuid}>
+                  <span className="ranking-avatar">
+                    <AvatarImage image={challenger.avatar} />
+                  </span>
                   <span>{challenger.name}</span> <span>{challenger.score}</span>
                 </li>
               ))}
@@ -477,7 +480,10 @@ const Play = ({
                 challengerUuid === challenger.uuid ? "challenger" : null
               }
             >
-              <span>{challenger.name}</span> <span>{challenger.score}</span>
+              <span className="ranking-avatar">
+                    <AvatarImage image={challenger.avatar} />
+                  </span>
+                  <span>{challenger.name}</span> <span>{challenger.score}</span>
             </li>
           ))}
         </ol>
@@ -499,7 +505,7 @@ Play.propTypes = {
   playedCount: PropTypes.number,
   player: PropTypes.shape({
     uuid: PropTypes.string.isRequired,
-    color: colorPropType.isRequired,
+    avatar: PropTypes.string.isRequired,
   }),
   socket: PropTypes.shape({
     emit: PropTypes.func.isRequired,
@@ -510,7 +516,7 @@ Play.propTypes = {
   challengers: PropTypes.arrayOf(
     PropTypes.shape({
       name: PropTypes.string.isRequired,
-      color: colorPropType.isRequired,
+      avatar: PropTypes.string.isRequired,
     })
   ),
   restoredState: PropTypes.shape({

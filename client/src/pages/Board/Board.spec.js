@@ -57,7 +57,7 @@ describe("<Board />", () => {
     );
   });
 
-  it("should open the result dialog with the challenger's name/color when they buzz in, then swap to the gif once validated", async () => {
+  it("should open the result dialog with the challenger's name/avatar when they buzz in, then swap to the gif once validated", async () => {
     const { container } = render(
       <Router>
         <Board />
@@ -73,7 +73,7 @@ describe("<Board />", () => {
           uuid: "player-1",
           name: "Alice",
           score: 0,
-          color: { background: "255, 0, 0" },
+          avatar: "losange-rose",
         },
       ]);
       io().emit("lockChallenge", "player-1");
@@ -129,7 +129,7 @@ describe("<Board />", () => {
           uuid: "player-1",
           name: "Alice",
           score: 0,
-          color: { background: "255, 0, 0" },
+          avatar: "losange-rose",
         },
       ]);
       io().emit("lockChallenge", "player-1");
@@ -142,7 +142,7 @@ describe("<Board />", () => {
           uuid: "player-1",
           name: "Alice",
           score: 1,
-          color: { background: "255, 0, 0" },
+          avatar: "losange-rose",
         },
       ]);
     });

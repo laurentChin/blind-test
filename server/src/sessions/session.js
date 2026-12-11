@@ -7,24 +7,18 @@ import {
   DEFAULT_TOTAL_TRACKS,
 } from "../constants.js";
 
-// Builds a fresh session's in-memory state. `colorPool` is copied rather than
-// referenced so each session can hand out and reclaim colors independently of
-// every other session sharing the same master palette.
-export function createSessionState(
-  {
-    mode,
-    timerSeconds,
-    cooldownSeconds,
-    almostPoints,
-    fullPoints,
-    totalTracks,
-  },
-  colorPool
-) {
+// Builds a fresh session's in-memory state.
+export function createSessionState({
+  mode,
+  timerSeconds,
+  cooldownSeconds,
+  almostPoints,
+  fullPoints,
+  totalTracks,
+}) {
   return {
     currentChallenger: null,
     challengers: new Map(),
-    colors: [...colorPool],
     mode: mode || GAME_MODE.CLASSIC,
     excludedPlayers: new Set(),
     challengeTimerSeconds: timerSeconds ?? DEFAULT_CHALLENGE_TIMER_SECONDS,

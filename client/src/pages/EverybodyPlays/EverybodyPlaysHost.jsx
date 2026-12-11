@@ -96,7 +96,7 @@ const EverybodyPlaysHost = () => {
       "join",
       {
         sessionUuid: SESSION_UUID,
-        player: { name: identity.name, color: identity.color, teamUuid: "" },
+        player: { name: identity.name, avatar: identity.avatar, teamUuid: "" },
       },
       (response) => {
         setSelfPlayer(response.player);
@@ -208,18 +208,20 @@ const EverybodyPlaysHost = () => {
   if (!identity) {
     return (
       <div className="EverybodyPlaysHost">
-        <h1>Everybody plays</h1>
         {isAuthenticated ? (
           <ConfigureEverybodyPlaysSession
             sessionUuid={SESSION_UUID}
             socket={socket}
-            onLaunch={({ name, color, tracks }) => {
-              setIdentity({ name, color });
+            onLaunch={({ name, avatar, tracks }) => {
+              setIdentity({ name, avatar });
               setSelectedTracks(tracks);
             }}
           />
         ) : (
-          <p>Connecting…</p>
+          <>
+            <h1>Everybody plays</h1>
+            <p>Connecting…</p>
+          </>
         )}
       </div>
     );

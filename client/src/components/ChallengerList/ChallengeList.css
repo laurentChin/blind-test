@@ -23,15 +23,17 @@ p.active-challenger {
   border-radius: var(--radius-sm);
   text-align: center;
   font-weight: bold;
-  background-color: var(--player-color);
-  border: 1px solid var(--player-color);
+  background-color: var(--color-brand-tertiary);
   color: var(--color-text);
-  text-shadow: var(--shadow-text-contrast);
+}
 
-  @supports (color: contrast-color(red)) {
-    color: contrast-color(var(--player-color));
-    text-shadow: none;
-  }
+p.active-challenger .player-avatar {
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: var(--size-40);
+  margin-inline-end: var(--gap-xs);
+  border: var(--border-width-default) solid var(--color-text-on-dark);
+  border-radius: var(--radius-full);
 }
 
 .challenger-ranking li.first {
@@ -47,4 +49,13 @@ p.active-challenger {
   font-size: 1.25rem;
   margin-right: var(--space-2);
   color: var(--color-accent);
+}
+
+
+.challenger-ranking .ranking-avatar {
+  flex: none;
+  inline-size: var(--size-30);
+  margin-inline-end: var(--gap-xs);
+  border: var(--border-width-default) solid var(--color-text-on-dark);
+  border-radius: var(--radius-full);
 }
