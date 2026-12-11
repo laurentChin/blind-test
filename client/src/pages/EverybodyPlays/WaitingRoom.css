@@ -1,0 +1,149 @@
+/* The waiting room: the invitation on the dark background, the players in a
+   white sheet below it; side by side on a wide screen. */
+
+.waiting-room-header {
+  padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile) 0;
+  text-align: start;
+}
+
+.waiting-room-header .setup-step-title {
+  font: var(--font-heading-lg-mobile);
+}
+
+.waiting-room-header p {
+  margin: var(--gap-2xs) 0 0;
+  font: var(--font-body-md);
+}
+
+.waiting-room-columns {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.waiting-room-invite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-md);
+  padding: var(--padding-lg) var(--padding-screen-x-mobile);
+}
+
+.waiting-room-invite .button {
+  align-self: stretch;
+}
+
+.waiting-room-codes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-lg);
+}
+
+/* The theme's picture only has room on a wide screen. */
+.waiting-room-codes .image-theme {
+  display: none;
+}
+
+/* The size of the code is the mockup's own. */
+.waiting-room-qr {
+  inline-size: 147px;
+}
+
+.waiting-room-players {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  padding: var(--padding-lg);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  text-align: start;
+}
+
+.waiting-room-players h2 {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--font-body-md);
+}
+
+.waiting-room-players ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waiting-room-players li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  font: var(--font-body-md);
+  overflow-wrap: anywhere;
+}
+
+.waiting-room-players li .avatar-image {
+  flex: none;
+  inline-size: var(--size-48);
+  block-size: var(--size-48);
+}
+
+/* A player arrives: they drop in, squash and settle. */
+@media (prefers-reduced-motion: no-preference) {
+  .waiting-room-players li {
+    animation: waiting-room-arrival var(--motion-spring-duration)
+      var(--motion-spring-easing) backwards;
+    transform-origin: left center;
+  }
+}
+
+@keyframes waiting-room-arrival {
+  from {
+    translate: 0 -30%;
+    scale: 70% 85%;
+    opacity: 0;
+  }
+}
+
+@media (width >= 1024px) {
+  .waiting-room-header {
+    padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop) 0;
+  }
+
+  .waiting-room-header .setup-step-title {
+    font: var(--font-heading-xl-desktop);
+  }
+
+  .waiting-room-columns {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--gap-xl);
+    padding: var(--gap-xl) var(--padding-screen-x-desktop);
+  }
+
+  .waiting-room-invite {
+    flex: 1 1 400px;
+    padding: 0;
+  }
+
+  .waiting-room-invite .button {
+    align-self: center;
+  }
+
+  .waiting-room-codes .image-theme {
+    display: block;
+  }
+
+  .waiting-room-qr {
+    inline-size: 198px;
+  }
+
+  .waiting-room-players {
+    flex: 0 1 412px;
+    border-radius: var(--radius-sm);
+  }
+}

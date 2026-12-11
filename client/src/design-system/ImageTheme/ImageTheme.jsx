@@ -36,8 +36,8 @@ const THEMES = {
 // component accepts.
 const THEME_IDS = Object.keys(THEMES);
 // The steps of the size scale a theme is drawn at: the horizontal theme card,
-// the theme grid, and the large image of the waiting room and desktop settings.
-const THEME_SIZES = ["64", "130", "180"];
+// one's own theme, the theme grid, and the large image of the waiting room and desktop settings.
+const THEME_SIZES = ["64", "90", "130", "180"];
 
 // A theme with no illustration, or one this build does not know, shows the
 // default image.

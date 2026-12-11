@@ -1,0 +1,25 @@
+/* The QR code: the colors come from the tokens, so a palette change reaches
+   it. A QR code needs a light ground and dark modules, whatever the page
+   around it. */
+
+.qr-code {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.qr-code-background {
+  fill: var(--color-background-surface);
+}
+
+.qr-code-modules {
+  fill: var(--color-text-on-light);
+}
+
+.qr-code-eye {
+  fill: var(--color-brand-secondary);
+}
+
+.qr-code-logo path {
+  fill: var(--color-brand-primary);
+}

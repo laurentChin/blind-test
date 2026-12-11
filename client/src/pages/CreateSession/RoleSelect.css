@@ -2,11 +2,15 @@
    row has no room for both. The card takes the width it is given: 345px is the
    one it is drawn at. */
 
+/* The width it is given decides between a column and a row. */
+.role-select-container {
+  container-type: inline-size;
+}
+
 .role-select {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: var(--gap-lg);
 }
 
@@ -14,7 +18,41 @@
   inline-size: min(345px, 100%);
 }
 
+/* "ou" between two rules, as long as a card in a column. */
 .role-select-separator {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  inline-size: min(345px, 100%);
   font: var(--font-label-lg);
-  text-transform: uppercase;
+}
+
+.role-select-separator::before,
+.role-select-separator::after {
+  content: "";
+  flex: 1;
+  /* The rules are softer than the word between them. */
+  opacity: 0.7;
+  border-block-start: var(--border-width-default) solid currentcolor;
+}
+
+/* Two cards and what lies between them fit in a row: the rules turn upright,
+   as high as the cards. */
+@container (inline-size >= 800px) {
+  .role-select {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .role-select-separator {
+    flex-direction: column;
+    align-self: stretch;
+    inline-size: auto;
+  }
+
+  .role-select-separator::before,
+  .role-select-separator::after {
+    border-block-start: 0;
+    border-inline-start: var(--border-width-default) solid currentcolor;
+  }
 }

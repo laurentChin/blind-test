@@ -120,6 +120,28 @@ const Session = () => {
     [navigate, showToast]
   );
 
+  // The host changed the game's settings while it was waiting to start.
+  useEffect(() => {
+    const applySettings = (settings) => {
+      const keys = {
+        challengeTimerSeconds: ["timerSeconds", setTimerSeconds],
+        challengeCooldownSeconds: ["cooldownSeconds", setCooldownSeconds],
+        almostPoints: ["almostPoints", setAlmostPoints],
+        fullPoints: ["fullPoints", setFullPoints],
+      };
+
+      Object.entries(keys).forEach(([field, [storageKey, set]]) => {
+        set(settings[field]);
+        sessionStorage.setItem(storageKey, settings[field]);
+      });
+      setTotalTracks(settings.totalTracks);
+    };
+
+    socket.on("settingsUpdate", applySettings);
+
+    return () => socket.off?.("settingsUpdate", applySettings);
+  }, []);
+
   useEffect(() => {
     if (player.uuid && !inSession) {
       socket.emit(

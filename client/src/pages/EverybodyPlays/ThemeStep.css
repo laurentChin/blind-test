@@ -1,0 +1,11 @@
+.theme-step-title {
+  padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile)
+    var(--gap-xl);
+}
+
+@media (width >= 1024px) {
+  .theme-step-title {
+    padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop)
+      var(--gap-xl);
+  }
+}

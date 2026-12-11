@@ -31,26 +31,28 @@ const ROLES = [
  * The choice of a role (mockup: `Desktop - Choix du rôle`).
  */
 const RoleSelect = ({ onSelect }) => (
-  <div className="role-select">
-    {ROLES.map(({ mode, participant, testId, title, text }, index) => (
-      <React.Fragment key={mode}>
-        {index > 0 && (
-          // Between two buttons, "or" adds nothing a screen reader needs.
-          <span className="role-select-separator" aria-hidden="true">
-            ou
-          </span>
-        )}
-        <CardGameSelection
-          image={<ImageParticipant participant={participant} />}
-          title={title}
-          text={text}
-          // A role is picked at once: the card is an action, not a toggle.
-          selected={null}
-          data-testid={testId}
-          onClick={() => onSelect(mode)}
-        />
-      </React.Fragment>
-    ))}
+  <div className="role-select-container">
+    <div className="role-select">
+      {ROLES.map(({ mode, participant, testId, title, text }, index) => (
+        <React.Fragment key={mode}>
+          {index > 0 && (
+            // Between two buttons, "or" adds nothing a screen reader needs.
+            <span className="role-select-separator" aria-hidden="true">
+              ou
+            </span>
+          )}
+          <CardGameSelection
+            image={<ImageParticipant participant={participant} />}
+            title={title}
+            text={text}
+            // A role is picked at once: the card is an action, not a toggle.
+            selected={null}
+            data-testid={testId}
+            onClick={() => onSelect(mode)}
+          />
+        </React.Fragment>
+      ))}
+    </div>
   </div>
 );
 

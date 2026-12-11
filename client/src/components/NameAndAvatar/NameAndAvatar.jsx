@@ -6,9 +6,10 @@ import AvatarImage, {
   AVATAR_IDS,
 } from "@design-system/AvatarImage/AvatarImage";
 import AvatarSelectable from "@design-system/AvatarSelectable/AvatarSelectable";
-import Button from "@design-system/Button/Button";
 import FormField from "@design-system/FormField/FormField";
 import Icon from "@design-system/Icon/Icon";
+
+import { SetupStep } from "@components/SetupStep/SetupStep";
 
 import "@components/NameAndAvatar/NameAndAvatar.css";
 
@@ -118,17 +119,15 @@ const NameAndAvatar = ({
   extra,
   children,
 }) => (
-  <form
+  <SetupStep
     className="name-and-avatar"
-    noValidate
-    onSubmit={(event) => {
-      event.preventDefault();
-      onSubmit();
-    }}
+    submitLabel={submitLabel}
+    submitTestId={submitTestId}
+    onSubmit={onSubmit}
   >
     <div className="name-and-avatar-intro">
       {header}
-      <h1 className="name-and-avatar-title">
+      <h1 className="setup-step-title">
         {children ? "Rejoins une équipe" : "Choisis un nom et un avatar"}
       </h1>
       {!children && (
@@ -179,13 +178,7 @@ const NameAndAvatar = ({
         </>
       )}
     </div>
-
-    <div className="name-and-avatar-footer">
-      <Button type="submit" data-testid={submitTestId}>
-        {submitLabel}
-      </Button>
-    </div>
-  </form>
+  </SetupStep>
 );
 
 NameAndAvatar.propTypes = {

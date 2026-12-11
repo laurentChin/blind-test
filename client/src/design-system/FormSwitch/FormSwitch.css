@@ -20,6 +20,9 @@
   color: var(--color-text-on-dark);
   font: var(--font-label-md);
   cursor: pointer;
+  /* A quick second tap does not select the label: the switch itself shows
+     the state. */
+  user-select: none;
 }
 
 .form-switch input {

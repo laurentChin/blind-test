@@ -35,3 +35,40 @@
   margin: 0;
   font: var(--font-body-md);
 }
+
+/* The status as a button, to change the music source: it keeps the look of the
+   text, with a pressed squash and a focus ring. */
+button.navigation-top-bar-status {
+  anchor-name: --top-bar-provider;
+  padding: var(--padding-xs);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button.navigation-top-bar-status:focus-visible {
+  outline: 2px solid var(--color-brand-secondary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button.navigation-top-bar-status {
+    transition: scale var(--motion-press-duration) var(--motion-press-easing);
+  }
+
+  button.navigation-top-bar-status:active {
+    scale: 0.94;
+  }
+}
+
+/* A screen with a panel under the bar keeps the bar in view, and above the
+   panel, whatever the scroll. */
+.navigation-top-bar[data-pinned] {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+}

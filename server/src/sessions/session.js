@@ -45,3 +45,27 @@ export function createSessionState({
     roundRevealed: false,
   };
 }
+
+// The host can change a game's settings until its first track is played.
+export function updateSessionSettings(
+  session,
+  { timerSeconds, cooldownSeconds, almostPoints, fullPoints, totalTracks }
+) {
+  if (session.playedCount > 0) {
+    return null;
+  }
+
+  session.challengeTimerSeconds = timerSeconds;
+  session.challengeCooldownSeconds = cooldownSeconds;
+  session.almostPoints = almostPoints;
+  session.fullPoints = fullPoints;
+  session.totalTracks = totalTracks;
+
+  return {
+    challengeTimerSeconds: timerSeconds,
+    challengeCooldownSeconds: cooldownSeconds,
+    almostPoints,
+    fullPoints,
+    totalTracks,
+  };
+}

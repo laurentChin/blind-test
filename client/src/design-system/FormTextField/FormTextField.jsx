@@ -20,13 +20,15 @@ import "@design-system/FormTextField/FormTextField.css";
  * on hover, so neither is a prop. `invalid` is the one state that comes from
  * the caller: it sets `aria-invalid` and the red outline.
  *
- * The cross is there only while the field is filled, in every state, and it is a
+ * The cross is there only while the field is filled (unless `clearable` is
+ * false, for a short value that is not worth erasing), in every state, and it is a
  * real button named « Effacer »: it empties the input through the native
  * `input` event, so `onChange` runs as if the user had erased the text.
  */
 const FormTextField = ({
   icon,
   invalid = false,
+  clearable = true,
   value,
   defaultValue,
   onChange,
@@ -68,7 +70,7 @@ const FormTextField = ({
         onChange={handleChange}
         aria-invalid={invalid || undefined}
       />
-      {filled && editable && (
+      {clearable && filled && editable && (
         <button type="button" aria-label="Effacer" onClick={clear}>
           <Icon name="close" />
         </button>
@@ -80,6 +82,7 @@ const FormTextField = ({
 FormTextField.propTypes = {
   icon: PropTypes.oneOf(ICON_NAMES),
   invalid: PropTypes.bool,
+  clearable: PropTypes.bool,
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   onChange: PropTypes.func,

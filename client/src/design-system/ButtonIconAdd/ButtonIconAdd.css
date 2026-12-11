@@ -32,8 +32,7 @@
   background: none;
   color: var(--color-text-on-light);
   cursor: pointer;
-  /* A tap or a double click would otherwise paint a square over the circle. */
-  -webkit-tap-highlight-color: transparent;
+  /* A double click would otherwise select, and paint a square over the circle. */
   user-select: none;
 }
 

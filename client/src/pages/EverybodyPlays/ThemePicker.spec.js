@@ -16,7 +16,7 @@ const setup = (list = themes) =>
       onToggle={() => {}}
       customTheme=""
       onCustomThemeChange={() => {}}
-    />
+    />,
   );
 
 describe("<ThemePicker />", () => {

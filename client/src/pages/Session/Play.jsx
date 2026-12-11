@@ -332,15 +332,18 @@ const Play = ({
                   >
                     Jackpot
                   </button>
-                  <button
-                    type="button"
-                    data-testid="self-score-almost-btn"
-                    className="btn btn-score-half"
-                    disabled={isScoreSubmitted}
-                    onClick={() => selfScore(almostPoints)}
-                  >
-                    Title or Artist
-                  </button>
+                  {/* Worth nothing when the players must find both. */}
+                  {almostPoints > 0 && (
+                    <button
+                      type="button"
+                      data-testid="self-score-almost-btn"
+                      className="btn btn-score-half"
+                      disabled={isScoreSubmitted}
+                      onClick={() => selfScore(almostPoints)}
+                    >
+                      Title or Artist
+                    </button>
+                  )}
                 </div>
               )}
               {isHost && isTrackRevealed && !isLastTrack && (

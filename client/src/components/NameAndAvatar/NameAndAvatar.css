@@ -1,28 +1,5 @@
-/* The name and avatar screen: a title and the name on the dark background, the
-   avatars in a white card, the action in a footer that stays at the bottom of
-   the screen. */
-
-/* The screen runs edge to edge: `main` and the wrappers between it and the
-   screen give up their padding and stretch. */
-.App main:has(.name-and-avatar) {
-  padding: 0;
-}
-
-.App main:has(.name-and-avatar),
-.App main *:has(.name-and-avatar) {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  align-items: stretch;
-  gap: 0;
-}
-
-.name-and-avatar {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  inline-size: 100%;
-}
+/* The name and avatar step: a title and the name on the dark background, the
+   avatars in a white card. */
 
 .name-and-avatar-intro {
   display: flex;
@@ -30,11 +7,6 @@
   gap: var(--gap-xl);
   padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile);
   color: var(--color-text-on-dark);
-}
-
-.name-and-avatar-title {
-  margin: 0;
-  font: var(--font-heading-xl-mobile);
 }
 
 .name-and-avatar-identity {
@@ -109,18 +81,6 @@
   scroll-margin-block-end: calc(var(--size-64) + var(--padding-lg) * 3);
 }
 
-.name-and-avatar-footer {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-  padding: var(--padding-lg);
-  border-block-start: var(--border-width-default) solid
-    var(--color-border-default);
-  background-color: var(--color-background-surface);
-}
-
 /* The chosen avatar arrives beside the name, and the "+" brings a new one into
    the grid: squash and stretch on the way, then settling. */
 @media (prefers-reduced-motion: no-preference) {
@@ -192,10 +152,6 @@
 @media (width >= 1024px) {
   .name-and-avatar-intro {
     padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop);
-  }
-
-  .name-and-avatar-title {
-    font: var(--font-heading-xl-desktop);
   }
 }
 

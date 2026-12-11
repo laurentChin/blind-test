@@ -38,7 +38,9 @@ const setup = ({ candidateCount = 15 } = {}) => {
   const musicProvider = {
     searchPageSize: 25,
     search: jest.fn((query, { offset }) =>
-      Promise.resolve({ items: offset === 0 ? makeTracks(candidateCount) : [] })
+      Promise.resolve({
+        items: offset === 0 ? makeTracks(candidateCount) : [],
+      }),
     ),
   };
   useMusicProvider.mockReturnValue(musicProvider);
@@ -56,13 +58,13 @@ const setup = ({ candidateCount = 15 } = {}) => {
       sessionUuid="session-12345"
       socket={socket}
       onLaunch={onLaunch}
-    />
+    />,
   );
 
   return { ...utils, musicProvider, socket, onLaunch };
 };
 
-// The first screen, then the settings of the game.
+// The first screen, then the choice of a theme.
 const fillIdentity = async ({ getByTestId, findByTestId }) => {
   fireEvent.change(getByTestId("player-name-input"), {
     target: { value: "Alice" },
@@ -82,23 +84,22 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     fireEvent.click(getByTestId("identity-next-btn"));
 
     expect(getByRole("alert")).toHaveTextContent(
-      "Choisis un nom pour continuer"
+      "Choisis un nom pour continuer",
     );
     // Lets the themes, loading in the background, settle.
     await act(async () => {});
   });
 
-  it("should only show the launch button once identity, theme and track count are all set", async () => {
+  it("should ask for a theme before creating the game", async () => {
     const utils = setup();
-    const { getByTestId, queryByTestId } = utils;
-
-    expect(queryByTestId("generate-and-launch-btn")).toBeFalsy();
+    const { getByTestId, getByRole, socket, onLaunch } = utils;
 
     await fillIdentity(utils);
-    fireEvent.click(getByTestId("select-theme-80s-btn"));
-    fireEvent.click(getByTestId("select-count-10-btn"));
+    fireEvent.click(getByTestId("create-game-btn"));
 
-    expect(getByTestId("generate-and-launch-btn")).toBeTruthy();
+    expect(getByRole("alert")).toHaveTextContent("Choisis un thème");
+    expect(socket.emit).not.toHaveBeenCalled();
+    expect(onLaunch).not.toHaveBeenCalled();
   });
 
   it("should pick tracks from the chosen preset theme and launch with the creator's identity", async () => {
@@ -107,9 +108,8 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
 
     await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
-    fireEvent.click(getByTestId("select-count-10-btn"));
 
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
+    fireEvent.click(getByTestId("create-game-btn"));
 
     await waitFor(() => expect(onLaunch).toHaveBeenCalled());
 
@@ -127,35 +127,26 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     expect(new Set(trackUris).size).toBe(10);
     trackUris.forEach((uri) => expect(uri).toMatch(/^uri:track-/));
 
+    expect(onLaunch.mock.calls[0][0].theme.name).toBe("80s hits");
     expect(name).toBe("Alice");
     expect(AVATAR_IDS).toContain(avatar);
   });
 
-  it("should create the session with the default timer/cooldown, or the edited values", async () => {
+  it("should create the session with the default settings", async () => {
     const utils = setup({ candidateCount: 15 });
     const { getByTestId, socket, onLaunch } = utils;
 
     await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
-    fireEvent.click(getByTestId("select-count-10-btn"));
-    fireEvent.change(getByTestId("timer-seconds-input"), {
-      target: { value: "8" },
-    });
-    fireEvent.blur(getByTestId("timer-seconds-input"));
-    fireEvent.change(getByTestId("cooldown-seconds-input"), {
-      target: { value: "3" },
-    });
-    fireEvent.blur(getByTestId("cooldown-seconds-input"));
-
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
+    fireEvent.click(getByTestId("create-game-btn"));
 
     await waitFor(() => expect(onLaunch).toHaveBeenCalled());
 
     expect(socket.emit).toHaveBeenCalledWith("createSession", {
       sessionUuid: "session-12345",
       mode: "everybodyPlays",
-      timerSeconds: 8,
-      cooldownSeconds: 3,
+      timerSeconds: 5,
+      cooldownSeconds: 2,
       almostPoints: 0.5,
       fullPoints: 1,
       totalTracks: 10,
@@ -170,9 +161,8 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     fireEvent.change(getByTestId("custom-theme-input"), {
       target: { value: "Céline Dion" },
     });
-    fireEvent.click(getByTestId("select-count-10-btn"));
 
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
+    fireEvent.click(getByTestId("create-game-btn"));
 
     await waitFor(() => expect(onLaunch).toHaveBeenCalled());
 
@@ -188,27 +178,26 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     const { getByTestId, musicProvider, onLaunch } = utils;
 
     musicProvider.search.mockImplementation((query, { offset }) =>
-      Promise.resolve({ items: makeTracks(25, `-page-${offset}`) })
+      Promise.resolve({ items: makeTracks(25, `-page-${offset}`) }),
     );
 
     await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
-    fireEvent.click(getByTestId("select-count-40-btn"));
 
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
+    fireEvent.click(getByTestId("create-game-btn"));
 
     await waitFor(() => expect(onLaunch).toHaveBeenCalled());
 
     // Offsets step by searchPageSize, so no result is skipped or repeated.
-    [0, 25, 50, 75].forEach((offset) =>
+    [0, 25].forEach((offset) =>
       expect(musicProvider.search).toHaveBeenCalledWith("80s hits", {
         limit: 25,
         offset,
-      })
+      }),
     );
 
     const [{ tracks }] = onLaunch.mock.calls[0];
-    expect(tracks).toHaveLength(40);
+    expect(tracks).toHaveLength(10);
   });
 
   it("should let picked themes and one's own theme replace each other", async () => {
@@ -253,7 +242,9 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     fireEvent.click(getByTestId("select-theme-80s-btn"));
     fireEvent.click(getByTestId("select-theme-80s-btn"));
 
-    expect(getByTestId("select-theme-80s-btn").getAttribute("aria-pressed")).toBe("false");
+    expect(
+      getByTestId("select-theme-80s-btn").getAttribute("aria-pressed"),
+    ).toBe("false");
   });
 
   it("should favor the provider's editorial playlist tracks when it has some", async () => {
@@ -266,9 +257,8 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
 
     await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
-    fireEvent.click(getByTestId("select-count-10-btn"));
 
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
+    fireEvent.click(getByTestId("create-game-btn"));
 
     await waitFor(() => expect(onLaunch).toHaveBeenCalled());
 
@@ -288,16 +278,17 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
     const { getByTestId, findByText, musicProvider, onLaunch } = utils;
 
     musicProvider.search.mockRejectedValue(
-      Object.assign(new Error("Too many requests"), { reason: "QUOTA_EXCEEDED" })
+      Object.assign(new Error("Too many requests"), {
+        reason: "QUOTA_EXCEEDED",
+      }),
     );
 
     await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
-    fireEvent.click(getByTestId("select-count-10-btn"));
 
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
+    fireEvent.click(getByTestId("create-game-btn"));
 
-    await findByText(/quota is exhausted/);
+    await findByText(/quota de ta source/);
     expect(onLaunch).not.toHaveBeenCalled();
   });
 
@@ -307,24 +298,11 @@ describe("<ConfigureEverybodyPlaysSession />", () => {
 
     await fillIdentity(utils);
     fireEvent.click(getByTestId("select-theme-80s-btn"));
-    fireEvent.click(getByTestId("select-count-10-btn"));
 
-    fireEvent.click(getByTestId("generate-and-launch-btn"));
+    fireEvent.click(getByTestId("create-game-btn"));
 
-    await findByText(/Not enough tracks/);
+    await findByText(/Pas assez de titres/);
 
     expect(onLaunch).not.toHaveBeenCalled();
-  });
-
-  it("should reveal a bounded numeric input when 'Custom' track count is picked", async () => {
-    const utils = setup();
-    const { getByTestId, queryByLabelText } = utils;
-    await fillIdentity(utils);
-
-    expect(queryByLabelText(/Number of tracks/)).toBeFalsy();
-
-    fireEvent.click(getByTestId("select-count-custom-btn"));
-
-    expect(queryByLabelText(/Number of tracks/)).toBeTruthy();
   });
 });

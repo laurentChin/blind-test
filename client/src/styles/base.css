@@ -9,6 +9,10 @@
 
 html {
   color-scheme: dark;
+  /* No flash of the browser's color over what is tapped: buttons, links and
+     labels show their own pressed state. The property is inherited, so this
+     reaches every element. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {

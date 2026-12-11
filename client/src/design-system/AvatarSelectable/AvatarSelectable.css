@@ -29,8 +29,7 @@
   aspect-ratio: 1;
   border-radius: var(--radius-full);
   cursor: pointer;
-  /* A tap or a double click would otherwise paint a square over the circle. */
-  -webkit-tap-highlight-color: transparent;
+  /* A double click would otherwise select, and paint a square over the circle. */
   user-select: none;
 }
 

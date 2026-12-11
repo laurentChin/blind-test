@@ -25,6 +25,10 @@ if (window.HTMLDialogElement) {
   }
 }
 
+if (!window.HTMLElement.prototype.showPopover) {
+  window.HTMLElement.prototype.showPopover = function showPopover() {};
+}
+
 // Same gap for the Popover API: the toast region only needs the call to
 // exist, tests assert on its content rather than on top-layer visibility.
 if (!window.HTMLElement.prototype.togglePopover) {

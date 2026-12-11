@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 
 import ImageTheme, { THEME_IDS } from "@design-system/ImageTheme/ImageTheme";
 
+import "@design-system/effects/motion.css";
 import "@design-system/CardThemeSelection/CardThemeSelection.css";
 
 // One entry per `Layout` variant of the Figma component set, with the step of

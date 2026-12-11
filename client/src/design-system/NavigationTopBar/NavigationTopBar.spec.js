@@ -119,4 +119,26 @@ describe("NavigationTopBar stylesheet", () => {
       /min-block-size:\s*calc\(var\(--padding-xs\) \* 2 \+ var\(--size-40\)\)/,
     );
   });
+
+  describe("music source as a button", () => {
+    it("is plain text without a handler", () => {
+      render(<NavigationTopBar musicProvider="spotify" />);
+
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+
+    it("is a button, read as the provider connected, once there is a handler", () => {
+      const onMusicProviderClick = jest.fn();
+      render(
+        <NavigationTopBar
+          musicProvider="spotify"
+          onMusicProviderClick={onMusicProviderClick}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Spotify Connecté" }));
+
+      expect(onMusicProviderClick).toHaveBeenCalledTimes(1);
+    });
+  });
 });

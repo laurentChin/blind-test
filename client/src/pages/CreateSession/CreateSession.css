@@ -24,7 +24,7 @@
   inline-size: 100%;
 }
 
-.create-session-step > :is(.role-select, .provider-grid) {
+.create-session-step > .provider-grid {
   justify-content: center;
 }
 
@@ -48,63 +48,28 @@
   color: var(--color-text-on-dark);
 }
 
-.create-session-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--gap-md);
-}
-
 @media (width >= 1024px) {
   .create-session-heading {
     font: var(--font-heading-xl-desktop);
   }
 }
 
-/* From the role step to the configuration screen, whose top bar
-   (`Navigation/Top bar`) holds the logo in its horizontal lockup.
+/* From the role step to the configuration screen, both under the same top
+   bar (`Navigation/Top bar`).
 
    `openConfiguration` runs the navigation in a view transition named
-   "top-bar". The mark of this page's lockup and the one of the top bar share
-   a name, so the browser flies one onto the other; the name under it here
-   fades out with the page, and the one of the top bar fades in once the mark
-   is nearly there. The selectors reach into the lockup's own classes: the
-   transition is this flow's, not the design system's. */
+   "top-bar". The bar is a group of its own, the same on both pages, so it
+   stays where it is rather than fading out and in with the page, which
+   would make its logo blink. */
 :root[data-view-transition="top-bar"] {
-  --top-bar-logo-duration: 780ms;
+  --top-bar-page-duration: 780ms;
 }
 
-/* The splash screen's landing spot: the whole lockup is not what flies. One
-   class more than the rule that names it in SetupScreen.css, so it wins
-   whatever the order the two stylesheets load in. */
-:root[data-view-transition="top-bar"] .CreateSession [data-splash-logo-target] {
-  view-transition-name: none;
+:root[data-view-transition="top-bar"] .navigation-top-bar {
+  view-transition-name: top-bar;
 }
 
-:root[data-view-transition="top-bar"] .create-session-logo .logo-app,
-:root[data-view-transition="top-bar"] .navigation-top-bar-logo .logo-app {
-  view-transition-name: top-bar-logo;
-}
-
-:root[data-view-transition="top-bar"]
-  .navigation-top-bar-logo
-  .logo-app-lockup-wordmark {
-  view-transition-name: top-bar-wordmark;
-}
-
-:root[data-view-transition="top-bar"]::view-transition-group(top-bar-logo) {
-  animation-duration: var(--top-bar-logo-duration);
-  /* Decelerate, like the splash screen's flight. */
-  animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-}
-
-:root[data-view-transition="top-bar"]::view-transition-new(top-bar-wordmark) {
-  animation: top-bar-wordmark-in calc(var(--top-bar-logo-duration) / 2) ease-out
-    calc(var(--top-bar-logo-duration) / 2) both;
-}
-
-/* The pages swap more gently than the browser's 250ms cross-fade, slowly
-   enough for the screen to land with the logo rather than ahead of it.
+/* The pages swap more gently than the browser's 250ms cross-fade.
 
    Both captures hold the backdrop, the same on both pages: fading one out
    while the other fades in would dim it in between. So the role step stays
@@ -116,18 +81,12 @@
 }
 
 :root[data-view-transition="top-bar"]::view-transition-new(root) {
-  animation: top-bar-page-in calc(var(--top-bar-logo-duration) * 0.8)
-    ease-in-out calc(var(--top-bar-logo-duration) * 0.1) both;
+  animation: top-bar-page-in calc(var(--top-bar-page-duration) * 0.8)
+    ease-in-out calc(var(--top-bar-page-duration) * 0.1) both;
   mix-blend-mode: normal;
 }
 
 @keyframes top-bar-page-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes top-bar-wordmark-in {
   from {
     opacity: 0;
   }

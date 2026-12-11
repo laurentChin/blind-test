@@ -1,5 +1,8 @@
 import * as logger from "../logger.js";
-import { createSessionState } from "../sessions/session.js";
+import {
+  createSessionState,
+  updateSessionSettings,
+} from "../sessions/session.js";
 import { takenAvatars } from "../players/players.js";
 import {
   GAME_MODE,
@@ -37,6 +40,15 @@ export function registerSessionHandlers(io, socket, sessions, verboseOutput) {
       socket.join(sessionUuid);
     }
   );
+
+  socket.on("updateSettings", ({ sessionUuid, ...settings }) => {
+    const session = sessions.get(sessionUuid);
+    const updated = session && updateSessionSettings(session, settings);
+
+    if (updated) {
+      socket.to(sessionUuid).emit("settingsUpdate", updated);
+    }
+  });
 
   socket.on("joinWaitingRoom", (sessionUuid, ack) => {
     if (verboseOutput) {
