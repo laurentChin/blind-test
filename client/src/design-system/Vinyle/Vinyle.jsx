@@ -1,7 +1,8 @@
-import { useId } from "react";
+import { useId, useRef } from "react";
 import PropTypes from "prop-types";
 
 import VinyleDisc from "@design-system/Vinyle/VinyleDisc";
+import useTurntable from "@design-system/Vinyle/useTurntable";
 
 import "@design-system/Vinyle/Vinyle.css";
 
@@ -31,7 +32,14 @@ const labelOf = ({ type, playing, remaining, coverAlt }) =>
  * `countdown` is read by the two timer types: `seconds` is its whole length,
  * `elapsed` how much of it is gone.
  *
- * The circles shown while `playing` blend into whatever is behind them. For that, the screen that holds the background must set
+ * While `playing`, the record turns at 33 rpm and the circles behind it beat
+ * on the bass of `audio`, the `<audio>` element of the track, when it can be
+ * analysed (same origin, or `crossorigin` with CORS on the server); otherwise,
+ * or without it, they follow the pattern of the Figma prototype. The component
+ * only listens to that element: playing and pausing it is the screen's job.
+ *
+ * The circles blend into whatever is behind them. For that, the screen that
+ * holds the background must set
  * `isolation: isolate` and no `transform`, and nothing between it and this
  * component may set a `transform`, an `opacity`, a `filter` or an `isolation`.
  * They also reach 76px past the record on each side (91px at the large size).
@@ -43,9 +51,13 @@ const Vinyle = ({
   countdown = { seconds: 0 },
   coverSrc,
   coverAlt = "Pochette de l’album",
+  audio,
   ...divProps
 }) => {
   const id = useId();
+  const discRef = useRef(null);
+  const beatsRef = useRef(null);
+  useTurntable({ discRef, beatsRef, playing, audio });
   const { seconds, elapsed = 0 } = countdown;
   const remaining = Math.max(0, Math.ceil(seconds - elapsed));
   const progress =
@@ -61,12 +73,13 @@ const Vinyle = ({
       role="img"
       aria-label={labelOf({ type, playing, remaining, coverAlt })}
     >
-      <span className="vinyle-beats" aria-hidden="true">
+      <span ref={beatsRef} className="vinyle-beats" aria-hidden="true">
         <span className="vinyle-beat" />
         <span className="vinyle-beat" />
         <span className="vinyle-beat" />
       </span>
       <VinyleDisc
+        ref={discRef}
         id={id}
         progress={isCountdown(type) ? progress : 0}
         coverSrc={type === "reveal" ? coverSrc : undefined}
@@ -105,6 +118,9 @@ Vinyle.propTypes = {
   }),
   coverSrc: PropTypes.string,
   coverAlt: PropTypes.string,
+  audio: PropTypes.instanceOf(
+    typeof HTMLAudioElement === "undefined" ? Object : HTMLAudioElement,
+  ),
 };
 
 export default Vinyle;

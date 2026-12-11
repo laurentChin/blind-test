@@ -166,7 +166,7 @@ describe("Vinyle stylesheet", () => {
   it("blends the circles into the screen the way Figma does", () => {
     expect(css).toMatch(/\.vinyle-beat\s*\{[^}]*mix-blend-mode:\s*overlay/);
     expect(css).toMatch(
-      /opacity:\s*calc\(var\(--vinyle-beat-opacity\) \* 0\.68\)/,
+      /opacity:\s*calc\(\s*var\(--vinyle-beat-opacity\) \* 0\.68 \* var\(--vinyle-beats-fade, 0\)/,
     );
     expect(css).not.toMatch(/soft-light/);
   });

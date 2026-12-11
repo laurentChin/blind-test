@@ -33,6 +33,15 @@
   overflow: visible;
 }
 
+/* The record turns around the centre of its disc, which the JS writes to
+   `--vinyle-angle` at each frame. The text above it stays upright, and so does
+   the countdown sector: it turns back by the same angle. */
+.vinyle-disc {
+  rotate: var(--vinyle-angle, 0deg);
+  transform-origin: calc(var(--vinyle-unit) * 158.469)
+    calc(var(--vinyle-unit) * 160.398);
+}
+
 /* The sound beat: three white circles behind the record, shown while the music
    plays.
 
@@ -53,7 +62,11 @@
   border-radius: var(--radius-full);
   background: white;
   mix-blend-mode: overlay;
-  opacity: 0;
+  /* Both written by the JS at each frame, never animated in CSS. */
+  scale: var(--vinyle-beat-scale, 1);
+  opacity: calc(
+    var(--vinyle-beat-opacity) * 0.68 * var(--vinyle-beats-fade, 0)
+  );
 }
 
 .vinyle-beat:nth-child(1) {
@@ -71,12 +84,11 @@
   --vinyle-beat-opacity: 0.6;
 }
 
-.vinyle[data-playing] .vinyle-beat {
-  opacity: calc(var(--vinyle-beat-opacity) * 0.68);
-}
-
 .vinyle-sector {
   mix-blend-mode: overlay;
+  rotate: calc(var(--vinyle-angle, 0deg) * -1);
+  transform-box: view-box;
+  transform-origin: 158.469px 160.398px;
 }
 
 .vinyle-label {

@@ -27,7 +27,7 @@ const sectorPath = (progress) => {
 
 // The colors written here are the scenery of the record, on purpose outside the
 // tokens. The ones that carry meaning are in the stylesheet.
-const VinyleDisc = ({ id, progress = 0, coverSrc }) => {
+const VinyleDisc = ({ ref, id, progress = 0, coverSrc }) => {
   const halo = `${id}-halo`;
   const sheen = `${id}-sheen`;
   const blueBlur = `${id}-blue-blur`;
@@ -36,7 +36,8 @@ const VinyleDisc = ({ id, progress = 0, coverSrc }) => {
 
   return (
     <svg
-      className="vinyle-layer"
+      ref={ref}
+      className="vinyle-layer vinyle-disc"
       viewBox="0 0 317 319"
       fill="none"
       aria-hidden="true"
@@ -184,6 +185,7 @@ const VinyleDisc = ({ id, progress = 0, coverSrc }) => {
 };
 
 VinyleDisc.propTypes = {
+  ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
   id: PropTypes.string.isRequired,
   progress: PropTypes.number,
   coverSrc: PropTypes.string,
