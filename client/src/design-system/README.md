@@ -259,11 +259,11 @@ its title and text itself.
 
 ### Game
 
-| Component       | Figma name          | Variants / states | Status |
-| --------------- | ------------------- | ----------------- | ------ |
-| GameInfosManche | `Game/Infos manche` | —                 | ⬜     |
-| GameControl     | `Game/Game control` | playing, paused   | ⬜     |
-| Vinyle          | `Vinyle`            | —                 | ⬜     |
+| Component       | Figma name          | Variants / states                              | Status |
+| --------------- | ------------------- | ---------------------------------------------- | ------ |
+| GameInfosManche | `Game/Infos manche` | —                                              | ⬜     |
+| GameControl     | `Game/Game control` | playing, paused                                | ⬜     |
+| Vinyle          | `Vinyle`            | guess, timer, timer-disabled, reveal, disabled | ✅     |
 
 ### Images
 
