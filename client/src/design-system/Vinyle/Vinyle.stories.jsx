@@ -1,4 +1,7 @@
-import discoImage from "@design-system/ImageTheme/assets/disco.webp";
+// An album cover for the reveal stories only: the game takes its covers from
+// the music source. Kept as exported, 500px: enough for the large record
+// (192px) on a dense screen, where a smaller copy looked blurred.
+import demoCover from "@design-system/Vinyle/assets/demo-cover.jpg";
 import Vinyle, {
   VINYLE_SIZES,
   VINYLE_TYPES,
@@ -151,7 +154,11 @@ export const TimerOver = {
 };
 
 export const Reveal = {
-  args: { type: "reveal", coverSrc: discoImage },
+  args: {
+    type: "reveal",
+    coverSrc: demoCover,
+    coverAlt: "Sehnsucht, Rammstein",
+  },
 };
 
 export const Disabled = {
@@ -173,7 +180,13 @@ export const Desktop = {
   render: () => (
     <>
       <Vinyle size="large" playing />
-      <Vinyle size="large" type="reveal" coverSrc={discoImage} playing />
+      <Vinyle
+        size="large"
+        type="reveal"
+        coverSrc={demoCover}
+        coverAlt="Sehnsucht, Rammstein"
+        playing
+      />
     </>
   ),
 };

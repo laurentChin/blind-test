@@ -87,6 +87,13 @@ describe("Vinyle", () => {
     expect(container.querySelector("text")).not.toBeInTheDocument();
   });
 
+  it("keeps the album cover upright, off the record that turns", () => {
+    const { container } = renderVinyle({ type: "reveal", coverSrc: "c.jpg" });
+
+    expect(container.querySelector(".vinyle-disc image")).toBeNull();
+    expect(cover(container)).toBeInTheDocument();
+  });
+
   it.each([
     [{}, "Disque en pause"],
     [{ playing: true }, "Disque en lecture"],

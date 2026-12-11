@@ -10,6 +10,12 @@ import "@design-system/Vinyle/Vinyle.css";
 const VINYLE_TYPES = ["guess", "timer", "timer-disabled", "reveal", "disabled"];
 const VINYLE_SIZES = ["default", "large"];
 
+// The centre of the disc, in the coordinates of the drawing, and the radius of
+// the album cover that replaces the label on reveal: 160px wide.
+const CX = 158.469;
+const CY = 160.398;
+const COVER_R = 80;
+
 const isCountdown = (type) => type === "timer" || type === "timer-disabled";
 
 const secondsLabel = (count) => `${count} seconde${count > 1 ? "s" : ""}`;
@@ -82,28 +88,42 @@ const Vinyle = ({
         ref={discRef}
         id={id}
         progress={isCountdown(type) ? progress : 0}
-        coverSrc={type === "reveal" ? coverSrc : undefined}
       />
-      {type !== "reveal" && (
-        // A layer of its own: the record turns under it, the text stays upright.
-        <svg className="vinyle-layer" viewBox="0 0 317 319" aria-hidden="true">
-          <circle
-            className="vinyle-core"
-            cx="158.469"
-            cy="160.398"
-            r="37.8435"
-          />
-          <text
-            className="vinyle-text"
-            x="158.469"
-            y="162.4"
-            textAnchor="middle"
-            dominantBaseline="central"
-          >
-            {isCountdown(type) ? remaining : "?"}
-          </text>
-        </svg>
-      )}
+      {/* A layer of its own: the record turns under it, and the label above
+          stays upright — digit, question mark or album cover. */}
+      <svg className="vinyle-layer" viewBox="0 0 317 319" aria-hidden="true">
+        {type === "reveal" ? (
+          coverSrc && (
+            <>
+              <clipPath id={`${id}-cover-clip`}>
+                <circle cx={CX} cy={CY} r={COVER_R} />
+              </clipPath>
+              <image
+                href={coverSrc}
+                x={CX - COVER_R}
+                y={CY - COVER_R}
+                width={COVER_R * 2}
+                height={COVER_R * 2}
+                preserveAspectRatio="xMidYMid slice"
+                clipPath={`url(#${id}-cover-clip)`}
+              />
+            </>
+          )
+        ) : (
+          <>
+            <circle className="vinyle-core" cx={CX} cy={CY} r="37.8435" />
+            <text
+              className="vinyle-text"
+              x={CX}
+              y="162.4"
+              textAnchor="middle"
+              dominantBaseline="central"
+            >
+              {isCountdown(type) ? remaining : "?"}
+            </text>
+          </>
+        )}
+      </svg>
     </div>
   );
 };

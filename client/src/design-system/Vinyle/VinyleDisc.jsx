@@ -5,8 +5,6 @@ import PropTypes from "prop-types";
 const CX = 158.469;
 const CY = 160.398;
 const R = 136;
-// The radius of the album cover that replaces the label on reveal: 160px wide.
-const COVER_R = 80;
 
 const DARK_GROOVES = [125.357, 111.165, 93.4261, 79.2348];
 const LIGHT_GROOVES = [117.67, 104.407, 87.828, 74.5651, 54.6708];
@@ -27,12 +25,11 @@ const sectorPath = (progress) => {
 
 // The colors written here are the scenery of the record, on purpose outside the
 // tokens. The ones that carry meaning are in the stylesheet.
-const VinyleDisc = ({ ref, id, progress = 0, coverSrc }) => {
+const VinyleDisc = ({ ref, id, progress = 0 }) => {
   const halo = `${id}-halo`;
   const sheen = `${id}-sheen`;
   const blueBlur = `${id}-blue-blur`;
   const pinkBlur = `${id}-pink-blur`;
-  const coverClip = `${id}-cover-clip`;
 
   return (
     <svg
@@ -105,9 +102,6 @@ const VinyleDisc = ({ ref, id, progress = 0, coverSrc }) => {
         >
           <feGaussianBlur stdDeviation="21.287" />
         </filter>
-        <clipPath id={coverClip}>
-          <circle cx={CX} cy={CY} r={COVER_R} />
-        </clipPath>
       </defs>
 
       {/* The halo is cast by the opaque disc. The Figma export hangs it on the
@@ -169,17 +163,6 @@ const VinyleDisc = ({ ref, id, progress = 0, coverSrc }) => {
 
       <circle className="vinyle-label" cx={CX} cy={CY} r="57.9478" />
       <circle cx={CX} cy={CY} r="43.7565" fill="#47435A" />
-      {coverSrc && (
-        <image
-          href={coverSrc}
-          x={CX - COVER_R}
-          y={CY - COVER_R}
-          width={COVER_R * 2}
-          height={COVER_R * 2}
-          preserveAspectRatio="xMidYMid slice"
-          clipPath={`url(#${coverClip})`}
-        />
-      )}
     </svg>
   );
 };
@@ -188,7 +171,6 @@ VinyleDisc.propTypes = {
   ref: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
   id: PropTypes.string.isRequired,
   progress: PropTypes.number,
-  coverSrc: PropTypes.string,
 };
 
 export default VinyleDisc;
