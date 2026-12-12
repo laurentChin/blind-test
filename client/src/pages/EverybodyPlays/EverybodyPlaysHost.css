@@ -1,7 +1,5 @@
 .EverybodyPlaysHost.EverybodyPlaysHost:has(.setup-step) {
-  max-inline-size: none;
   inline-size: 100%;
-  margin: 0;
 }
 
 .EverybodyPlaysHost-room {

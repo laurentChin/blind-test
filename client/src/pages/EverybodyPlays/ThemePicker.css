@@ -118,7 +118,15 @@
 }
 
 @media (width >= 1024px) {
+  /* One's own theme follows the featured ones rather than sit on the
+     footer. */
   .theme-picker-featured {
+    flex: none;
     padding-inline: var(--padding-screen-x-desktop);
+  }
+
+  /* The white band shares the edges of what is above it. */
+  .theme-picker-custom {
+    margin-inline: var(--padding-screen-x-desktop);
   }
 }
