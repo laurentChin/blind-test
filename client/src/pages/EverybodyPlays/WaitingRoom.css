@@ -1,6 +1,12 @@
 /* The waiting room: the invitation on the dark background, the players in a
    white sheet below it; side by side on a wide screen. */
 
+.waiting-room-content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
 .waiting-room-header {
   padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile) 0;
   text-align: start;
@@ -108,9 +114,18 @@
   }
 }
 
+/* The wide screen's sizes are the mockup's own: a centred block of 848px, the
+   players in a 388px card of 390px at least. */
 @media (width >= 1024px) {
+  .waiting-room-content {
+    box-sizing: border-box;
+    inline-size: min(848px, 100% - var(--padding-screen-x-desktop) * 2);
+    margin-inline: auto;
+    padding-block: var(--padding-screen-y-desktop) var(--gap-xl);
+  }
+
   .waiting-room-header {
-    padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop) 0;
+    padding: 0;
   }
 
   .waiting-room-header .setup-step-title {
@@ -118,20 +133,25 @@
   }
 
   .waiting-room-columns {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 388px);
+    align-items: start;
     gap: var(--gap-xl);
-    padding: var(--gap-xl) var(--padding-screen-x-desktop);
+    padding-block-start: var(--gap-xl);
   }
 
   .waiting-room-invite {
-    flex: 1 1 400px;
-    padding: 0;
+    padding: var(--gap-sm) 0 0;
   }
 
   .waiting-room-invite .button {
     align-self: center;
+    inline-size: min(322px, 100%);
+  }
+
+  .waiting-room-codes {
+    flex-wrap: nowrap;
   }
 
   .waiting-room-codes .image-theme {
@@ -139,11 +159,18 @@
   }
 
   .waiting-room-qr {
-    inline-size: 198px;
+    inline-size: 186px;
   }
 
   .waiting-room-players {
-    flex: 0 1 412px;
+    box-sizing: border-box;
+    min-block-size: 390px;
     border-radius: var(--radius-sm);
+  }
+
+  .waiting-room-players h2 {
+    padding-block-end: var(--gap-sm);
+    border-block-end: var(--border-width-default) solid
+      var(--color-border-default);
   }
 }

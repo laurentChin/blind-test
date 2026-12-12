@@ -199,7 +199,7 @@ const SettingsPanel = forwardRef(function SettingsPanel(
               inert={isArmed}
               onClick={() => confirmCancel(onCancelGame)}
             >
-              Annuler la partie
+              Stopper la partie
             </Button>
             <Button
               variant="destructive"
@@ -208,7 +208,7 @@ const SettingsPanel = forwardRef(function SettingsPanel(
               inert={!isArmed}
               onClick={() => confirmCancel(onCancelGame)}
             >
-              Confirmer l’annulation
+              Confirmer l’arrêt
             </Button>
           </div>
         </div>

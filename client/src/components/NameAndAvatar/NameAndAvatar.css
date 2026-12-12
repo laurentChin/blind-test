@@ -153,6 +153,17 @@
   .name-and-avatar-intro {
     padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop);
   }
+
+  /* As high as its rows of avatars, not the rest of the screen, and as wide as
+     the name above it: from the preview to the end of the field. */
+  .name-and-avatar .name-and-avatar-card {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: calc(100% - var(--padding-screen-x-desktop) * 2);
+    max-inline-size: calc(
+      var(--content-max-width) - var(--padding-screen-x-desktop) * 2
+    );
+  }
 }
 
 /* An error under the name keeps the preview level with the field. */

@@ -52,41 +52,46 @@ const WaitingRoom = ({
       error={error}
       onSubmit={onStart}
     >
-      <header className="waiting-room-header">
-        <h1 className="setup-step-title">Inviter des joueurs</h1>
-        <p>Thème&nbsp;: {theme.name}</p>
-      </header>
-      <div className="waiting-room-columns">
-        <div className="waiting-room-invite">
-          <div className="waiting-room-codes">
-            <ImageTheme theme={illustrationOf(theme.illustration)} size="180" />
-            <div className="waiting-room-qr">
-              <QrCode value={joinUrl} />
+      <div className="waiting-room-content">
+        <header className="waiting-room-header">
+          <h1 className="setup-step-title">Inviter des joueurs</h1>
+          <p>Thème&nbsp;: {theme.name}</p>
+        </header>
+        <div className="waiting-room-columns">
+          <div className="waiting-room-invite">
+            <div className="waiting-room-codes">
+              <ImageTheme
+                theme={illustrationOf(theme.illustration)}
+                size="180"
+              />
+              <div className="waiting-room-qr">
+                <QrCode value={joinUrl} />
+              </div>
             </div>
+            <Button
+              variant="secondary"
+              size="medium"
+              iconLeft={<Icon name="share" />}
+              onClick={share}
+            >
+              Partager le lien
+            </Button>
           </div>
-          <Button
-            variant="secondary"
-            size="medium"
-            iconLeft={<Icon name="share" />}
-            onClick={share}
-          >
-            Partager le lien
-          </Button>
+          <section className="waiting-room-players">
+            <h2 id="waiting-room-players">Prêts à jouer ({players.length})</h2>
+            <ul aria-labelledby="waiting-room-players">
+              {players.map(({ uuid, name, avatar }) => (
+                <li key={uuid}>
+                  <AvatarImage image={avatar} />
+                  <span>
+                    {name}
+                    {uuid === selfUuid && " (toi)"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-        <section className="waiting-room-players">
-          <h2 id="waiting-room-players">Prêts à jouer ({players.length})</h2>
-          <ul aria-labelledby="waiting-room-players">
-            {players.map(({ uuid, name, avatar }) => (
-              <li key={uuid}>
-                <AvatarImage image={avatar} />
-                <span>
-                  {name}
-                  {uuid === selfUuid && " (toi)"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
       </div>
     </SetupStep>
   );

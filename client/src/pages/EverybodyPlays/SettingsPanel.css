@@ -149,9 +149,62 @@
   }
 }
 
+/* On a wide screen: a drawer as high as the screen, the close button of the
+   top bar over it, and a veil over the rest, footer included. 576px and the
+   veil's opacity are the mockup's own. */
 @media (width >= 1024px) {
   .settings-panel {
-    inline-size: 412px;
+    inset-block-start: 0;
+    inline-size: 576px;
+    padding-block-start: var(--top-bar-height);
+  }
+
+  .settings-panel .setup-step-title {
+    font: var(--font-heading-xl-desktop);
+  }
+
+  /* Every setting shows without scrolling on a laptop screen. */
+  .settings-panel-content {
+    gap: var(--gap-lg);
+  }
+
+  .settings-panel-cube .button {
+    --button-max-width: none;
+  }
+
+  .EverybodyPlaysHost-room::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: var(--gradient-brand-1);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .EverybodyPlaysHost-room:has(~ .settings-panel[data-open])::after {
+    opacity: 0.6;
+  }
+
+  /* The top bar lets the panel and the veil show through, its logo dimmed
+     with the rest. */
+  .App:has(.settings-panel[data-open]) .navigation-top-bar {
+    background-color: transparent;
+  }
+
+  .App:has(.settings-panel[data-open]) .navigation-top-bar-logo {
+    opacity: 0.6;
+  }
+}
+
+@media (width >= 1024px) and (prefers-reduced-motion: no-preference) {
+  .EverybodyPlaysHost-room::after,
+  .navigation-top-bar-logo {
+    transition: opacity 220ms;
+  }
+
+  .navigation-top-bar {
+    transition: background-color 220ms;
   }
 }
 

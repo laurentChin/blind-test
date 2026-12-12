@@ -1,7 +1,9 @@
-/* A step before a game. The screen runs edge to edge: `main` and the wrappers
-   between it and the step give up their padding and stretch. */
+/* A step before a game. The screen runs edge to edge, so that its footer spans
+   it: `main` and the wrappers between it and the step give up their padding,
+   their width cap and stretch. */
 
 .App main:has(.setup-step) {
+  max-width: none;
   padding: 0;
 }
 
@@ -12,6 +14,16 @@
   flex: 1;
   align-items: stretch;
   gap: 0;
+}
+
+.App main *:has(.setup-step) {
+  max-inline-size: none;
+  margin: 0;
+}
+
+/* The footer is the last thing on the screen: no Privacy link under it. */
+.App:has(.setup-step) .App-footer {
+  display: none;
 }
 
 .setup-step {
@@ -28,7 +40,18 @@
   font: var(--font-heading-xl-mobile);
 }
 
+/* Only the footer spans the screen: what is above it keeps to the column of the
+   app. After the title's own rule, whose zero margin it overrides. */
+.setup-step > :where(:not(.setup-step-footer)) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: var(--content-max-width);
+  margin-inline: auto;
+}
+
 .setup-step-footer {
+  /* At the bottom of the screen, even under a content that does not fill it. */
+  margin-block-start: auto;
   position: sticky;
   inset-block-end: 0;
   z-index: 1;
