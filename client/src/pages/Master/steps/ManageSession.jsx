@@ -8,6 +8,7 @@ import { useMusicProvider } from "@contexts/MusicProvider";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { useConfirmAction } from "@/hooks/useConfirmAction";
 import { useToast } from "@components/Toast/Toast";
+import { useCancellableGame } from "@contexts/TopBarAction";
 
 import "@pages/Master/steps/ManageSession.css";
 import { ChallengerList } from "@components/ChallengerList/ChallengerList";
@@ -18,7 +19,7 @@ const ManageSession = ({ sessionUuid, socket, ...props }) => {
   const showToast = useToast();
 
   const [isPlayerReady, setPlayerReadyState] = useState(
-    props.isPlayerReady || false
+    props.isPlayerReady || false,
   );
   const [player, setPlayer] = useState(props.player || {});
   const [challengers, setChallengers] = useState([]);
@@ -32,17 +33,20 @@ const ManageSession = ({ sessionUuid, socket, ...props }) => {
   useEffect(() => {
     if (props.isPlayerReady) return;
 
-    musicProvider.setupPlayer((readyDeviceId) => {
-      setPlayerReadyState(true);
-      setDeviceId(readyDeviceId);
-      setPlayer(musicProvider.getPlayer());
-      socket.emit("createSession", {
-        sessionUuid,
-        timerSeconds: props.timerSeconds,
-        cooldownSeconds: props.cooldownSeconds,
-        totalTracks: tracks.length,
-      });
-    }, (message) => showToast(message, { persistent: true }));
+    musicProvider.setupPlayer(
+      (readyDeviceId) => {
+        setPlayerReadyState(true);
+        setDeviceId(readyDeviceId);
+        setPlayer(musicProvider.getPlayer());
+        socket.emit("createSession", {
+          sessionUuid,
+          timerSeconds: props.timerSeconds,
+          cooldownSeconds: props.cooldownSeconds,
+          totalTracks: tracks.length,
+        });
+      },
+      (message) => showToast(message, { persistent: true }),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -108,14 +112,24 @@ const ManageSession = ({ sessionUuid, socket, ...props }) => {
         // whose startPlayer never starts playback in the first place).
         player.pause?.();
         setSessionStartStatus(true);
-      })
+      }),
     );
   };
 
+  const cancelSession = () => {
+    player.pause?.();
+    socket.emit("closeSession", { sessionUuid });
+  };
+
+  useCancellableGame({
+    enabled: true,
+    needsConfirm: hasSessionStart || challengers.length > 0,
+    onCancel: cancelSession,
+  });
+
   const closeSession = () =>
     runCloseSession(() => {
-      player.pause?.();
-      socket.emit("closeSession", { sessionUuid });
+      cancelSession();
       navigate("/");
     });
 

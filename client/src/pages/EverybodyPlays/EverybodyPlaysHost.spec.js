@@ -2,7 +2,10 @@ import React from "react";
 import { render, fireEvent, waitFor, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-import { TopBarActionContext } from "@contexts/TopBarAction";
+import {
+  CancellableGameContext,
+  TopBarActionContext,
+} from "@contexts/TopBarAction";
 import { EverybodyPlaysHost } from "@pages/EverybodyPlays/EverybodyPlaysHost";
 import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
 
@@ -495,6 +498,51 @@ describe("<EverybodyPlaysHost />", () => {
       "uri:track-1",
     ]);
     expect(queryByRole("heading", { name: "Inviter des joueurs" })).toBeNull();
+  });
+
+  it("should only warn before cancelling once someone else has joined", () => {
+    getSelectedProvider.mockReturnValue("spotify");
+    const pause = jest.fn();
+    useMusicProvider.mockReturnValue({
+      isAuthenticated: true,
+      login: jest.fn().mockResolvedValue(),
+      setupPlayer: jest.fn((cb) => cb("device-1")),
+      getPlayer: jest.fn().mockReturnValue({ pause }),
+      setPlayerStateChangeCb: jest.fn(),
+    });
+    const setGame = jest.fn();
+    const { getByTestId } = render(
+      <MemoryRouter initialEntries={["/create-session/everybody-plays"]}>
+        <CancellableGameContext.Provider value={setGame}>
+          <EverybodyPlaysHost />
+        </CancellableGameContext.Provider>
+      </MemoryRouter>,
+    );
+    const join = (players) =>
+      act(() =>
+        socketListeners.challengersUpdate.forEach((listener) =>
+          listener(players),
+        ),
+      );
+
+    fireEvent.click(getByTestId("mock-launch-btn"));
+    join([{ uuid: "player-1", name: "Alice", avatar: "losange-rose" }]);
+
+    expect(setGame.mock.lastCall[0].needsConfirm).toBe(false);
+
+    join([
+      { uuid: "player-1", name: "Alice", avatar: "losange-rose" },
+      { uuid: "player-2", name: "Bob", avatar: "losange-rose" },
+    ]);
+
+    expect(setGame.mock.lastCall[0].needsConfirm).toBe(true);
+
+    act(() => setGame.mock.lastCall[0].cancel());
+
+    expect(pause).toHaveBeenCalled();
+    expect(socketEmit).toHaveBeenCalledWith("closeSession", {
+      sessionUuid: "session-uuid-test",
+    });
   });
 
   it("should say the player is not ready rather than start", () => {

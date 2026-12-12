@@ -17,6 +17,10 @@ const TOP_BAR_ACTION_ICONS = ["settings", "close"];
  * The bar at the top of the screens (Figma: `Navigation/Top bar`): the app
  * logo on the left and, on the right, an optional icon button.
  *
+ * With `onLogoClick` the logo is a link to the start of the game creation. A
+ * plain click is handed to the handler, which decides whether to leave; a
+ * modified one opens the link elsewhere and leaves the screen as it is.
+ *
  * Passing `musicProvider` is the `Music connected` state of the Figma
  * component: the connection status takes the place of the button, so an
  * `action` passed along with it is not rendered. There is no `state` prop,
@@ -29,7 +33,20 @@ const TOP_BAR_ACTION_ICONS = ["settings", "close"];
  * states: it only shows an icon, so `action.label` is its accessible name and
  * is required.
  */
-const NavigationTopBar = ({ action, musicProvider, onMusicProviderClick }) => {
+const NavigationTopBar = ({
+  action,
+  musicProvider,
+  onMusicProviderClick,
+  onLogoClick,
+}) => {
+  const followLogo = (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+
+    event.preventDefault();
+    onLogoClick();
+  };
+
   const status = (
     <>
       {/* Named by the provider alone, to be read as "Spotify Connecté". */}
@@ -49,9 +66,20 @@ const NavigationTopBar = ({ action, musicProvider, onMusicProviderClick }) => {
       data-pinned={action ? "" : undefined}
     >
       {/* The lockup takes the width of its host, which this element sets. */}
-      <div className="navigation-top-bar-logo">
-        <LogoAppLockup orientation="horizontal" />
-      </div>
+      {onLogoClick ? (
+        <a
+          className="navigation-top-bar-logo"
+          href="/"
+          aria-label="C-KOI, revenir au début de la création"
+          onClick={followLogo}
+        >
+          <LogoAppLockup orientation="horizontal" alt="" />
+        </a>
+      ) : (
+        <div className="navigation-top-bar-logo">
+          <LogoAppLockup orientation="horizontal" />
+        </div>
+      )}
       {musicProvider ? (
         onMusicProviderClick ? (
           <button
@@ -86,6 +114,7 @@ NavigationTopBar.propTypes = {
   }),
   musicProvider: PropTypes.oneOf(MUSIC_PROVIDER_IDS),
   onMusicProviderClick: PropTypes.func,
+  onLogoClick: PropTypes.func,
 };
 
 export default NavigationTopBar;
