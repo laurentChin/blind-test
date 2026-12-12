@@ -14,7 +14,7 @@ import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
 import { useProviderAuth } from "@/hooks/useProviderAuth";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { useConfirmAction } from "@/hooks/useConfirmAction";
-import { useTopBarAction } from "@contexts/TopBarAction";
+import { useCancellableGame, useTopBarAction } from "@contexts/TopBarAction";
 import { ConfigureEverybodyPlaysSession } from "@pages/EverybodyPlays/ConfigureEverybodyPlaysSession";
 import { ThemeStep } from "@pages/EverybodyPlays/ThemeStep";
 import { WaitingRoom } from "@pages/EverybodyPlays/WaitingRoom";
@@ -125,6 +125,20 @@ const EverybodyPlaysHost = () => {
     onClick: toggleSettings,
   });
 
+  // Before the start, only players waiting in the room are worth a warning.
+  const hasOtherPlayers = challengers.some(
+    ({ uuid }) => uuid !== selfPlayer?.uuid,
+  );
+
+  useCancellableGame({
+    enabled: !!identity,
+    needsConfirm: hasSessionStart || hasOtherPlayers,
+    onCancel: () => {
+      musicProvider.getPlayer()?.pause?.();
+      socket.emit("closeSession", { sessionUuid: SESSION_UUID });
+    },
+  });
+
   useEffect(() => {
     if (!isSettingsOpen) return;
 
@@ -207,23 +221,33 @@ const EverybodyPlaysHost = () => {
     // The only client that can drive playback for the whole room: whoever
     // scores (or the host's own "Skip") triggers this broadcast, and this is
     // the one tab holding the actual Spotify/Apple Music player instance.
-    socket.on("startNewChallenge", () =>
-      musicProvider.getPlayer().nextTrack?.(),
-    );
+    const skipTrack = () => musicProvider.getPlayer().nextTrack?.();
+    socket.on("startNewChallenge", skipTrack);
     // Same player instance is the one that must stop the music as soon as
     // anyone buzzes in (mirrors ManageSession.jsx's classic-mode handler).
     // Playback stays paused through the timeout and the answer-reveal
     // screen, resuming only once the challenger submits (Fake news / Title
     // or Artist / Jackpot) — server emits challengerRelease for all three,
     // whether or not that submission also advances the track.
-    socket.on("lockChallenge", () => musicProvider.getPlayer().pause?.());
-    socket.on("challengerRelease", () => musicProvider.getPlayer().resume?.());
+    const pausePlayback = () => musicProvider.getPlayer().pause?.();
+    const resumePlayback = () => musicProvider.getPlayer().resume?.();
+    socket.on("lockChallenge", pausePlayback);
+    socket.on("challengerRelease", resumePlayback);
     // Keeps the "Skip" button's last-track check (below) accurate as the
     // session progresses — the join response above only gives its value at
     // join time, before any track has actually played.
-    socket.on("trackReady", ({ playedCount: newPlayedCount }) => {
+    const countPlayed = ({ playedCount: newPlayedCount }) => {
       if (newPlayedCount !== undefined) setPlayedCount(newPlayedCount);
-    });
+    };
+    socket.on("trackReady", countPlayed);
+
+    return () => {
+      socket.off?.("challengersUpdate", setChallengers);
+      socket.off?.("startNewChallenge", skipTrack);
+      socket.off?.("lockChallenge", pausePlayback);
+      socket.off?.("challengerRelease", resumePlayback);
+      socket.off?.("trackReady", countPlayed);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [identity]);
 

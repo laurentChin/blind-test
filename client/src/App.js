@@ -22,10 +22,12 @@ import { ToastProvider } from "@components/Toast/Toast";
 import NavigationTopBar from "@design-system/NavigationTopBar/NavigationTopBar";
 import { getSelectedProvider } from "@contexts/MusicProvider";
 import {
+  CancellableGameContext,
   TopBarActionContext,
   TopBarShownContext,
 } from "@contexts/TopBarAction";
 import SetupScreen from "@components/SetupScreen/SetupScreen";
+import CancelGameDialog from "@components/CancelGameDialog/CancelGameDialog";
 import { useSplashscreen } from "@/hooks/useSplashscreen";
 
 // Loaded on demand: players never need the backstage or its auth client.
@@ -61,28 +63,49 @@ const SetupLayout = ({ splash }) => {
   // A screen's own button takes the place of the connection status.
   const [action, setAction] = useState();
   const [isBarAsked, setIsBarAsked] = useState(false);
+  // The game the screen hosts, if any: leaving by the top bar cancels it.
+  const [game, setGame] = useState();
+  // Where the host is headed while asked whether to cancel.
+  const [askedExit, setAskedExit] = useState();
+
+  const leaveGame = (state) => {
+    setAskedExit(undefined);
+    game?.cancel();
+    navigate("/", { state });
+  };
+
+  const askToLeave = (state) =>
+    game?.needsConfirm ? setAskedExit({ state }) : leaveGame(state);
 
   return (
     <SetupScreen splashPhase={splash.phase} fadeDuration={splash.fadeDuration}>
       <TopBarActionContext.Provider value={setAction}>
         <TopBarShownContext.Provider value={setIsBarAsked}>
-          <AppShell
-            header={
-              isFirstSteps && !isBarAsked ? null : (
-                <NavigationTopBar
-                  action={action}
-                  onMusicProviderClick={() =>
-                    navigate("/", { state: { changeProvider: true } })
-                  }
-                  musicProvider={
-                    action ? undefined : getSelectedProvider() || undefined
-                  }
-                />
-              )
-            }
-          />
+          <CancellableGameContext.Provider value={setGame}>
+            <AppShell
+              header={
+                isFirstSteps && !isBarAsked ? null : (
+                  <NavigationTopBar
+                    onLogoClick={() => askToLeave()}
+                    action={action}
+                    onMusicProviderClick={() =>
+                      askToLeave({ changeProvider: true })
+                    }
+                    musicProvider={
+                      action ? undefined : getSelectedProvider() || undefined
+                    }
+                  />
+                )
+              }
+            />
+          </CancellableGameContext.Provider>
         </TopBarShownContext.Provider>
       </TopBarActionContext.Provider>
+      <CancelGameDialog
+        open={!!askedExit && !!game}
+        onConfirm={() => leaveGame(askedExit?.state)}
+        onClose={() => setAskedExit(undefined)}
+      />
     </SetupScreen>
   );
 };

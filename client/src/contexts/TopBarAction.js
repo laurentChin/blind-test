@@ -32,7 +32,27 @@ function useTopBarShown(shown) {
   }, [shown, setShown]);
 }
 
+// Lets a screen hosting a game say how to cancel it, for its layout to do so
+// when the host leaves by the logo of the top bar.
+const CancellableGameContext = createContext(() => {});
+
+function useCancellableGame({ enabled, needsConfirm, onCancel }) {
+  const setGame = useContext(CancellableGameContext);
+  const onCancelRef = useRef(onCancel);
+  onCancelRef.current = onCancel;
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    setGame({ needsConfirm, cancel: () => onCancelRef.current() });
+
+    return () => setGame(undefined);
+  }, [enabled, needsConfirm, setGame]);
+}
+
 export {
+  CancellableGameContext,
+  useCancellableGame,
   TopBarActionContext,
   TopBarShownContext,
   useTopBarAction,

@@ -28,6 +28,17 @@
   inline-size: 130px;
 }
 
+a.navigation-top-bar-logo {
+  border-radius: var(--radius-md);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+a.navigation-top-bar-logo:focus-visible {
+  outline: 2px solid var(--color-brand-secondary);
+  outline-offset: 2px;
+}
+
 .navigation-top-bar-status {
   display: flex;
   align-items: center;
@@ -61,6 +72,14 @@ button.navigation-top-bar-status:focus-visible {
   }
 
   button.navigation-top-bar-status:active {
+    scale: 0.94;
+  }
+
+  a.navigation-top-bar-logo {
+    transition: scale var(--motion-press-duration) var(--motion-press-easing);
+  }
+
+  a.navigation-top-bar-logo:active {
     scale: 0.94;
   }
 }

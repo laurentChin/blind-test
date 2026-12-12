@@ -30,6 +30,33 @@ describe("NavigationTopBar", () => {
     );
   });
 
+  it("has no link without a handler for the logo", () => {
+    render(<NavigationTopBar />);
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("hands a click on the logo to the handler instead of following it", () => {
+    const onLogoClick = jest.fn();
+    render(<NavigationTopBar onLogoClick={onLogoClick} />);
+    const link = screen.getByRole("link", {
+      name: "C-KOI, revenir au début de la création",
+    });
+
+    expect(link).toHaveAttribute("href", "/");
+    expect(fireEvent.click(link)).toBe(false);
+    expect(onLogoClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a modified click on the logo to the browser", () => {
+    const onLogoClick = jest.fn();
+    render(<NavigationTopBar onLogoClick={onLogoClick} />);
+
+    fireEvent.click(screen.getByRole("link"), { metaKey: true });
+
+    expect(onLogoClick).not.toHaveBeenCalled();
+  });
+
   it("has no button without an action", () => {
     render(<NavigationTopBar />);
 

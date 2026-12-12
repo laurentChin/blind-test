@@ -1,0 +1,55 @@
+.cancel-game-dialog {
+  box-sizing: border-box;
+  inline-size: min(360px, 100vw - var(--padding-lg) * 2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  font: var(--font-body-lg);
+  text-align: center;
+}
+
+/* Fills the dialog, so a click on the dialog itself is one on the veil. */
+.cancel-game-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  padding: var(--padding-lg);
+}
+
+.cancel-game-dialog-content :is(h2, p) {
+  margin: 0;
+}
+
+.cancel-game-dialog::backdrop {
+  background: var(--gradient-brand-1);
+  opacity: 0.6;
+}
+
+/* Springs in, and leaves without a bounce. */
+@media (prefers-reduced-motion: no-preference) {
+  .cancel-game-dialog {
+    scale: 0.9;
+    opacity: 0;
+    transition:
+      scale var(--motion-press-duration) var(--motion-press-easing),
+      opacity var(--motion-press-duration),
+      overlay var(--motion-press-duration) allow-discrete,
+      display var(--motion-press-duration) allow-discrete;
+  }
+
+  .cancel-game-dialog[open] {
+    scale: 1;
+    opacity: 1;
+    transition-duration: var(--motion-spring-duration);
+    transition-timing-function: var(--motion-spring-easing);
+  }
+
+  @starting-style {
+    .cancel-game-dialog[open] {
+      scale: 0.9;
+      opacity: 0;
+    }
+  }
+}
