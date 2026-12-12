@@ -110,6 +110,11 @@ the host's — `100%` on both axes with `object-fit: contain` — so the same ma
 screen and a top bar without a size of its own. A component that is _not_ a logo takes its size
 from the size scale above.
 
+[`Vinyle`](Vinyle) is the other exception, for part of itself: the scenery of the record (disc,
+grooves, reflections, halo, outline of the label, sound beat circles) is written in raw colors, and
+its dimensions are its own rather than steps of the size scale. What carries meaning — the label,
+its core and its text — takes the tokens.
+
 The lockup composes rather than duplicates: it renders `LogoApp` next to a wordmark asset, the way
 the Figma component places an instance of `Logo/App` beside the `C-KOI` vector. Its numbers are
 ratios, never lengths — the box carries the aspect ratio of the Figma frame, the two children take
@@ -187,6 +192,11 @@ Only the variants and states carried by the markup are listed, so a component co
 all of them are covered. Interaction states (hover, pressed, focus) are not tracked: they belong to
 every interactive component and are handled in CSS through the matching pseudo-classes.
 
+`NavigationFooter`, `OverlayPopover` and `OverlayScrim` are Laurent's to code.
+
+`Game/Infos manche`, `Game/Game control`, `Image/QR code` and `List/Player item` are not needed in
+the design system, so they are not tracked.
+
 ### Buttons
 
 | Component             | Figma name                | Variants / states                  | Status |
@@ -218,13 +228,12 @@ of the asset in [`Icon/assets`](Icon/assets).
 ### Cards
 
 `Card/Text content` has no component of its own: only `Card/Game selection` uses it, which renders
-its title and text itself.
+its title and text itself. The logo area and the label of `Card/Music selection` are likewise part
+of that component.
 
 | Component                 | Figma name                      | Variants / states               | Status |
 | ------------------------- | ------------------------------- | ------------------------------- | ------ |
-| CardLogoContainer         | `Card/Logo container`           | —                               | ⬜     |
 | CardMusicSelection        | `Card/Music selection`          | selected                        | ✅     |
-| CardMusicSelectionLabel   | `Card/Music selection/Label`    | —                               | ⬜     |
 | CardGameSelection         | `Card/Game selection`           | selected                        | ✅     |
 | CardThemeSelection        | `Card/Theme selection`          | vertical, horizontal × selected | ✅     |
 | CardThemeSelectionSeeMore | `Card/Theme selection see more` | selected                        | ✅     |
@@ -250,15 +259,12 @@ its title and text itself.
 | AvatarImage      | `Avatar/Image`      | 16 avatars        | ✅     |
 | AvatarSelectable | `Avatar/Selectable` | selected          | ✅     |
 | AvatarGrid       | `Avatar/Grid`       | —                 | ✅     |
-| ListPlayerItem   | `List/Player item`  | —                 | ⬜     |
 
 ### Game
 
-| Component       | Figma name          | Variants / states | Status |
-| --------------- | ------------------- | ----------------- | ------ |
-| GameInfosManche | `Game/Infos manche` | —                 | ⬜     |
-| GameControl     | `Game/Game control` | playing, paused   | ⬜     |
-| Vinyle          | `Vinyle`            | —                 | ⬜     |
+| Component | Figma name | Variants / states                              | Status |
+| --------- | ---------- | ---------------------------------------------- | ------ |
+| Vinyle    | `Vinyle`   | guess, timer, timer-disabled, reveal, disabled | ✅     |
 
 ### Images
 
@@ -266,7 +272,6 @@ its title and text itself.
 | ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------ |
 | ImageParticipant | `Image/Participant` | 2 roles (player, host)                                                                                                    | ✅     |
 | ImageTheme       | `Image/Theme`       | 12 themes (default, Disney, disco, 80/90s, TV series, film music, French variety, rap, electro, rock, summer hit, reggae) | ✅     |
-| ImageQrCode      | `Image/QR code`     | —                                                                                                                         | ⬜     |
 
 ### Logos
 
