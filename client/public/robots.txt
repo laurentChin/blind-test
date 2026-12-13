@@ -1,3 +1,27 @@
 # https://www.robotstxt.org/robotstxt.html
+# Nothing here is meant for search engines or AI agents. AI crawlers are named
+# too: some only honour a rule addressed to them.
 User-agent: *
-Disallow:
+User-agent: AI2Bot
+User-agent: Amazonbot
+User-agent: anthropic-ai
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: cohere-ai
+User-agent: Diffbot
+User-agent: DuckAssistBot
+User-agent: Google-Extended
+User-agent: GPTBot
+User-agent: meta-externalagent
+User-agent: meta-externalfetcher
+User-agent: MistralAI-User
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: YouBot
+Disallow: /
