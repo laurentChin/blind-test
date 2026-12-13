@@ -247,7 +247,7 @@ This limits who stumbles on the site; it is not a lock:
    sudo chmod 640 /etc/nginx/c-koi.htpasswd
    ```
 
-2. In the `server` block of `www.c-koi.fr`, add the `add_header`, `auth_basic` and `location` directives of the reference, with `auth_basic_user_file /etc/nginx/c-koi.htpasswd;`. Keep its own `listen`, `ssl_*` and `root` lines, proxy to `http://127.0.0.1:<SERVER_PORT>`, and add `proxy_set_header Authorization "";` next to the other proxy headers. A `location` with its own `add_header` drops the server's `X-Robots-Tag`: repeat it there.
+2. In the `server` block of `www.c-koi.fr`, add the `add_header`, `auth_basic` and `location` directives of the reference, with `auth_basic_user_file /etc/nginx/c-koi.htpasswd;`. Keep its own `listen`, `ssl_*` and `root` lines, proxy to `http://127.0.0.1:<SERVER_PORT>`, and add `proxy_set_header Authorization "";` next to the other proxy headers. Set `root` in the `server` block itself. A regex location matching every path (`~* ^/`) takes over the prefix locations above: make it `location /`, and remove any other regex location it was hiding. A `location` with its own `add_header` drops the server's `X-Robots-Tag`: repeat it there.
 3. In the `server` block of `ws.c-koi.fr`, add the `add_header` and `location = /robots.txt` directives.
 4. `sudo nginx -t && sudo systemctl reload nginx`
 5. Check: `https://www.c-koi.fr/` answers 401; `/robots.txt` and `/privacy` answer 200; all three carry `X-Robots-Tag`.
