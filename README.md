@@ -180,7 +180,7 @@ With `client/.env` and `server/.env` filled in and [mkcert](https://github.com/F
 ./scripts/local-up.sh
 ```
 
-Then open https://www.c-koi.fr. `compose.local.yaml` overrides the URLs of both `.env` files that target the dev servers. Run the script again after changing the code, and stop the stack with `docker compose -f compose.local.yaml down`. To sign in with Spotify there, add `https://www.c-koi.fr/` to the app's Redirect URIs.
+Then open https://www.c-koi.fr. The site asks for a password, as in production (see [Restricted access](#restricted-access)): the script creates one on its first run, in `docker/htpasswd`, and shows it once. `compose.local.yaml` overrides the URLs of both `.env` files that target the dev servers. Run the script again after changing the code, and stop the stack with `docker compose -f compose.local.yaml down`. To sign in with Spotify there, add `https://www.c-koi.fr/` to the app's Redirect URIs.
 
 ## Testing & linting
 
@@ -213,6 +213,46 @@ Two independent GitHub Actions pipelines run on every push to `master`, each sco
 - **`deploy-server.yaml`** (`server/**`): builds a Docker image → pushes it to `ghcr.io/laurentchin/blind-test-server` (tagged `latest` and by commit SHA) → SSHes in, pulls the image, writes `.env` from repo/environment variables, applies the database migrations, and replaces the running container.
 
 Both deploy over SSH to the same host, authenticated via `secrets.DEPLOY_SSH_HOST` / `DEPLOY_SSH_USER` / `DEPLOY_SSH_KEY`. The app is live at https://app.c-koi.fr.
+
+### Restricted access
+
+The site asks for a password (HTTP Basic Auth) and asks search engines and AI agents to stay away. [`docker/nginx.conf`](docker/nginx.conf) is the reference; production's web server runs on the host, so its configuration has to be changed there by hand.
+
+Open without the password, on the client's address:
+
+| Path | Why |
+| --- | --- |
+| `/session/…` | Players join by scanning a QR code |
+| `/privacy` | Google's sign-in consent screen links to it |
+| `/static/…`, icons, `manifest.json` | Loaded by the two pages above |
+| `robots.txt` | A crawler refused with a 401 reads it as "everything is allowed" |
+| `/api/auth/callback/…` | Return from Google and Apple sign-in |
+| `/.well-known/acme-challenge/…` | Certificate renewal |
+
+The whole game server (`ws.c-koi.fr`: socket.io, music provider tokens, public themes) is open too: the client calls it from another origin, without credentials.
+
+This limits who stumbles on the site; it is not a lock:
+
+- `/session/…` and `/privacy` serve the whole client, so someone who knows either address can move to any screen without the password, and the game server answers them.
+- `robots.txt`, `X-Robots-Tag` and the `noindex` meta tag are requests: a robot can ignore them. A crawler that obeys `robots.txt` never reads the other two, so an address linked from elsewhere can still be listed, without its content.
+- Google's [brand verification](https://support.google.com/cloud/answer/13807376) requires a home page anyone can see. To get it, open `/` or turn Basic Auth off for the time of the review.
+
+#### On the host
+
+1. Create the password file, outside the served directory. Use the group nginx runs as (the `user` line of `/etc/nginx/nginx.conf`):
+
+   ```bash
+   printf '%s:%s\n' <name> "$(openssl passwd -6)" | sudo tee /etc/nginx/c-koi.htpasswd > /dev/null
+   sudo chown root:www-data /etc/nginx/c-koi.htpasswd
+   sudo chmod 640 /etc/nginx/c-koi.htpasswd
+   ```
+
+2. In the `server` block of `www.c-koi.fr`, add the `add_header`, `auth_basic` and `location` directives of the reference, with `auth_basic_user_file /etc/nginx/c-koi.htpasswd;`. Keep its own `listen`, `ssl_*` and `root` lines, proxy to `http://127.0.0.1:<SERVER_PORT>`, and add `proxy_set_header Authorization "";` next to the other proxy headers. Set `root` in the `server` block itself. A regex location matching every path (`~* ^/`) takes over the prefix locations above: make it `location /`, and remove any other regex location it was hiding. A `location` with its own `add_header` drops the server's `X-Robots-Tag`: repeat it there.
+3. In the `server` block of `ws.c-koi.fr`, add the `add_header` and `location = /robots.txt` directives.
+4. `sudo nginx -t && sudo systemctl reload nginx`
+5. Check: `https://www.c-koi.fr/` answers 401; `/robots.txt` and `/privacy` answer 200; all three carry `X-Robots-Tag`.
+
+To change the password, run step 1 again; no reload is needed.
 
 ### Database and authentication
 

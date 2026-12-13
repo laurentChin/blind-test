@@ -22,3 +22,6 @@ server/node_modules
 
 # Certificate of the local Docker stack
 docker/certs/
+
+# Basic Auth credentials of the local Docker stack
+docker/htpasswd

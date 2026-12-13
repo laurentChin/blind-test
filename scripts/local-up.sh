@@ -21,4 +21,12 @@ if [ ! -f docker/certs/c-koi.pem ] || [ ! -f docker/certs/c-koi-key.pem ]; then
     www.c-koi.fr ws.c-koi.fr
 fi
 
+if [ ! -f docker/htpasswd ]; then
+  password=$(openssl rand -hex 12)
+  # Readable by the nginx workers of the container, hence no restrictive mode.
+  printf 'c-koi:%s\n' "$(openssl passwd -apr1 "$password")" > docker/htpasswd
+  echo "Basic Auth of the local stack, shown only once: c-koi / $password"
+  echo "Delete docker/htpasswd to get a new one."
+fi
+
 docker compose -f compose.local.yaml up -d --build "$@"
