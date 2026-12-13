@@ -7,6 +7,7 @@ import {
   markWrongAnswer as markSessionWrongAnswer,
   clearChallenge as clearSessionChallenge,
   startNewChallenge as startSessionNewChallenge,
+  startCountdown as startSessionCountdown,
 } from "../challenges/challenge.js";
 import { SESSION_NOT_FOUND } from "../constants.js";
 
@@ -149,6 +150,28 @@ export function registerChallengeHandlers(io, socket, sessions, verboseOutput) {
     if (verboseOutput) {
       logger.notice(
         `challengerRelease event has been emitted to session ${sessionUuid} (manual clear)`
+      );
+    }
+  });
+
+  // Sent by the client driving the music, which starts the track once the
+  // countdown every player sees is over.
+  socket.on("startCountdown", ({ sessionUuid, seconds, kind }) => {
+    if (verboseOutput) {
+      logger.info(`startCountdown received for session ${sessionUuid}`);
+    }
+
+    const session = sessions.get(sessionUuid);
+    if (!session) return;
+
+    clearTimeout(session.challengeTimeoutHandle);
+    startSessionCountdown(session, { seconds, kind });
+
+    io.to(sessionUuid).emit("countdownStarted", { seconds, kind });
+
+    if (verboseOutput) {
+      logger.notice(
+        `countdownStarted event has been emitted to session ${sessionUuid}`
       );
     }
   });

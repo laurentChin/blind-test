@@ -63,8 +63,9 @@ const labelOf = ({ type, playing, remaining, coverAlt }) =>
  * sector full, until the screen changes its type, which clears the sector.
  *
  * The record turns over on its own when `type` goes to `reveal`: it leans back
- * for 600 ms, then flips onto the album cover in 900 ms. With
- * `countdownEnd="reveal"`, a `timer` leans back during its last 600 ms, so the
+ * for 350 ms, then spins two turns and a half onto the album cover in 1 s,
+ * easing out of the lean and into place. With
+ * `countdownEnd="reveal"`, a `timer` leans back during its last 350 ms, so the
  * flip starts as soon as the screen turns to `reveal` at 0. Leaving `reveal`
  * flips it back to the record. `ref.current.appear()` grows the record from
  * ×0.85 in 500 ms, for the reveal to all. With reduced motion, the faces

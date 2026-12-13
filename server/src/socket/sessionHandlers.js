@@ -4,6 +4,7 @@ import {
   updateSessionSettings,
 } from "../sessions/session.js";
 import { takenAvatars } from "../players/players.js";
+import { countdownInProgress } from "../challenges/challenge.js";
 import {
   GAME_MODE,
   DEFAULT_CHALLENGE_TIMER_SECONDS,
@@ -113,6 +114,7 @@ export function registerSessionHandlers(io, socket, sessions, verboseOutput) {
         isPlaying: session.isPlaying,
         totalTracks: session.totalTracks,
         playedCount: session.playedCount,
+        countdown: countdownInProgress(session),
       });
     }
   });

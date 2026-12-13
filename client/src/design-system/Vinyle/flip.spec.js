@@ -56,36 +56,35 @@ describe("Vinyle flip", () => {
     window.matchMedia = matchMedia;
   });
 
-  it("leans back, then turns over onto the cover, edge-on at 921 ms", () => {
+  it("leans back, then turns over onto the cover, spins and lands on the cover", () => {
     const { container, rerender } = render(<Vinyle coverSrc={COVER} />);
     rerender(<Vinyle type="reveal" coverSrc={COVER} />);
 
     const [lean] = movesOf(record(container));
-    expect(lean.options).toMatchObject({ duration: 600, fill: "forwards" });
-    expect(lean.keyframes.at(-1).transform).toContain("rotateY(-18deg)");
+    expect(lean.options).toMatchObject({ duration: 350, fill: "forwards" });
+    expect(lean.keyframes.at(-1).transform).toContain("rotateY(-35deg)");
     // The announced state changes at once; the face, when edge-on.
     expect(screen.getByRole("img")).toHaveAccessibleName("Pochette de l’album");
     expect(showsCover(container)).toBe(false);
 
-    advance(600);
+    advance(350);
     const flip = movesOf(record(container))[1];
     expect(lean.cancel).toHaveBeenCalled();
-    expect(flip.options).toEqual({
-      duration: 900,
-      easing: "cubic-bezier(.5,0,.25,1)",
-    });
-    expect(angles(flip.keyframes)).toEqual([-18, 196, 180]);
+    // Two turns and a half from the lean, slow out of it and into place.
+    expect(flip.options).toEqual({ duration: 1000 });
+    expect(angles(flip.keyframes)).toEqual([-35, 914, 900]);
+    expect(flip.keyframes[0].easing).toBe("cubic-bezier(.6,0,.2,1)");
 
-    advance(320);
+    advance(511);
     expect(showsCover(container)).toBe(false);
     advance(1);
     expect(showsCover(container)).toBe(true);
     // Half a turn back, so that the cover is not mirrored and ends flat.
-    expect(angles(flip.keyframes)).toEqual([-198, 16, 0]);
+    expect(angles(flip.keyframes)).toEqual([-935, 14, 0]);
     expect(container.querySelector(".vinyle").dataset.type).toBe("reveal");
   });
 
-  it("leans back during the last 600 ms of a countdown that ends on the cover", () => {
+  it("leans back during the last 350 ms of a countdown that ends on the cover", () => {
     const onCountdownEnd = jest.fn();
     const props = {
       countdown: { seconds: 5, id: "a" },
@@ -95,21 +94,21 @@ describe("Vinyle flip", () => {
     };
     const { container, rerender } = render(<Vinyle type="timer" {...props} />);
 
-    advance(4399);
+    advance(4649);
     expect(movesOf(record(container))).toHaveLength(0);
     advance(1);
     expect(movesOf(record(container))).toHaveLength(1);
 
-    advance(600);
+    advance(350);
     expect(onCountdownEnd).toHaveBeenCalledTimes(1);
     rerender(<Vinyle type="reveal" {...props} />);
 
     // Already leaning: the flip starts at once, from there.
     const moves = movesOf(record(container));
     expect(moves).toHaveLength(2);
-    expect(angles(moves[1].keyframes)[0]).toBe(-18);
+    expect(angles(moves[1].keyframes)[0]).toBe(-35);
     expect(container.querySelector("text").textContent).toBe("0");
-    advance(321);
+    advance(512);
     expect(showsCover(container)).toBe(true);
     expect(container.querySelector("[data-sector]").getAttribute("d")).toBe("");
   });
@@ -166,7 +165,7 @@ describe("Vinyle flip", () => {
     ).toBe(true);
     expect(
       animations.every(
-        ({ options }) => !options.fill || options.duration === 600,
+        ({ options }) => !options.fill || options.duration === 350,
       ),
     ).toBe(true);
   });

@@ -1,16 +1,64 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { MdExpandMore, MdExpandLess } from "react-icons/md";
 
-import AvatarImage from "@design-system/AvatarImage/AvatarImage";
+import Vinyle from "@design-system/Vinyle/Vinyle";
+import Button from "@design-system/Button/Button";
+import ButtonIconGameControl from "@design-system/ButtonIconGameControl/ButtonIconGameControl";
+import Icon from "@design-system/Icon/Icon";
 
+import CancelGameDialog from "@components/CancelGameDialog/CancelGameDialog";
+import Victory from "@components/Victory/Victory";
+import { useCancellableGame, useTopBarAction } from "@contexts/TopBarAction";
+import { GameMenu } from "@pages/Session/GameMenu";
+
+import "@design-system/effects/motion.css";
 import "@pages/Session/Play.css";
 
-if (window.Notification && window.Notification.permission !== 'granted') {
+if (window.Notification && window.Notification.permission !== "granted") {
   window.Notification.requestPermission();
 }
 
-const CHALLENGER_DRAWER_ID = "challenger-drawer";
+const LEAVE_DIALOG = {
+  title: "Quitter la partie ?",
+  description: "Tu ne pourras plus répondre aux titres suivants.",
+  confirmLabel: "Quitter la partie",
+};
+
+const ordinal = (rank) => (rank === 1 ? "1er" : `${rank}e`);
+
+// What each screen says. `hint` is left out where the answer buttons take the
+// bottom of the screen.
+const copyOf = (screen, { challenger, countdownKind }) =>
+  ({
+    countdown:
+      countdownKind === "start"
+        ? { title: "C'est parti !", hint: "Prépare-toi, la musique arrive…" }
+        : { title: "Titre suivant", hint: "Tiens-toi prêt…" },
+    waiting: {
+      title: "Ça va commencer",
+      hint: "La partie démarre dès que l'animateur la lance",
+    },
+    listening: {
+      title: "Écoute ce son",
+      hint: "👆 Scratch le vinyle quand tu veux répondre",
+    },
+    buzz: {
+      title: "Alors, c’est quoi ?",
+      hint: "🎙️ Sois pas timide : balance ta réponse à voix haute",
+    },
+    other: {
+      title: challenger ? `${challenger} répond` : "Quelqu’un répond",
+      hint: "Écoute bien : tu auras peut-être ta chance",
+    },
+    fail: {
+      title: "Et c’est un fail...",
+      hint: "Attends que quelqu’un d’autre donne la bonne réponse",
+    },
+    cooldown: {
+      title: "Trop tard...",
+      hint: "Patiente un instant avant de buzzer à nouveau",
+    },
+  })[screen];
 
 const Play = ({
   sessionUuid,
@@ -23,7 +71,11 @@ const Play = ({
   almostPoints = 0.5,
   fullPoints = 1,
   isHost = false,
+  isActive = true,
+  isPaused,
+  onTogglePlay,
   onSkipTrack,
+  joinUrl,
   restoredState,
   totalTracks,
   playedCount,
@@ -32,39 +84,47 @@ const Play = ({
   const [challengers, setChallengers] = useState(props.challengers || []);
   const [songsPlayed, setSongsPlayed] = useState(playedCount ?? 0);
   const [songsTotal, setSongsTotal] = useState(totalTracks ?? 0);
-  const [isChallengeLocked, setChallengeLock] = useState(false);
   const [challengerUuid, setChallengerUuid] = useState();
+  // Counts the buzzes, so each one starts its own countdown on the record.
+  const [lockCount, setLockCount] = useState(0);
   const [isOnCooldown, setIsOnCooldown] = useState(false);
   const cooldownTimeoutRef = useRef();
   // "everybodyPlays" only: the current/upcoming track, privately cached from
   // the host's trackReady broadcast ahead of time and only shown once this
   // player's own challenge timer runs out (see challengeTimedOut below).
   const [currentTrack, setCurrentTrack] = useState();
+  const [hasTrack, setHasTrack] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
   // Locally known "already tried this track and got it wrong" — set
   // optimistically on a wrong self-report, and defensively if the server
   // rejects a buzz-in (e.g. after a refresh mid-track). Reset whenever a new
   // track is cued.
   const [isExcluded, setIsExcluded] = useState(false);
-  // Set once this player has clicked one of the 3 score buttons — the
-  // answer stays on screen (until the next trackReady) but the buttons
-  // themselves are disabled so a submission can't be sent twice.
-  const [isScoreSubmitted, setIsScoreSubmitted] = useState(false);
   // "everybodyPlays" only: a correct answer is broadcast to every player
   // (not just the one who scored) via challengeResult — this shows the same
-  // reveal screen to everyone, without score buttons, until the host moves
-  // the game on.
+  // reveal screen to everyone until the host moves the game on.
   const [isTrackRevealed, setIsTrackRevealed] = useState(false);
   // Real playback state, reported by whichever client actually drives the
-  // Spotify/Apple Music player (see playbackStateChanged below) — trackReady
-  // only means a track is cued, not that it's actually being played.
+  // Spotify/Apple Music player — trackReady only means a track is cued, not
+  // that it's actually being played.
   const [isSongPlaying, setIsSongPlaying] = useState(false);
-  const challengerDialog = useRef();
+  // The countdown before a track, `id` telling one from the next.
+  const [countdown, setCountdown] = useState(null);
+  // The points of the answer being celebrated.
+  const [victory, setVictory] = useState(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const vinyle = useRef();
   const finalScoreDialog = useRef();
+  const countdownId = useRef(0);
+  // Read by the countdown, which names the track coming when it starts: the
+  // track may be cued while it still runs.
+  const songsPlayedRef = useRef(songsPlayed);
+  songsPlayedRef.current = songsPlayed;
 
   useEffect(() => {
-    setChallengers(props.challengers)
-  }, [props.challengers])
+    setChallengers(props.challengers || []);
+  }, [props.challengers]);
 
   // Mirrors challengers above: totalTracks/playedCount only change here when
   // Session.jsx gets a fresh value from the server (on join or a
@@ -78,16 +138,33 @@ const Play = ({
     if (playedCount !== undefined) setSongsPlayed(playedCount);
   }, [playedCount]);
 
+  const startCountdown = ({ seconds, elapsed = 0, kind }) => {
+    countdownId.current += 1;
+    setCountdown({
+      seconds,
+      elapsed,
+      kind,
+      id: countdownId.current,
+      track: songsPlayedRef.current + 1,
+    });
+  };
+
   // Applies once, right after a refresh reconnects mid-round — restoredState
   // is null on a fresh join (nothing to restore) and only ever set once by
   // Session.jsx, so this can't clobber state from events that arrive later.
   useEffect(() => {
     if (!restoredState) return;
 
-    const { currentChallenger, isExcluded, currentTrack: restoredTrack, roundRevealed, isPlaying } = restoredState;
+    const {
+      currentChallenger,
+      isExcluded: wasExcluded,
+      currentTrack: restoredTrack,
+      roundRevealed,
+      isPlaying,
+      countdown: restoredCountdown,
+    } = restoredState;
 
     if (currentChallenger) {
-      setChallengeLock(true);
       setChallengerUuid(currentChallenger);
 
       if (mode === "everybodyPlays" && currentChallenger === player.uuid) {
@@ -95,83 +172,30 @@ const Play = ({
       }
     }
 
-    if (isExcluded) {
-      setIsExcluded(true);
-    }
+    if (wasExcluded) setIsExcluded(true);
 
     if (restoredTrack) {
       setCurrentTrack(restoredTrack);
+      setHasTrack(true);
     }
 
     if (mode === "everybodyPlays" && roundRevealed) {
       setIsTrackRevealed(true);
     }
 
+    if (restoredCountdown) startCountdown(restoredCountdown);
+
     setIsSongPlaying(!!isPlaying);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restoredState]);
 
-  socket.on("challengersUpdate", setChallengers);
-
-  socket.on("playbackStateChanged", setIsSongPlaying);
-
-  socket.on("lockChallenge", (msg) => {
-    setChallengeLock(true);
-    setChallengerUuid(msg);
-  });
-
-  socket.on("challengerRelease", (msg) => {
-    setChallengeLock(false);
+  const resetRound = () => {
     setChallengerUuid(undefined);
-    setChallengers(msg);
-  });
-
-  socket.on("challengeTimedOut", (timedOutPlayerUuid) => {
-    // Everybody plays: the timer running out is what reveals the answer —
-    // there's no manual "reveal" step, so the challenger goes straight to
-    // the score buttons instead of a cooldown. The lock itself stays up for
-    // everyone else too (the server keeps currentChallenger set through this
-    // window) until challengerRelease confirms the round is actually over —
-    // otherwise a bystander could buzz in and steal the round out from under
-    // the player who's still mid-reveal.
-    if (mode === "everybodyPlays") {
-      if (timedOutPlayerUuid === player.uuid) {
-        setIsRevealed(true);
-      }
-      return;
-    }
-
-    setChallengeLock(false);
-    setChallengerUuid(undefined);
-
-    if (timedOutPlayerUuid !== player.uuid) return;
-
-    clearTimeout(cooldownTimeoutRef.current);
-    setIsOnCooldown(true);
-    cooldownTimeoutRef.current = setTimeout(
-      () => setIsOnCooldown(false),
-      cooldownSeconds * 1000
-    );
-  });
-
-  useEffect(() => () => clearTimeout(cooldownTimeoutRef.current), []);
-
-  socket.on("trackReady", ({ track, playedCount: newPlayedCount, totalTracks: newTotalTracks }) => {
-    setCurrentTrack(track);
     setIsRevealed(false);
     setIsExcluded(false);
-    setIsScoreSubmitted(false);
     setIsTrackRevealed(false);
-    if (newPlayedCount !== undefined) setSongsPlayed(newPlayedCount);
-    if (newTotalTracks !== undefined) setSongsTotal(newTotalTracks);
-  });
-
-  socket.on("challengeResult", ({ track }) => {
-    if (mode !== "everybodyPlays") return;
-
-    setCurrentTrack(track);
-    setIsTrackRevealed(true);
-  });
+    setVictory(null);
+  };
 
   // `reason` tells the parent why the player is out when it isn't their own
   // choice: "closed" (by the host) or "lost" (the server doesn't know it).
@@ -179,45 +203,149 @@ const Play = ({
     sessionStorage.removeItem("player");
     sessionStorage.removeItem("sessionUuid");
     onLeave(reason);
-  }
-
-  // Unsubscribed on unmount (unlike the listeners above): the socket outlives
-  // this page, and a stale listener would send the user home from wherever
-  // they navigated to next.
-  useEffect(() => {
-    const onSessionClosed = () => {
-      if (window.Notification && window.Notification.permission === 'granted') {
-        new window.Notification('C-KOI', { body: "The session has been closed.", requireInteraction: true });
-      }
-      clearSession("closed")
-    };
-
-    socket.on("sessionClosedByMaster", onSessionClosed);
-
-    return () => socket.off("sessionClosedByMaster", onSessionClosed);
-  })
-
-  const leave = () => {
-    if (window.confirm("Are you sure want to leave the session?")) {
-      socket.emit("leave", { sessionUuid, playerUuid: player.uuid }, () => clearSession());
-    }
   };
 
-  const buzzIn = () =>
-    socket.emit("challenge", { sessionUuid, playerUuid: player.uuid }, (ack) => {
-      if (ack?.error === "sessionNotFound") {
-        clearSession("lost");
+  // The handlers read the latest props and state through this ref, so the
+  // listeners are subscribed once, and removed with the page: the socket
+  // outlives it, and a stale listener would act on a screen long gone.
+  const handlers = useRef();
+  handlers.current = {
+    challengersUpdate: setChallengers,
+    playbackStateChanged: setIsSongPlaying,
+    lockChallenge: (uuid) => {
+      setChallengerUuid(uuid);
+      setLockCount((count) => count + 1);
+    },
+    challengerRelease: (list) => {
+      setChallengerUuid(undefined);
+      setChallengers(list);
+    },
+    challengeTimedOut: (timedOutPlayerUuid) => {
+      // Everybody plays: the timer running out is what reveals the answer —
+      // there's no manual "reveal" step, so the challenger goes straight to
+      // the score buttons instead of a cooldown. The lock itself stays up for
+      // everyone else too (the server keeps currentChallenger set through this
+      // window) until challengerRelease confirms the round is actually over —
+      // otherwise a bystander could buzz in and steal the round out from under
+      // the player who's still mid-reveal.
+      if (mode === "everybodyPlays") {
+        if (timedOutPlayerUuid === player.uuid) setIsRevealed(true);
         return;
       }
 
-      if (ack?.rejected) {
-        setIsExcluded(true);
+      setChallengerUuid(undefined);
+
+      if (timedOutPlayerUuid !== player.uuid) return;
+
+      clearTimeout(cooldownTimeoutRef.current);
+      setIsOnCooldown(true);
+      cooldownTimeoutRef.current = setTimeout(
+        () => setIsOnCooldown(false),
+        cooldownSeconds * 1000,
+      );
+    },
+    countdownStarted: (next) => {
+      resetRound();
+      startCountdown(next);
+      vinyle.current?.appear();
+    },
+    startNewChallenge: resetRound,
+    trackReady: ({
+      track,
+      playedCount: newPlayedCount,
+      totalTracks: newTotalTracks,
+    }) => {
+      setCurrentTrack(track);
+      setHasTrack(true);
+      setIsRevealed(false);
+      setIsExcluded(false);
+      setIsTrackRevealed(false);
+      if (newPlayedCount !== undefined) setSongsPlayed(newPlayedCount);
+      if (newTotalTracks !== undefined) setSongsTotal(newTotalTracks);
+    },
+    challengeResult: ({ track }) => {
+      if (mode !== "everybodyPlays") return;
+
+      setCurrentTrack(track);
+      setIsTrackRevealed(true);
+    },
+    sessionClosedByMaster: () => {
+      if (window.Notification && window.Notification.permission === "granted") {
+        new window.Notification("C-KOI", {
+          body: "The session has been closed.",
+          requireInteraction: true,
+        });
       }
-    });
+      clearSession("closed");
+    },
+  };
+
+  useEffect(() => {
+    const listeners = Object.keys(handlers.current).map((event) => [
+      event,
+      (payload) => handlers.current[event](payload),
+    ]);
+    listeners.forEach(([event, listener]) => socket.on(event, listener));
+
+    return () => {
+      listeners.forEach(([event, listener]) => socket.off(event, listener));
+      clearTimeout(cooldownTimeoutRef.current);
+    };
+  }, [socket]);
+
+  const sendLeave = () =>
+    new Promise((resolve) =>
+      socket.emit("leave", { sessionUuid, playerUuid: player.uuid }, resolve),
+    );
+
+  // The host's own way out is `onLeave`, which closes the whole session.
+  const leave = () => {
+    setIsLeaving(false);
+    if (isHost) {
+      clearSession();
+      return;
+    }
+    sendLeave().then(() => clearSession());
+  };
+
+  // Leaving by the logo of the top bar; the host's screen registers its own.
+  useCancellableGame({
+    enabled: !isHost,
+    needsConfirm: true,
+    dialog: LEAVE_DIALOG,
+    onCancel: () => {
+      sendLeave();
+      sessionStorage.removeItem("player");
+      sessionStorage.removeItem("sessionUuid");
+    },
+  });
+
+  useTopBarAction({
+    enabled: isActive,
+    icon: "settings",
+    label: "Menu de la partie",
+    onClick: () => setIsMenuOpen(true),
+  });
+
+  const buzzIn = () => {
+    vinyle.current?.scratch();
+    socket.emit(
+      "challenge",
+      { sessionUuid, playerUuid: player.uuid },
+      (ack) => {
+        if (ack?.error === "sessionNotFound") {
+          clearSession("lost");
+          return;
+        }
+
+        if (ack?.rejected) setIsExcluded(true);
+      },
+    );
+  };
 
   const markWrong = () => {
     socket.emit("markWrongAnswer", { sessionUuid, playerUuid: player.uuid });
-    setIsScoreSubmitted(true);
+    setIsRevealed(false);
     setIsExcluded(true);
   };
 
@@ -228,37 +356,39 @@ const Play = ({
       score,
       track: currentTrack,
     });
-    setIsScoreSubmitted(true);
+    setIsRevealed(false);
+    setVictory({ points: score, isFull: score === fullPoints });
   };
 
   const ranked = [...challengers].sort((a, b) => b.score - a.score);
+  const self = challengers.find(({ uuid }) => uuid === player.uuid);
+  const rank = self
+    ? 1 + ranked.filter(({ score }) => score > self.score).length
+    : null;
   const lockedChallenger = challengers.find(
-    (challenger) => challenger.uuid === challengerUuid
+    ({ uuid }) => uuid === challengerUuid,
   );
-  const isSelfChallenging = mode === "everybodyPlays" && challengerUuid === player.uuid;
-  // No shared Board in this mode — a dialog is how every other player's own
-  // phone finds out who buzzed in, instead of packing the name into the
-  // (now generic) challenge button label.
-  const isLockedBySomeoneElse =
-    mode === "everybodyPlays" && isChallengeLocked && !isSelfChallenging;
-  // There's nothing left to skip/advance to once the last track's round is
-  // over — the final scoreboard dialog below takes over instead. Gated on
-  // isTrackRevealed alone (not isRevealed): isRevealed flips true as soon as
-  // this player's own answering timer runs out, before they've had a chance
-  // to click a score button — showing the dialog at that point would cover
-  // the score buttons before they could be used. isTrackRevealed only fires
-  // once a score has actually been submitted (see the challengeResult
-  // handler below), for every player including the one who just scored.
-  const isLastTrack = songsTotal > 0 && songsPlayed >= songsTotal;
-  const shouldShowFinalScore = mode === "everybodyPlays" && isLastTrack && isTrackRevealed;
+  const isSelfChallenging = !!challengerUuid && challengerUuid === player.uuid;
+  const isWaiting = mode === "everybodyPlays" && playedCount === 0 && !hasTrack;
 
-  useEffect(() => {
-    if (isLockedBySomeoneElse) {
-      challengerDialog.current?.showModal();
-    } else {
-      challengerDialog.current?.close();
-    }
-  }, [isLockedBySomeoneElse]);
+  const screen = (() => {
+    if (countdown) return "countdown";
+    if (isTrackRevealed) return "reveal";
+    if (isRevealed) return "answer";
+    if (isExcluded) return "fail";
+    if (isSelfChallenging) return "buzz";
+    if (challengerUuid) return "other";
+    if (isOnCooldown) return "cooldown";
+    if (isWaiting) return "waiting";
+    return "listening";
+  })();
+  const isAnswerShown = screen === "answer" || screen === "reveal";
+
+  // The last track's round over, the scoreboard takes the screen. Not before
+  // the player has had their answer celebrated.
+  const isLastTrack = songsTotal > 0 && songsPlayed >= songsTotal;
+  const shouldShowFinalScore =
+    mode === "everybodyPlays" && isLastTrack && isTrackRevealed && !victory;
 
   useEffect(() => {
     if (shouldShowFinalScore) {
@@ -268,229 +398,237 @@ const Play = ({
     }
   }, [shouldShowFinalScore]);
 
+  const vinyleType = {
+    countdown: "timer",
+    buzz: "timer",
+    other: "timer-disabled",
+    fail: "disabled",
+    cooldown: "disabled",
+    waiting: "disabled",
+    listening: "guess",
+    answer: "reveal",
+    reveal: "reveal",
+  }[screen];
+  // Before the first one, "Titre 1"; during a countdown, the one coming.
+  const trackNumber = Math.min(
+    Math.max(1, countdown?.track ?? songsPlayed),
+    songsTotal,
+  );
+  const copy = copyOf(screen, {
+    challenger: lockedChallenger?.name,
+    countdownKind: countdown?.kind,
+  });
+  const title = currentTrack?.artists || currentTrack?.name;
+  const subtitle = currentTrack?.artists ? currentTrack.name : undefined;
+  const hasControls =
+    !!onTogglePlay && ["listening", "buzz", "other", "fail"].includes(screen);
+
   return (
-    <div className="Play">
-      <h1 className="visually-hidden">Play</h1>
-      {songsTotal > 0 && (
-        <div className="Session-progress" data-testid="song-progress">
-          <progress
-            className="Session-progress-bar"
-            data-testid="song-progress-bar"
-            value={songsPlayed}
-            max={songsTotal}
-          />
-          <span className="Session-progress-count">
-            {songsPlayed}/{songsTotal}
-          </span>
-        </div>
-      )}
-      {isSelfChallenging || isRevealed || isTrackRevealed ? (
-        <div className="reveal-container" data-testid="reveal-container">
-          {isSelfChallenging && !isRevealed ? (
-            <div
-              className={`answering-timer ${
-                isChallengeLocked ? "is-timing" : ""
-              }`.trim()}
-              style={{ "--timer-duration": `${timerSeconds}s` }}
-              data-testid="answering-timer"
-            >
-              Answer out loud…
-            </div>
-          ) : (
-            <>
-              {currentTrack?.image && (
-                <img
-                  className="revealed-cover"
-                  data-testid="revealed-cover"
-                  src={currentTrack.image}
-                  alt=""
-                />
-              )}
-              {currentTrack && (
-                <p className="revealed-track" data-testid="revealed-track">
-                  <strong>{currentTrack.name}</strong>
-                  {currentTrack.artists && ` — ${currentTrack.artists}`}
-                </p>
-              )}
-              {isRevealed && (
-                <div className="self-score-buttons">
-                  <button
-                    type="button"
-                    data-testid="self-score-none-btn"
-                    className="btn btn-danger-strong"
-                    disabled={isScoreSubmitted}
-                    onClick={markWrong}
-                  >
-                    Fake news
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="self-score-full-btn"
-                    className="btn btn-score-full"
-                    disabled={isScoreSubmitted}
-                    onClick={() => selfScore(fullPoints)}
-                  >
-                    Jackpot
-                  </button>
-                  {/* Worth nothing when the players must find both. */}
-                  {almostPoints > 0 && (
-                    <button
-                      type="button"
-                      data-testid="self-score-almost-btn"
-                      className="btn btn-score-half"
-                      disabled={isScoreSubmitted}
-                      onClick={() => selfScore(almostPoints)}
-                    >
-                      Title or Artist
-                    </button>
-                  )}
-                </div>
-              )}
-              {isHost && isTrackRevealed && !isLastTrack && (
-                <button
-                  type="button"
-                  data-testid="reveal-next-track-btn"
-                  className="btn btn-ghost next-track-btn"
-                  onClick={onSkipTrack}
-                >
-                  Next song
-                </button>
-              )}
-            </>
+    <div
+      className="game-screen"
+      data-screen={screen}
+      data-active={isActive || undefined}
+      data-dark={["other", "fail", "cooldown"].includes(screen) || undefined}
+    >
+      <div className="game-bg" aria-hidden="true">
+        <span className="game-bg-dark">
+          <span />
+          <span />
+          <span />
+        </span>
+      </div>
+      <h1 className="visually-hidden">Partie en cours</h1>
+      <div className="game-main">
+        <p className="game-infos">
+          {songsTotal > 0 && (
+            <span data-testid="song-progress">
+              Titre {trackNumber}/{songsTotal}
+            </span>
           )}
-        </div>
-      ) : (
-        <button
-          style={{
-            "--timer-duration": `${timerSeconds}s`,
-            "--cooldown-duration": `${cooldownSeconds}s`,
-          }}
-          disabled={isChallengeLocked || isExcluded || isOnCooldown}
-          onClick={buzzIn}
-          data-testid="challenge-button"
-          className={`Session-challenge-button ${
-            isChallengeLocked ? "is-timing" : ""
-          } ${isOnCooldown ? "is-cooldown" : ""}`.trim()}
-        >
-          <span className="player-avatar">
-            <AvatarImage image={player.avatar} />
-          </span>
-          <span
-            className={`song-equalizer ${
-              isSongPlaying ? "is-active" : ""
-            }`.trim()}
-            aria-hidden="true"
+          {rank && <span>Classement : {ordinal(rank)}</span>}
+        </p>
+
+        {/* The live region stays, for each new screen to be announced. */}
+        <div aria-live="polite" data-testid="game-titles">
+          <div
+            key={screen}
+            className="game-titles game-enter"
+            data-testid={isAnswerShown ? "revealed-track" : undefined}
           >
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
-          {isOnCooldown
-            ? "Cooldown…"
-            : isChallengeLocked
-            ? mode === "everybodyPlays"
-              ? "Answering…"
-              : lockedChallenger?.name
-            : isExcluded
-            ? "Already tried this track"
-            : `Challenge`}
-        </button>
-      )}
-      {mode === "everybodyPlays" && (
-        <dialog
-          ref={challengerDialog}
-          className="challenger-dialog"
-          onClick={(event) => {
-            if (event.target === challengerDialog.current) {
-              challengerDialog.current.close();
-            }
-          }}
-        >
-          {lockedChallenger && (
-            <p className="dialog-challenger-name">
-              <span className="player-avatar">
-                <AvatarImage image={lockedChallenger.avatar} />
-              </span>
-              {lockedChallenger.name}
-            </p>
-          )}
-        </dialog>
-      )}
-      {mode === "everybodyPlays" && (
-        <dialog
-          ref={finalScoreDialog}
-          className="final-score-dialog"
-          data-testid="final-score-dialog"
-          onClick={(event) => {
-            if (event.target === finalScoreDialog.current) {
-              finalScoreDialog.current.close();
-            }
-          }}
-        >
-          <div className="final-score-card">
-            <h2>Final scores</h2>
-            <ol className="challenger-list">
-              {ranked.map((challenger) => (
-                <li key={challenger.uuid}>
-                  <span className="ranking-avatar">
-                    <AvatarImage image={challenger.avatar} />
-                  </span>
-                  <span>{challenger.name}</span> <span>{challenger.score}</span>
-                </li>
-              ))}
-            </ol>
+            {isAnswerShown ? (
+              <>
+                <h2 className="game-title">{title}</h2>
+                {subtitle && <p className="game-subtitle">{subtitle}</p>}
+              </>
+            ) : (
+              <h2 className="game-title">{copy.title}</h2>
+            )}
           </div>
-        </dialog>
-      )}
-      <button
-        className="btn btn-danger Session-leave-button"
-        data-testid="leave-session-button"
-        onClick={leave}
-      >
-        Leave the game
-      </button>
+        </div>
 
-      <button
-        type="button"
-        className="challenger-list-trigger"
-        popoverTarget={CHALLENGER_DRAWER_ID}
-        popoverTargetAction="show"
-      >
-        Show challengers
-        <MdExpandLess aria-hidden="true" />
-      </button>
-
-      <div
-        id={CHALLENGER_DRAWER_ID}
-        popover="auto"
-        className="challenger-list-wrapper"
-      >
+        {/* Nothing around the record may move or fade: its circles blend into
+            the backdrop. */}
         <button
           type="button"
-          className="challenger-list-opener"
-          popoverTarget={CHALLENGER_DRAWER_ID}
-          popoverTargetAction="hide"
+          className="game-buzzer"
+          data-testid="challenge-button"
+          aria-label="Scratcher le vinyle pour répondre"
+          disabled={screen !== "listening"}
+          onClick={buzzIn}
         >
-          Hide challengers
-          <MdExpandMore aria-hidden="true" />
+          <Vinyle
+            ref={vinyle}
+            type={vinyleType}
+            playing={screen === "listening" && isSongPlaying}
+            countdown={
+              countdown
+                ? {
+                    seconds: countdown.seconds,
+                    elapsed: countdown.elapsed,
+                    id: `countdown-${countdown.id}`,
+                  }
+                : { seconds: timerSeconds, id: `lock-${lockCount}` }
+            }
+            countdownEnd={
+              screen === "buzz" && mode === "everybodyPlays"
+                ? "reveal"
+                : undefined
+            }
+            onCountdownEnd={
+              countdown ? () => setCountdown(null) : undefined
+            }
+            coverSrc={currentTrack?.image}
+          />
         </button>
-        <ol className="challenger-list">
-          {ranked.map((challenger) => (
-            <li
-              key={challenger.uuid}
-              className={
-                challengerUuid === challenger.uuid ? "challenger" : null
-              }
-            >
-              <span className="ranking-avatar">
-                    <AvatarImage image={challenger.avatar} />
-                  </span>
-                  <span>{challenger.name}</span> <span>{challenger.score}</span>
-            </li>
-          ))}
-        </ol>
+
+        {screen === "answer" ? (
+          <div
+            className="game-answer"
+            role="group"
+            aria-labelledby="game-answer-question"
+            data-testid="reveal-container"
+          >
+            <p id="game-answer-question" className="game-question">
+              Qu’as-tu trouvé ?
+            </p>
+            <div className="game-answer-row">
+              <Button
+                variant="secondary"
+                iconLeft={<Icon name="check" />}
+                data-testid="self-score-full-btn"
+                onClick={() => selfScore(fullPoints)}
+              >
+                Tout
+              </Button>
+              <Button
+                variant="secondary"
+                iconLeft={<Icon name="close" />}
+                data-testid="self-score-none-btn"
+                onClick={markWrong}
+              >
+                Rien
+              </Button>
+            </div>
+            {/* Worth nothing when the players must find both. */}
+            {almostPoints > 0 && (
+              <Button
+                variant="secondary"
+                size="medium"
+                data-testid="self-score-almost-btn"
+                onClick={() => selfScore(almostPoints)}
+              >
+                Titre ou artiste seul
+              </Button>
+            )}
+          </div>
+        ) : (
+          <>
+            <p key={screen} className="game-hint game-enter">
+              {copy?.hint}
+            </p>
+            {screen === "reveal" && isHost && !isLastTrack && (
+              <div className="game-next game-enter">
+                <Button
+                  variant="secondary"
+                  data-testid="reveal-next-track-btn"
+                  onClick={onSkipTrack}
+                >
+                  Titre suivant
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+
+        {hasControls && (
+          <div className="game-controls">
+            <ButtonIconGameControl
+              icon={isPaused ? "play" : "pause"}
+              label={isPaused ? "Reprendre la lecture" : "Mettre en pause"}
+              data-testid="toggle-play-pause-btn"
+              onClick={onTogglePlay}
+            />
+            {!isLastTrack && (
+              <ButtonIconGameControl
+                icon="skip"
+                label="Passer au titre suivant"
+                data-testid="skip-track-btn"
+                onClick={onSkipTrack}
+              />
+            )}
+          </div>
+        )}
       </div>
+
+      {victory && (
+        <Victory
+          points={victory.points}
+          isFull={victory.isFull}
+          onDone={() => setVictory(null)}
+        />
+      )}
+
+      <dialog
+        ref={finalScoreDialog}
+        className="final-score-dialog"
+        data-testid="final-score-dialog"
+        aria-labelledby="final-score-title"
+        onClick={(event) => {
+          if (event.target === finalScoreDialog.current) {
+            finalScoreDialog.current.close();
+          }
+        }}
+      >
+        <div className="final-score-card">
+          <h2 id="final-score-title">Scores finaux</h2>
+          <ol>
+            {ranked.map((challenger) => (
+              <li key={challenger.uuid}>
+                <span>{challenger.name}</span> <span>{challenger.score}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </dialog>
+
+      <GameMenu
+        open={isMenuOpen}
+        players={ranked}
+        selfUuid={player.uuid}
+        joinUrl={isHost ? joinUrl : undefined}
+        leaveLabel={isHost ? "Annuler la partie" : "Quitter la partie"}
+        onLeave={() => {
+          setIsMenuOpen(false);
+          setIsLeaving(true);
+        }}
+        onClose={() => setIsMenuOpen(false)}
+      />
+      <CancelGameDialog
+        {...(isHost ? {} : LEAVE_DIALOG)}
+        open={isLeaving}
+        onConfirm={leave}
+        onClose={() => setIsLeaving(false)}
+      />
     </div>
   );
 };
@@ -503,7 +641,13 @@ Play.propTypes = {
   almostPoints: PropTypes.number,
   fullPoints: PropTypes.number,
   isHost: PropTypes.bool,
+  // False while the screen is mounted but hidden, as before the host starts.
+  isActive: PropTypes.bool,
+  // The host's music controls, shown only with `onTogglePlay`.
+  isPaused: PropTypes.bool,
+  onTogglePlay: PropTypes.func,
   onSkipTrack: PropTypes.func,
+  joinUrl: PropTypes.string,
   totalTracks: PropTypes.number,
   playedCount: PropTypes.number,
   player: PropTypes.shape({
@@ -520,7 +664,7 @@ Play.propTypes = {
     PropTypes.shape({
       name: PropTypes.string.isRequired,
       avatar: PropTypes.string.isRequired,
-    })
+    }),
   ),
   restoredState: PropTypes.shape({
     currentChallenger: PropTypes.string,
@@ -528,6 +672,11 @@ Play.propTypes = {
     currentTrack: PropTypes.object,
     roundRevealed: PropTypes.bool,
     isPlaying: PropTypes.bool,
+    countdown: PropTypes.shape({
+      kind: PropTypes.string,
+      seconds: PropTypes.number,
+      elapsed: PropTypes.number,
+    }),
   }),
 };
 

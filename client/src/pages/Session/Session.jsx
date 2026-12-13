@@ -182,6 +182,7 @@ const Session = () => {
             currentTrack: response.currentTrack,
             roundRevealed: response.roundRevealed,
             isPlaying: response.isPlaying,
+            countdown: response.countdown,
           });
         }
       );

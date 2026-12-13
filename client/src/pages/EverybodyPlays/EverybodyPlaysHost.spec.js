@@ -57,8 +57,16 @@ jest.mock("@pages/EverybodyPlays/ConfigureEverybodyPlaysSession", () => ({
 }));
 
 jest.mock("@pages/Session/Play", () => ({
-  // eslint-disable-next-line react/prop-types
-  Play: ({ player }) => <div data-testid="mock-play">{player.uuid}</div>,
+  /* eslint-disable react/prop-types */
+  Play: ({ player, isActive, onSkipTrack, onTogglePlay, onLeave }) => (
+    <div data-testid="mock-play" data-active={isActive}>
+      {player.uuid}
+      <button data-testid="mock-skip" onClick={onSkipTrack} />
+      <button data-testid="mock-toggle" onClick={onTogglePlay} />
+      <button data-testid="mock-leave" onClick={() => onLeave()} />
+    </div>
+  ),
+  /* eslint-enable react/prop-types */
 }));
 
 let socketEmit;
@@ -96,7 +104,18 @@ describe("<EverybodyPlaysHost />", () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+    jest.useRealTimers();
   });
+
+  // The countdown every screen shows before a track.
+  const countDown = () => act(() => jest.advanceTimersByTimeAsync(3000));
+
+  const startGame = async (getByTestId) => {
+    jest.useFakeTimers();
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.click(getByTestId("start-session-btn"));
+    await countDown();
+  };
 
   it("should redirect to /create-session when no provider has been selected", () => {
     getSelectedProvider.mockReturnValue("");
@@ -204,33 +223,79 @@ describe("<EverybodyPlaysHost />", () => {
     expect(resume).toHaveBeenCalled();
   });
 
-  it("should advance to the next track when startNewChallenge is received (playback stays paused through the timeout and the answer reveal, resuming only once a score is submitted)", async () => {
-    getSelectedProvider.mockReturnValue("spotify");
+  const playing = (name) => ({
+    paused: false,
+    track_window: { current_track: { name, artists: [] } },
+  });
+
+  const countdowns = () =>
+    socketEmit.mock.calls.filter(([event]) => event === "startCountdown");
+
+  it("should count down before moving to the next track", async () => {
     const nextTrack = jest.fn();
-    useMusicProvider.mockReturnValue({
-      isAuthenticated: true,
-      login: jest.fn().mockResolvedValue(),
-      setupPlayer: jest.fn((cb) => cb("device-1")),
-      getPlayer: jest.fn().mockReturnValue({ nextTrack }),
-      setPlayerStateChangeCb: jest.fn(),
-      startPlayer: jest.fn().mockResolvedValue(),
+    const pause = jest.fn();
+    const resume = jest.fn();
+    let onState;
+    const { getByTestId } = launch({
+      getPlayer: jest.fn().mockReturnValue({ nextTrack, pause, resume }),
+      setPlayerStateChangeCb: jest.fn((cb) => {
+        onState = cb;
+      }),
     });
+    await startGame(getByTestId);
+    act(() => onState(playing("Track 1")));
+    pause.mockClear();
 
-    const { getByTestId } = render(
-      <MemoryRouter initialEntries={["/create-session/everybody-plays"]}>
-        <EverybodyPlaysHost />
-      </MemoryRouter>,
-    );
+    fireEvent.click(getByTestId("mock-skip"));
+    // A second press while counting down starts nothing.
+    fireEvent.click(getByTestId("mock-skip"));
 
-    fireEvent.click(getByTestId("mock-launch-btn"));
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(nextTrack).not.toHaveBeenCalled();
+    expect(countdowns()).toHaveLength(2);
+    expect(countdowns()[1][1]).toMatchObject({ seconds: 3, kind: "next" });
 
-    await waitFor(() => expect(getByTestId("mock-play")).toBeInTheDocument());
+    await countDown();
+    act(() => onState(playing("Track 2")));
 
-    (socketListeners["startNewChallenge"] || []).forEach((listener) =>
-      listener(),
-    );
+    expect(nextTrack).toHaveBeenCalledTimes(1);
+    expect(countdowns()).toHaveLength(2);
+  });
 
-    expect(nextTrack).toHaveBeenCalled();
+  it("should count down too when a track runs into the next one", async () => {
+    const pause = jest.fn();
+    const resume = jest.fn();
+    let onState;
+    const { getByTestId } = launch({
+      getPlayer: jest.fn().mockReturnValue({ pause, resume }),
+      setPlayerStateChangeCb: jest.fn((cb) => {
+        onState = cb;
+      }),
+    });
+    await startGame(getByTestId);
+    act(() => onState(playing("Track 1")));
+    resume.mockClear();
+
+    act(() => onState(playing("Track 2")));
+
+    expect(pause).toHaveBeenCalled();
+    expect(countdowns()[1][1]).toMatchObject({ kind: "next" });
+
+    await countDown();
+
+    expect(resume).toHaveBeenCalled();
+  });
+
+  it("should toggle playback from the game screen", async () => {
+    const togglePlay = jest.fn();
+    const { getByTestId } = launch({
+      getPlayer: jest.fn().mockReturnValue({ togglePlay }),
+    });
+    await startGame(getByTestId);
+
+    fireEvent.click(getByTestId("mock-toggle"));
+
+    expect(togglePlay).toHaveBeenCalled();
   });
 
   it("should start the player with the tracks picked during configuration, not a saved playlist, and start playing immediately", async () => {
@@ -258,20 +323,22 @@ describe("<EverybodyPlaysHost />", () => {
 
     await waitFor(() => expect(getByTestId("mock-play")).toBeInTheDocument());
 
-    fireEvent.keyDown(document, { key: "Escape" });
-    fireEvent.click(getByTestId("start-session-btn"));
+    await startGame(getByTestId);
 
-    await waitFor(() =>
-      expect(startPlayer).toHaveBeenCalledWith("device-1", [
-        "uri:track-0",
-        "uri:track-1",
-      ]),
-    );
+    expect(socketEmit).toHaveBeenCalledWith("startCountdown", {
+      sessionUuid: expect.any(String),
+      seconds: 3,
+      kind: "start",
+    });
+    expect(startPlayer).toHaveBeenCalledWith("device-1", [
+      "uri:track-0",
+      "uri:track-1",
+    ]);
     // Apple Music's setQueue() never starts playback on its own (unlike
     // Spotify's play endpoint, which does) — resume() is what makes
     // playback start right away on both providers instead of requiring a
     // separate manual play click.
-    await waitFor(() => expect(resume).toHaveBeenCalled());
+    expect(resume).toHaveBeenCalled();
   });
 
   it("should offer the dev-only track list debug tool outside of production", async () => {
@@ -298,56 +365,6 @@ describe("<EverybodyPlaysHost />", () => {
     expect(getByTestId("track-list-debug-panel").textContent).toContain(
       "Take On Me",
     );
-  });
-
-  it("should hide the 'Skip' button once the last track is up, keeping the play/pause toggle", async () => {
-    getSelectedProvider.mockReturnValue("spotify");
-    socketEmit = jest.fn((event, data, callback) => {
-      if (event === "join" && callback) {
-        callback({
-          player: { uuid: "player-1", avatar: "losange-rose" },
-          challengers: [],
-          totalTracks: 2,
-          playedCount: 1,
-        });
-      }
-    });
-    useMusicProvider.mockReturnValue({
-      isAuthenticated: true,
-      login: jest.fn().mockResolvedValue(),
-      setupPlayer: jest.fn((cb) => cb("device-1")),
-      getPlayer: jest
-        .fn()
-        .mockReturnValue({ activateElement: jest.fn(), pause: jest.fn() }),
-      setPlayerStateChangeCb: jest.fn(),
-      startPlayer: jest.fn().mockResolvedValue(),
-    });
-
-    const { getByTestId, queryByTestId } = render(
-      <MemoryRouter initialEntries={["/create-session/everybody-plays"]}>
-        <EverybodyPlaysHost />
-      </MemoryRouter>,
-    );
-
-    fireEvent.click(getByTestId("mock-launch-btn"));
-
-    await waitFor(() => expect(getByTestId("mock-play")).toBeInTheDocument());
-
-    fireEvent.keyDown(document, { key: "Escape" });
-    fireEvent.click(getByTestId("start-session-btn"));
-
-    await waitFor(() =>
-      expect(getByTestId("skip-track-btn")).toBeInTheDocument(),
-    );
-
-    act(() => {
-      (socketListeners["trackReady"] || []).forEach((listener) =>
-        listener({ playedCount: 2, totalTracks: 2 }),
-      );
-    });
-
-    await waitFor(() => expect(queryByTestId("skip-track-btn")).toBeFalsy());
-    expect(getByTestId("toggle-play-pause-btn")).toBeInTheDocument();
   });
 
   it("should ignore a stray player state change received before the session is started, and only announce the real track once it starts", async () => {
@@ -392,12 +409,7 @@ describe("<EverybodyPlaysHost />", () => {
       expect.anything(),
     );
 
-    fireEvent.keyDown(document, { key: "Escape" });
-    fireEvent.click(getByTestId("start-session-btn"));
-
-    await waitFor(() =>
-      expect(getByTestId("skip-track-btn")).toBeInTheDocument(),
-    );
+    await startGame(getByTestId);
 
     act(() => {
       playerStateChangeCb({
@@ -442,9 +454,9 @@ describe("<EverybodyPlaysHost />", () => {
 
     await waitFor(() => expect(getByTestId("mock-play")).toBeInTheDocument());
 
+    // A click would otherwise only close the settings hint.
     fireEvent.keyDown(document, { key: "Escape" });
-    fireEvent.click(getByTestId("close-session-btn"));
-    fireEvent.click(getByTestId("close-session-btn"));
+    fireEvent.click(getByTestId("mock-leave"));
 
     expect(pause).toHaveBeenCalled();
   });
@@ -489,9 +501,15 @@ describe("<EverybodyPlaysHost />", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
-    await act(async () => {
-      fireEvent.click(getByTestId("start-session-btn"));
-    });
+    jest.useFakeTimers();
+    fireEvent.click(getByTestId("start-session-btn"));
+
+    // The countdown is on every screen before the music starts.
+    expect(queryByRole("heading", { name: "Inviter des joueurs" })).toBeNull();
+    expect(getByTestId("mock-play")).toHaveAttribute("data-active", "true");
+    expect(startPlayer).not.toHaveBeenCalled();
+
+    await countDown();
 
     expect(startPlayer).toHaveBeenCalledWith("device-1", [
       "uri:track-0",

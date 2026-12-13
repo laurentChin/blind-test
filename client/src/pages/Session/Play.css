@@ -1,444 +1,368 @@
-.Session .challenger-list-wrapper {
-  width: 100vw;
-  max-width: var(--content-max-width);
+/* The game screen (Figma: `Template/Screen`, game variant), mobile first.
+
+   The record's circles blend into the backdrop, so the screen isolates itself
+   and nothing between it and the record may transform, fade or isolate: only
+   the texts and the buttons beside the record animate. */
+
+/* The screen takes all the room under the top bar, whatever wraps it. */
+.App:has(.game-screen[data-active]) > .App-footer {
+  display: none;
 }
 
-.Session-progress {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: calc(100vw - (var(--space-16) * 2));
-  max-width: var(--content-max-width);
-  margin: 0 auto var(--space-16);
-}
-
-.Session-progress-bar {
-  flex: 1;
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  height: var(--space-2);
-  border: none;
-  border-radius: var(--radius-full);
-  background-color: var(--color-surface-recessed);
-}
-
-.Session-progress-bar::-webkit-progress-bar {
-  background-color: var(--color-surface-recessed);
-  border-radius: var(--radius-full);
-}
-
-.Session-progress-bar::-webkit-progress-value {
-  background-color: var(--color-accent);
-  border-radius: var(--radius-full);
-  transition: width var(--duration-slow) var(--ease-standard);
-}
-
-.Session-progress-bar::-moz-progress-bar {
-  background-color: var(--color-accent);
-  border-radius: var(--radius-full);
-}
-
-.Session-progress-count {
-  flex-shrink: 0;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-dimmed);
-}
-
-.Session-challenge-button {
-  box-sizing: border-box;
-  /* Unlike .challenger-list-wrapper above (position: fixed, so 100vw is
-     measured from the real viewport edges), this button is a normal flow
-     child of the padded <main> — 100vw there ignored that padding and
-     overflowed past it, forcing a horizontal scrollbar on mobile. */
-  width: calc(100vw - (var(--space-16) * 2));
-  max-width: var(--content-max-width);
-  height: calc(100dvh / 3 * 2);
-  max-height: 980px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-lg);
-  background-color: var(--color-brand-tertiary);
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--font-size-2xl);
-  cursor: pointer;
+.App main:has(.game-screen[data-active]) {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-16);
-}
-
-.Session-challenge-button .player-avatar {
-  inline-size: var(--size-90);
-  border: var(--border-width-default) solid var(--color-text-on-dark);
-  border-radius: var(--radius-full);
-}
-
-/* Purely decorative "song is playing" indicator, not synced to actual
-   playback — see isSongPlaying in Play.jsx. currentColor tracks the
-   button's text color so it stays legible against any player color. */
-.song-equalizer {
-  display: flex;
-  align-items: flex-end;
-  gap: 5px;
-  height: var(--space-6);
-}
-
-/* Resting state: fixed dots sitting on the same line — no animation. */
-.song-equalizer span {
-  width: 5px;
-  height: 5px;
-  background-color: currentColor;
-  border-radius: var(--radius-full);
-}
-
-/* Active state (isSongPlaying): dots turn into bars and bounce. */
-.song-equalizer.is-active span {
-  height: 100%;
-  border-radius: var(--radius-sm);
-  animation: song-equalizer-bounce 0.9s ease-in-out infinite;
-}
-
-.song-equalizer span:nth-child(1) {
-  animation-delay: -0.6s;
-}
-
-.song-equalizer span:nth-child(2) {
-  animation-delay: -0.3s;
-}
-
-.song-equalizer span:nth-child(3) {
-  animation-delay: -0.9s;
-}
-
-.song-equalizer span:nth-child(4) {
-  animation-delay: -0.15s;
-}
-
-@keyframes song-equalizer-bounce {
-  0%,
-  100% {
-    transform: scaleY(0.25);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.Session-challenge-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.85;
-}
-
-/* Timer/cooldown overlays: a semi-transparent layer that drains (timer, time
-   running out) or fills (cooldown, time to wait) over the configured
-   duration, exposed as CSS custom properties so JS never has to hardcode or
-   re-derive the animation length — see ChallengeTimerConfig. */
-.Session-challenge-button.is-timing,
-.answering-timer.is-timing,
-.Session-challenge-button.is-cooldown {
-  position: relative;
-  overflow: hidden;
-}
-
-.Session-challenge-button.is-timing::after,
-.answering-timer.is-timing::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: rgb(0 0 0 / 0.25);
-  transform-origin: right;
-  animation: challenge-timer-drain var(--timer-duration) linear forwards;
-  pointer-events: none;
-}
-
-.Session-challenge-button.is-cooldown::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: rgb(0 0 0 / 0.35);
-  transform-origin: left;
-  animation: challenge-cooldown-fill var(--cooldown-duration) linear forwards;
-  pointer-events: none;
-}
-
-@keyframes challenge-timer-drain {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
-
-@keyframes challenge-cooldown-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.reveal-container {
-  box-sizing: border-box;
-  /* Same fix as .Session-challenge-button above: a normal flow child of the
-     padded <main>, so 100vw (the real viewport width) overflowed past that
-     padding and forced a horizontal scrollbar on mobile. */
-  width: calc(100vw - (var(--space-16) * 2));
-  max-width: var(--content-max-width);
-  min-height: calc(100dvh / 3 * 2);
-  max-height: 980px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-16);
-  padding: var(--space-16);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-surface-border);
-}
-
-.answering-timer {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 4rem;
-  padding: 0 var(--space-6);
-  border-radius: var(--radius-md);
-  background-color: var(--color-canvas-deep);
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--font-size-lg);
-}
-
-.revealed-cover {
-  width: 100%;
-  max-width: 260px;
-  aspect-ratio: 1;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-}
-
-.revealed-track {
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-}
-
-.self-score-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  width: 100%;
-  max-width: 400px;
-}
-
-.next-track-btn {
-  margin-top: var(--space-2);
-}
-
-/* Draw the host's eye to this button without requiring an actual hover —
-   .btn's own glow-spin (see base.css) only plays on :hover, so it's
-   replayed here on a loop instead. */
-.next-track-btn::before {
-  opacity: 1;
-  animation: btn-glow-spin 4s linear infinite;
-}
-
-/* "Title or Artist" (the 3rd, partial-credit button) spans the full width
-   taken up by the other two combined, on its own row below them. */
-.self-score-buttons .btn:last-child {
-  grid-column: 1 / -1;
-}
-
-/* Scoped to this screen only — .btn-score-full is shared with the classic
-   mode's master scoring UI (ManageSession.jsx), which keeps its own blue. */
-.reveal-container .btn-score-full {
-  --btn-role-color: var(--color-positive);
-  border-color: var(--color-positive);
-  color: var(--color-positive);
-}
-
-.challenger-dialog {
-  border: none;
-  background: transparent;
   max-width: none;
+  padding: 0;
 }
 
-.challenger-dialog::backdrop {
-  background-color: var(--color-overlay);
+.App main :is(.Session, .EverybodyPlaysHost, .EverybodyPlaysHost-game):has(
+    .game-screen[data-active]
+  ) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.game-screen {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  overflow: hidden;
+  color: var(--color-text-on-dark);
+  text-align: center;
+}
+
+.game-bg {
+  position: absolute;
+  inset: 0;
+  /* Keeps the layers below to the backdrop: none may climb over the game. */
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--gradient-brand-2);
+}
+
+/* The grid of dots over the gradient, from under the game infos. */
+.game-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: overlay;
+  opacity: 0.1;
+  background: radial-gradient(
+      circle at 8.243px 8.243px,
+      rgb(255 255 255 / 0.6) 8px,
+      transparent 8.5px
+    )
+    0 0 / 18.84px 18.84px;
+}
+
+/* The dark backdrop, fading in over the gradient when the player can't act. */
+.game-bg-dark {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--color-background-default);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.game-screen[data-dark] .game-bg-dark {
+  opacity: 1;
+  visibility: visible;
+}
+
+.game-bg-dark > span {
+  position: absolute;
+  border-radius: var(--radius-full);
+  rotate: -61deg;
+}
+
+.game-bg-dark > :nth-child(1) {
+  inset-inline-start: 4%;
+  inset-block-start: 5%;
+  inline-size: 368px;
+  block-size: 588px;
+  background: var(--color-brand-tertiary);
+  filter: blur(120px);
+  opacity: 0.9;
+}
+
+.game-bg-dark > :nth-child(2) {
+  inset-inline-start: -205px;
+  inset-block-start: 75%;
+  inline-size: 284px;
+  block-size: 454px;
+  background: var(--color-brand-primary);
+  filter: blur(90px);
+}
+
+.game-bg-dark > :nth-child(3) {
+  inset-inline-start: 15%;
+  inset-block-start: -7%;
+  inline-size: 58px;
+  block-size: 130%;
+  background: var(--color-brand-secondary);
+  filter: blur(50px);
+  rotate: -66deg;
+  opacity: 0.8;
+}
+
+.game-main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-xl);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 480px;
+  margin-inline: auto;
+  padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile);
+}
+
+.game-main :is(h2, p) {
+  margin: 0;
+}
+
+.game-infos {
+  display: flex;
+  justify-content: space-between;
+  inline-size: 100%;
+  font: var(--font-heading-sm);
+}
+
+.game-infos > :only-child {
+  margin-inline: auto;
+}
+
+.game-titles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-xs);
+  min-block-size: 120px;
+  overflow-wrap: anywhere;
+}
+
+.game-title {
+  font: var(--font-heading-lg-mobile);
+  text-wrap: balance;
+}
+
+.game-subtitle,
+.game-hint {
+  font: var(--font-heading-sm);
+  text-wrap: balance;
+}
+
+.game-buzzer {
+  flex: none;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game-buzzer:disabled {
+  cursor: default;
+}
+
+.game-buzzer:focus-visible {
+  outline: var(--border-width-focus) solid var(--color-brand-secondary);
+  outline-offset: 4px;
+}
+
+/* Small screens keep the whole game in view. */
+.game-buzzer .vinyle {
+  --vinyle-size: clamp(200px, 36dvh, 272px);
+}
+
+.game-hint {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--padding-md);
+}
+
+.game-next {
+  display: flex;
+  justify-content: center;
+  inline-size: 100%;
+}
+
+.game-controls {
+  display: flex;
+  justify-content: space-between;
+  inline-size: 100%;
+}
+
+.game-controls > :only-child {
+  margin-inline: auto;
+}
+
+.game-answer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap-md);
+  inline-size: 100%;
+}
+
+.game-question {
+  font: var(--font-heading-md);
+}
+
+.game-answer-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-md);
+  inline-size: 100%;
+}
+
+.game-answer-row > .button {
+  min-inline-size: 0;
 }
 
 .final-score-dialog {
-  border: none;
-  background: transparent;
-  max-width: none;
+  box-sizing: border-box;
+  inline-size: min(360px, 100vw - var(--padding-lg) * 2);
+  padding: var(--padding-lg);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  font: var(--font-body-lg);
 }
 
 .final-score-dialog::backdrop {
-  background-color: var(--color-overlay);
-}
-
-.final-score-card {
-  box-sizing: border-box;
-  width: 100vw;
-  max-width: var(--content-max-width);
-  padding: var(--space-6);
-  border-radius: var(--radius-md);
-  background-color: var(--color-canvas-deep);
-  color: var(--color-text);
-  text-align: center;
+  background: var(--gradient-brand-1);
+  opacity: 0.6;
 }
 
 .final-score-card h2 {
-  margin: 0 0 var(--space-16);
-  font-family: var(--font-display);
-}
-
-.final-score-card .challenger-list {
-  padding: 0;
-  text-align: left;
-}
-
-.dialog-challenger-name {
-  margin: 0;
-  padding: var(--space-16) var(--space-6);
-  border-radius: var(--radius-md);
-  background-color: var(--color-brand-tertiary);
-  color: var(--color-text);
+  margin: 0 0 var(--gap-sm);
+  font: var(--font-heading-md);
   text-align: center;
-  font-family: var(--font-display);
-  font-size: var(--font-size-2xl);
-  font-weight: bold;
 }
 
-.dialog-challenger-name .player-avatar {
-  display: block;
-  inline-size: var(--size-130);
-  margin: 0 auto var(--gap-sm);
-  border: var(--border-width-default) solid var(--color-text-on-dark);
-  border-radius: var(--radius-full);
-}
-
-.Session-leave-button {
-  display: block;
-  margin: var(--space-16) auto 0 auto;
-}
-
-.challenger-list-trigger {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  translate: -50% 0;
-  width: 100vw;
-  max-width: var(--content-max-width);
-  background-color: var(--color-canvas-deep);
-  color: var(--color-text);
-  border: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 2.5rem;
-  padding: 0 var(--space-3);
-  box-sizing: border-box;
-  border-top-left-radius: var(--radius-sm);
-  border-top-right-radius: var(--radius-sm);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.challenger-list-wrapper {
-  position: fixed;
-  inset: 0;
+.final-score-card ol {
   margin: 0;
-  width: 100vw;
-  max-width: var(--content-max-width);
-  height: 100dvh;
   padding: 0;
-  border: none;
-  background-color: var(--color-canvas-deep);
-  color: var(--color-text);
+  list-style-position: inside;
 }
 
-.challenger-list-opener {
-  background-color: var(--color-canvas-deep);
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 2.5rem;
-  box-sizing: border-box;
-  padding: 0 var(--space-3);
-  border: none;
-  color: var(--color-text);
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.challenger-list {
-  padding: 0 var(--space-3) var(--space-3) var(--space-3);
-  max-height: calc(100dvh - 2.5rem);
-  overflow: auto;
-}
-
-.challenger-list li {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  padding: var(--space-1) 0;
-}
-
-.challenger-list li.challenger {
-  font-weight: bold;
-  color: var(--color-accent);
-}
-
-.challenger-list span:last-child {
-  margin: 0 0 0 auto;
-}
-
-@media all and (min-width: 980px) {
-  .challenger-list-trigger {
-    display: none;
+@media (width >= 1024px) {
+  .game-main {
+    max-inline-size: 600px;
+    padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop);
   }
 
-  .challenger-list-wrapper {
-    display: block;
-    position: static;
-    inset: auto;
-    width: 100%;
-    height: auto;
-    background-color: transparent;
+  .game-title {
+    font: var(--font-heading-lg-desktop);
   }
 
-  .challenger-list-opener {
-    display: none;
-  }
-
-  .challenger-list {
-    max-height: none;
-    padding: var(--space-3) 0 0 0;
+  .game-buzzer .vinyle {
+    --vinyle-size: clamp(220px, 40dvh, 326px);
   }
 }
 
+/* Movement, after "The Illusion of Life": each part of a new screen rises,
+   overshoots and settles (slow in and slow out, squash and stretch), one
+   after the other (follow through and overlapping action). */
+@media (prefers-reduced-motion: no-preference) {
+  .game-enter {
+    animation: game-enter 520ms both;
+  }
 
-.Play .challenger-list li .ranking-avatar {
-  flex: none;
-  inline-size: var(--size-30);
-  margin-inline-end: var(--gap-xs);
-  border: var(--border-width-default) solid var(--color-text-on-dark);
-  border-radius: var(--radius-full);
+  .game-hint.game-enter {
+    animation-delay: 90ms;
+  }
+
+  .game-next.game-enter {
+    animation-delay: 180ms;
+  }
+
+  .game-controls > *,
+  .game-answer > *,
+  .game-answer-row > * {
+    animation: game-enter 520ms both;
+  }
+
+  .game-controls > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  /* The question first, then the answers, after the record has turned. */
+  .game-question {
+    animation-delay: 200ms;
+  }
+
+  .game-answer-row > :nth-child(1) {
+    animation-delay: 300ms;
+  }
+
+  .game-answer-row > :nth-child(2) {
+    animation-delay: 370ms;
+  }
+
+  .game-answer > :nth-child(3) {
+    animation-delay: 440ms;
+  }
+
+  .game-answer > .game-answer-row {
+    animation: none;
+  }
+
+  .game-bg-dark {
+    transition:
+      opacity 500ms ease-in-out,
+      visibility 500ms;
+  }
+}
+
+@keyframes game-enter {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.94 1.08;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  55% {
+    opacity: 1;
+    translate: 0 -6px;
+    scale: 1.04 0.96;
+    animation-timing-function: ease-in-out;
+  }
+
+  78% {
+    translate: 0 2px;
+    scale: 0.99 1.01;
+    animation-timing-function: ease-in-out;
+  }
+
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
 }

@@ -8,7 +8,14 @@ import "@components/CancelGameDialog/CancelGameDialog.css";
 
 // Asked before leaving a game under way. A native modal dialog: Escape and a
 // click on the veil keep the game going.
-const CancelGameDialog = ({ open, onConfirm, onClose }) => {
+const CancelGameDialog = ({
+  open,
+  onConfirm,
+  onClose,
+  title = "Annuler la partie ?",
+  description = "La partie en cours sera annulée pour tous les joueurs.",
+  confirmLabel = "Annuler la partie",
+}) => {
   const dialog = useRef();
 
   useEffect(() => {
@@ -28,14 +35,12 @@ const CancelGameDialog = ({ open, onConfirm, onClose }) => {
       }}
     >
       <div className="cancel-game-dialog-content">
-        <h2 id="cancel-game-title">Annuler la partie&nbsp;?</h2>
-        <p id="cancel-game-description">
-          La partie en cours sera annulée pour tous les joueurs.
-        </p>
+        <h2 id="cancel-game-title">{title}</h2>
+        <p id="cancel-game-description">{description}</p>
         {/* First, so it is the one focused as the dialog opens. */}
         <Button onClick={onClose}>Continuer la partie</Button>
         <Button variant="destructive" onClick={onConfirm}>
-          Annuler la partie
+          {confirmLabel}
         </Button>
       </div>
     </dialog>
@@ -46,6 +51,9 @@ CancelGameDialog.propTypes = {
   open: PropTypes.bool.isRequired,
   onConfirm: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
+  title: PropTypes.string,
+  description: PropTypes.string,
+  confirmLabel: PropTypes.string,
 };
 
 export default CancelGameDialog;

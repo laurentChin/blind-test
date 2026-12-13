@@ -49,23 +49,18 @@ const AppShell = ({ header }) => (
   </div>
 );
 
-// The game-setup screens: the setup backdrop stays behind them, the splash
-// screen fades out over it and the screen fades in.
+// The shell of a screen and the top bar its screens talk to: their button, and
+// the game under way, which leaving by the bar cancels after a confirmation.
 //
-// The first step of a game, the music provider, carries the logo the splash
-// screen lands on, so it has no top bar. The screens after it have
-// `Navigation/Top bar`, which shows the music source the game plays from (read
-// on every render: the first step changes it). The role step asks for it too,
-// once a source is connected (`useTopBarShown`).
-const SetupLayout = ({ splash }) => {
+// `isSetup` screens show the music source the game plays from (read on every
+// render: the first step changes it); `isBarHidden` leaves the bar out.
+const GameShell = ({ isSetup = false, isBarHidden = false }) => {
   const navigate = useNavigate();
-  const isFirstSteps = useMatch("/") !== null;
   // A screen's own button takes the place of the connection status.
   const [action, setAction] = useState();
   const [isBarAsked, setIsBarAsked] = useState(false);
-  // The game the screen hosts, if any: leaving by the top bar cancels it.
   const [game, setGame] = useState();
-  // Where the host is headed while asked whether to cancel.
+  // Where the player is headed while asked whether to leave the game.
   const [askedExit, setAskedExit] = useState();
 
   const leaveGame = (state) => {
@@ -78,21 +73,25 @@ const SetupLayout = ({ splash }) => {
     game?.needsConfirm ? setAskedExit({ state }) : leaveGame(state);
 
   return (
-    <SetupScreen splashPhase={splash.phase} fadeDuration={splash.fadeDuration}>
+    <>
       <TopBarActionContext.Provider value={setAction}>
         <TopBarShownContext.Provider value={setIsBarAsked}>
           <CancellableGameContext.Provider value={setGame}>
             <AppShell
               header={
-                isFirstSteps && !isBarAsked ? null : (
+                isBarHidden && !isBarAsked ? null : (
                   <NavigationTopBar
-                    onLogoClick={() => askToLeave()}
+                    onLogoClick={
+                      isSetup || game ? () => askToLeave() : undefined
+                    }
                     action={action}
                     onMusicProviderClick={() =>
                       askToLeave({ changeProvider: true })
                     }
                     musicProvider={
-                      action ? undefined : getSelectedProvider() || undefined
+                      !isSetup || action
+                        ? undefined
+                        : getSelectedProvider() || undefined
                     }
                   />
                 )
@@ -102,10 +101,28 @@ const SetupLayout = ({ splash }) => {
         </TopBarShownContext.Provider>
       </TopBarActionContext.Provider>
       <CancelGameDialog
+        {...game?.dialog}
         open={!!askedExit && !!game}
         onConfirm={() => leaveGame(askedExit?.state)}
         onClose={() => setAskedExit(undefined)}
       />
+    </>
+  );
+};
+
+// The game-setup screens: the setup backdrop stays behind them, the splash
+// screen fades out over it and the screen fades in.
+//
+// The first step of a game, the music provider, carries the logo the splash
+// screen lands on, so it has no top bar. The screens after it have
+// `Navigation/Top bar`. The role step asks for it too, once a source is
+// connected (`useTopBarShown`).
+const SetupLayout = ({ splash }) => {
+  const isFirstSteps = useMatch("/") !== null;
+
+  return (
+    <SetupScreen splashPhase={splash.phase} fadeDuration={splash.fadeDuration}>
+      <GameShell isSetup isBarHidden={isFirstSteps} />
     </SetupScreen>
   );
 };
@@ -114,7 +131,7 @@ const SetupLayout = ({ splash }) => {
 // the setup backdrop alone, then hands over to the screen.
 const OtherLayout = ({ splash }) =>
   splash.phase === "done" ? (
-    <AppShell />
+    <GameShell />
   ) : (
     <SetupScreen
       splashPhase={splash.phase}
@@ -128,6 +145,7 @@ const splashPropType = PropTypes.shape({
 }).isRequired;
 
 AppShell.propTypes = { header: PropTypes.node };
+GameShell.propTypes = { isSetup: PropTypes.bool, isBarHidden: PropTypes.bool };
 SetupLayout.propTypes = { splash: splashPropType };
 OtherLayout.propTypes = { splash: splashPropType };
 

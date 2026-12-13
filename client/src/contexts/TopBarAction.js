@@ -36,7 +36,8 @@ function useTopBarShown(shown) {
 // when the host leaves by the logo of the top bar.
 const CancellableGameContext = createContext(() => {});
 
-function useCancellableGame({ enabled, needsConfirm, onCancel }) {
+// `dialog` is what the confirmation says, the host's cancellation by default.
+function useCancellableGame({ enabled, needsConfirm, onCancel, dialog }) {
   const setGame = useContext(CancellableGameContext);
   const onCancelRef = useRef(onCancel);
   onCancelRef.current = onCancel;
@@ -44,10 +45,10 @@ function useCancellableGame({ enabled, needsConfirm, onCancel }) {
   useEffect(() => {
     if (!enabled) return;
 
-    setGame({ needsConfirm, cancel: () => onCancelRef.current() });
+    setGame({ needsConfirm, dialog, cancel: () => onCancelRef.current() });
 
     return () => setGame(undefined);
-  }, [enabled, needsConfirm, setGame]);
+  }, [enabled, needsConfirm, dialog, setGame]);
 }
 
 export {

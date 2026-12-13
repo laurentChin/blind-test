@@ -1,0 +1,89 @@
+.game-menu {
+  box-sizing: border-box;
+  inline-size: min(360px, 100vw - var(--padding-lg) * 2);
+  max-block-size: calc(100dvh - var(--padding-lg) * 2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  font: var(--font-body-lg);
+  text-align: center;
+}
+
+/* Fills the dialog, so a click on the dialog itself is one on the veil. */
+.game-menu-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding: var(--padding-lg);
+}
+
+.game-menu h2 {
+  margin: 0;
+  font: var(--font-heading-md);
+}
+
+.game-menu-players {
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-menu-players li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding-block: var(--padding-xs);
+  border-block-end: var(--border-width-default) solid
+    var(--color-border-default);
+}
+
+.game-menu-players li[data-self] {
+  font-weight: var(--font-weight-bold);
+}
+
+.game-menu-avatar {
+  flex: none;
+  inline-size: var(--size-40);
+}
+
+.game-menu-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.game-menu::backdrop {
+  background: var(--gradient-brand-1);
+  opacity: 0.6;
+}
+
+/* Springs in, and leaves without a bounce. */
+@media (prefers-reduced-motion: no-preference) {
+  .game-menu {
+    scale: 0.9;
+    opacity: 0;
+    transition:
+      scale var(--motion-press-duration) var(--motion-press-easing),
+      opacity var(--motion-press-duration),
+      overlay var(--motion-press-duration) allow-discrete,
+      display var(--motion-press-duration) allow-discrete;
+  }
+
+  .game-menu[open] {
+    scale: 1;
+    opacity: 1;
+    transition-duration: var(--motion-spring-duration);
+    transition-timing-function: var(--motion-spring-easing);
+  }
+
+  @starting-style {
+    .game-menu[open] {
+      scale: 0.9;
+      opacity: 0;
+    }
+  }
+}
