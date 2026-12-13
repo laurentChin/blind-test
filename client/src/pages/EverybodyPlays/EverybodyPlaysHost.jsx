@@ -2,18 +2,10 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { v4 } from "uuid";
 import io from "socket.io-client";
 import { Navigate, useNavigate } from "react-router-dom";
-import { FaPlay, FaPause } from "react-icons/fa";
-import {
-  MdSkipNext,
-  MdSettings,
-  MdExpandMore,
-  MdExpandLess,
-} from "react-icons/md";
 
 import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
 import { useProviderAuth } from "@/hooks/useProviderAuth";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
-import { useConfirmAction } from "@/hooks/useConfirmAction";
 import { useCancellableGame, useTopBarAction } from "@contexts/TopBarAction";
 import { ConfigureEverybodyPlaysSession } from "@pages/EverybodyPlays/ConfigureEverybodyPlaysSession";
 import { ThemeStep } from "@pages/EverybodyPlays/ThemeStep";
@@ -21,7 +13,6 @@ import { WaitingRoom } from "@pages/EverybodyPlays/WaitingRoom";
 import { SettingsHint } from "@pages/EverybodyPlays/SettingsHint";
 import { SettingsPanel } from "@pages/EverybodyPlays/SettingsPanel";
 import { buildPlaylist } from "@pages/EverybodyPlays/buildPlaylist";
-import { JoinCode } from "@components/JoinCode/JoinCode";
 import { Play } from "@pages/Session/Play";
 import { useToast } from "@components/Toast/Toast";
 
@@ -52,7 +43,8 @@ function withThemeNames(playing, tracks) {
 }
 
 const SESSION_UUID = v4();
-const HOST_CONTROLS_ID = "host-controls-panel";
+// The countdown shown before the first track, and between two tracks.
+const COUNTDOWN_SECONDS = 3;
 
 let socket = io(process.env.REACT_APP_SOCKET_URI);
 
@@ -96,8 +88,41 @@ const EverybodyPlaysHost = () => {
   // once (the effect below only depends on [identity]).
   const hasSessionStartRef = useRef(false);
   const [isPaused, setIsPaused] = useState(true);
-  const { run, className: startLoadingClassName } = useAsyncAction();
-  const { run: runCloseSession, isArmed: isCloseArmed } = useConfirmAction();
+  const { run } = useAsyncAction();
+  const countdownTimeout = useRef();
+  // Set while a countdown runs, so a second "skip" does not start another.
+  const isCountingDownRef = useRef(false);
+  // Set once the track about to change has been counted down already.
+  const isTrackExpectedRef = useRef(false);
+
+  // Shows the countdown on every screen, and resolves once it is over.
+  const runCountdown = (kind) => {
+    isCountingDownRef.current = true;
+    socket.emit("startCountdown", {
+      sessionUuid: SESSION_UUID,
+      seconds: COUNTDOWN_SECONDS,
+      kind,
+    });
+
+    return new Promise((resolve) => {
+      countdownTimeout.current = setTimeout(() => {
+        isCountingDownRef.current = false;
+        resolve();
+      }, COUNTDOWN_SECONDS * 1000);
+    });
+  };
+
+  useEffect(() => () => clearTimeout(countdownTimeout.current), []);
+
+  const skipTrack = async () => {
+    if (isCountingDownRef.current) return;
+
+    musicProvider.getPlayer().pause?.();
+    await runCountdown("next");
+    isTrackExpectedRef.current = true;
+    await musicProvider.getPlayer().nextTrack?.();
+    musicProvider.getPlayer().resume?.();
+  };
 
   const isWaiting = !!identity && !hasSessionStart && !isChangingTheme;
 
@@ -202,6 +227,17 @@ const EverybodyPlaysHost = () => {
 
       const playing = state.track_window?.current_track;
       if (playing && playing.name && playing.name !== lastTrackName) {
+        // The previous track ran to its end: the next one waits for its
+        // countdown too.
+        if (
+          lastTrackName &&
+          !isTrackExpectedRef.current &&
+          !isCountingDownRef.current
+        ) {
+          musicProvider.getPlayer().pause?.();
+          runCountdown("next").then(() => musicProvider.getPlayer().resume?.());
+        }
+        isTrackExpectedRef.current = false;
         lastTrackName = playing.name;
         const track = withThemeNames(playing, tracksRef.current);
         socket.emit("trackReady", {
@@ -218,12 +254,7 @@ const EverybodyPlaysHost = () => {
       }
     });
 
-    // The only client that can drive playback for the whole room: whoever
-    // scores (or the host's own "Skip") triggers this broadcast, and this is
-    // the one tab holding the actual Spotify/Apple Music player instance.
-    const skipTrack = () => musicProvider.getPlayer().nextTrack?.();
-    socket.on("startNewChallenge", skipTrack);
-    // Same player instance is the one that must stop the music as soon as
+    // The player instance is the one that must stop the music as soon as
     // anyone buzzes in (mirrors ManageSession.jsx's classic-mode handler).
     // Playback stays paused through the timeout and the answer-reveal
     // screen, resuming only once the challenger submits (Fake news / Title
@@ -243,7 +274,6 @@ const EverybodyPlaysHost = () => {
 
     return () => {
       socket.off?.("challengersUpdate", setChallengers);
-      socket.off?.("startNewChallenge", skipTrack);
       socket.off?.("lockChallenge", pausePlayback);
       socket.off?.("challengerRelease", resumePlayback);
       socket.off?.("trackReady", countPlayed);
@@ -255,18 +285,22 @@ const EverybodyPlaysHost = () => {
     return <Navigate to="/" replace />;
   }
 
-  const startSession = () => {
+  const startSession = async () => {
     // See ManageSession.jsx: unlocks mobile autoplay policies before the
     // remote play command below, otherwise playback stays paused on Android.
     musicProvider.getPlayer().activateElement?.();
+    setStartError("");
+    setIsStarting(true);
+    setHasSessionStart(true);
+    const trackUris = selectedTracks.map(({ track }) => track.uri);
+
+    await runCountdown("start");
+
     // Flipped before the actual play command below (not in its .then()) so
     // whichever player_state_changed event genuinely reports track 1 —
     // whether it arrives before or after startPlayer's fetch resolves — is
     // captured instead of ignored as a pre-session stray.
     hasSessionStartRef.current = true;
-    setStartError("");
-    setIsStarting(true);
-    const trackUris = selectedTracks.map(({ track }) => track.uri);
 
     return run(() =>
       musicProvider.startPlayer(deviceId, trackUris).then(() => {
@@ -275,10 +309,10 @@ const EverybodyPlaysHost = () => {
         // Apple Music's setQueue() never starts playback by itself, so this
         // resume() is what makes both providers actually start playing here.
         musicProvider.getPlayer().resume?.();
-        setHasSessionStart(true);
       }),
     ).catch(() => {
       hasSessionStartRef.current = false;
+      setHasSessionStart(false);
       setIsStarting(false);
       setStartError("La lecture n'a pas démarré : réessaie.");
     });
@@ -330,12 +364,12 @@ const EverybodyPlaysHost = () => {
     setIsChangingTheme(false);
   };
 
-  const closeSession = () =>
-    runCloseSession(() => {
-      musicProvider.getPlayer().pause?.();
-      socket.emit("closeSession", { sessionUuid: SESSION_UUID });
-      navigate("/");
-    });
+  const closeSession = () => {
+    clearTimeout(countdownTimeout.current);
+    musicProvider.getPlayer().pause?.();
+    socket.emit("closeSession", { sessionUuid: SESSION_UUID });
+    navigate("/");
+  };
 
   if (!identity) {
     return (
@@ -366,9 +400,6 @@ const EverybodyPlaysHost = () => {
   }
 
   const joinUrl = `${window.origin}/session/${SESSION_UUID}`;
-  // Nothing left to skip to once the last track is up — Play.jsx's own
-  // final-score dialog takes over from there instead.
-  const isLastTrack = totalTracks > 0 && playedCount >= totalTracks;
 
   return (
     <section className="EverybodyPlaysHost">
@@ -420,69 +451,6 @@ const EverybodyPlaysHost = () => {
 
       {/* Mounted before the game starts, so it misses none of its events. */}
       <div className="EverybodyPlaysHost-game" hidden={!hasSessionStart}>
-        <h1 className="visually-hidden">Everybody plays</h1>
-
-        <button
-          type="button"
-          className="settings-trigger"
-          popoverTarget={HOST_CONTROLS_ID}
-          popoverTargetAction="show"
-        >
-          <MdSettings aria-hidden="true" />
-          Settings
-          <MdExpandMore aria-hidden="true" />
-        </button>
-
-        <div id={HOST_CONTROLS_ID} popover="auto" className="host-controls">
-          <button
-            type="button"
-            className="host-controls-opener"
-            popoverTarget={HOST_CONTROLS_ID}
-            popoverTargetAction="hide"
-          >
-            Hide settings
-            <MdExpandLess aria-hidden="true" />
-          </button>
-          {hasSessionStart && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              data-testid="toggle-play-pause-btn"
-              aria-label={isPaused ? "Play" : "Pause"}
-              onClick={() => musicProvider.getPlayer().togglePlay()}
-            >
-              {isPaused ? <FaPlay /> : <FaPause />}
-            </button>
-          )}
-          {hasSessionStart && !isLastTrack && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              data-testid="skip-track-btn"
-              onClick={() => socket.emit("startNewChallenge", SESSION_UUID)}
-            >
-              <MdSkipNext aria-hidden="true" /> Skip
-            </button>
-          )}
-          <div className="host-controls-row">
-            {deviceId && (
-              <button
-                type="button"
-                className={`btn btn-danger close-session-btn ${
-                  isCloseArmed ? "btn-confirm is-armed" : ""
-                }`.trim()}
-                data-testid="close-session-btn"
-                onClick={closeSession}
-              >
-                {isCloseArmed
-                  ? "Click again to confirm"
-                  : "Close the session for all players"}
-              </button>
-            )}
-            <JoinCode joinUrl={joinUrl} variant="button" />
-          </div>
-        </div>
-
         {TrackListDebug && (
           <Suspense fallback={null}>
             <TrackListDebug tracks={selectedTracks} />
@@ -503,7 +471,11 @@ const EverybodyPlaysHost = () => {
             totalTracks={totalTracks}
             playedCount={playedCount}
             isHost
-            onSkipTrack={() => socket.emit("startNewChallenge", SESSION_UUID)}
+            isActive={hasSessionStart}
+            isPaused={isPaused}
+            onTogglePlay={() => musicProvider.getPlayer().togglePlay()}
+            onSkipTrack={skipTrack}
+            joinUrl={joinUrl}
             onLeave={closeSession}
           />
         )}

@@ -5,6 +5,8 @@ import { GAME_MODE } from "../constants.js";
 // up on the current round) could steal an in-progress challenge from under
 // the player who's actually answering.
 export function canChallenge(session, playerUuid) {
+  if (countdownInProgress(session)) return false;
+
   const cooldownUntil = session.cooldowns.get(playerUuid);
   if (cooldownUntil && cooldownUntil > Date.now()) return false;
 
@@ -76,6 +78,27 @@ export function markWrongAnswer(session, playerUuid) {
 
 export function clearChallenge(session) {
   session.currentChallenger = null;
+}
+
+// The countdown shown before a track: at the start of the game and between two
+// tracks. The round starts over at once, and nobody can buzz until it is over.
+export function startCountdown(session, { seconds, kind }) {
+  startNewChallenge(session);
+  session.countdown = { kind, seconds, endsAt: Date.now() + seconds * 1000 };
+}
+
+// What is left of the countdown, if any, for a client joining in the middle.
+export function countdownInProgress(session) {
+  const { countdown } = session;
+  const left = countdown ? (countdown.endsAt - Date.now()) / 1000 : 0;
+
+  return left > 0
+    ? {
+        kind: countdown.kind,
+        seconds: countdown.seconds,
+        elapsed: countdown.seconds - left,
+      }
+    : null;
 }
 
 export function startNewChallenge(session) {

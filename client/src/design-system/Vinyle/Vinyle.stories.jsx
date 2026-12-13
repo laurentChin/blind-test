@@ -152,7 +152,7 @@ export const Guess = {};
 
 // A countdown as a screen runs it. Changing its length or its type, or
 // pressing the button, starts it over. With `countdownEnd` set to `reveal`,
-// the record leans back in the last 600 ms and turns over onto the cover at 0;
+// the record leans back in the last 350 ms and turns over onto the cover at 0;
 // otherwise it stays at 0.
 const CountdownDemo = ({ seconds, countdownEnd, ...args }) => {
   const [run, setRun] = useState(0);
@@ -195,7 +195,7 @@ export const Timer = {
       control: "inline-radio",
       options: ["none", "reveal"],
       description:
-        "`reveal`: the record leans back in the last 600 ms of a `timer`, so " +
+        "`reveal`: the record leans back in the last 350 ms of a `timer`, so " +
         "that it turns over onto the cover as soon as the screen turns to " +
         "`reveal`, here at 0.",
     },
@@ -238,7 +238,7 @@ export const Reveal = {
 // to the next one: the record turns back to the question mark and plays.
 const STEPS = ["Révéler à tous", "Titre suivant", "Recommencer"];
 // The lean and the flip onto the cover, the flip back: the music starts after.
-const TO_COVER_MS = 1500;
+const TO_COVER_MS = 1350;
 const TO_RECORD_MS = 900;
 
 const RevealToAllDemo = ({ player, updateArgs, ...args }) => {

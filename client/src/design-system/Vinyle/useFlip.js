@@ -1,17 +1,17 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
-// The record leans back before it turns over: on the last 600 ms of a
+// The record leans back before it turns over: on the last 350 ms of a
 // countdown that ends on the cover, or before any turn to the cover.
-const WIND_UP_MS = 600;
-const WIND_UP = "perspective(1100px) rotateY(-18deg) scale(0.95)";
+const WIND_UP_MS = 350;
+// Anticipation: the further it leans against the spin, the more the spin is
+// expected.
+const LEAN = { angle: -35, scale: 0.92 };
 const WIND_UP_OPTIONS = {
   duration: WIND_UP_MS,
   easing: "cubic-bezier(.4,0,.6,1)",
   fill: "forwards",
 };
 
-const FLIP_MS = 900;
-const FLIP_OPTIONS = { duration: FLIP_MS, easing: "cubic-bezier(.5,0,.25,1)" };
 const turn = (angle, scale) =>
   `perspective(1100px) rotateY(${angle}deg) scale(${scale})`;
 const keyframes = (angles, scales, offset) => [
@@ -20,19 +20,35 @@ const keyframes = (angles, scales, offset) => [
   { transform: turn(angles[2], scales[2]) },
 ];
 
+const WIND_UP = turn(LEAN.angle, LEAN.scale);
+
+// Onto the cover, the record spins two turns and a half: slow out of the lean,
+// fast in the middle, slow into its place, which it passes by a little before
+// settling. The easings are per stretch, between two keyframes.
+const SPIN_EASING = "cubic-bezier(.6,0,.2,1)";
+const SETTLE_EASING = "cubic-bezier(.4,0,.6,1)";
+const spin = (from, over, to) => [
+  { transform: turn(from, LEAN.scale), easing: SPIN_EASING },
+  { transform: turn(over, 1.06), offset: 0.8, easing: SETTLE_EASING },
+  { transform: turn(to, 1) },
+];
+
 // One drawing of the record, two faces: the face changes when the record is
 // seen edge-on, then the keyframes go on half a turn back, so that the new face
 // is not drawn mirrored and the record ends flat, with nothing left on it.
-// `edgeMs` is when these keyframes, with this easing, pass 90°.
+// `edgeMs` is when these keyframes, with their easing, are edge-on: for the
+// last time onto the cover (810°), the spin being on the record's side.
 const FLIPS = {
   toCover: {
-    before: keyframes([-18, 196, 180], [0.95, 1.05, 1], 0.72),
-    after: keyframes([-198, 16, 0], [0.95, 1.05, 1], 0.72),
-    edgeMs: 321,
+    before: spin(LEAN.angle, 914, 900),
+    after: spin(LEAN.angle - 900, 14, 0),
+    options: { duration: 1000 },
+    edgeMs: 512,
   },
   toRecord: {
     before: keyframes([0, 192, 180], [1, 0.97, 1], 0.7),
     after: keyframes([-180, 12, 0], [1, 0.97, 1], 0.7),
+    options: { duration: 900, easing: "cubic-bezier(.5,0,.25,1)" },
     edgeMs: 309,
   },
 };
@@ -112,7 +128,7 @@ const useFlip = ({ recordRef, type }) => {
       // The lean holds until the turn starts from it.
       const start = () => {
         leaning?.cancel();
-        const animation = record.animate(flip.before, FLIP_OPTIONS);
+        const animation = record.animate(flip.before, flip.options);
         animations.push(animation);
         later(flip.edgeMs, () => {
           animation?.effect?.setKeyframes(flip.after);

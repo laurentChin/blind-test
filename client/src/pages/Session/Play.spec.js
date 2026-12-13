@@ -1,11 +1,14 @@
 import React from "react";
-import { render, act, fireEvent } from "@testing-library/react";
+import { render, act, fireEvent, within } from "@testing-library/react";
 import { Play } from "@pages/Session/Play";
+import { VICTORY_DURATION } from "@components/Victory/Victory";
 
 let mockListeners = {};
 let mockSocket = {};
 
 window.Notification = jest.fn();
+// jsdom draws nothing: the confetti then has no context to draw on.
+HTMLCanvasElement.prototype.getContext = () => null;
 
 describe("<Play />", () => {
   beforeEach(() => {
@@ -35,8 +38,7 @@ describe("<Play />", () => {
     jest.clearAllMocks();
   });
 
-  it("Should hide 'challenge' button if an user is trying to answer", async () => {
-
+  it("should give the player who buzzed their countdown, and stop the buzzer", async () => {
     const { getByTestId } = render(
       <Play
         sessionUuid="session-12345"
@@ -51,7 +53,7 @@ describe("<Play />", () => {
       />
     );
 
-    expect(getByTestId("challenge-button")).toHaveTextContent("Challenge");
+    expect(getByTestId("game-titles")).toHaveTextContent("Écoute ce son");
     expect(getByTestId("challenge-button")).not.toBeDisabled();
 
     await act(async () => {
@@ -65,12 +67,12 @@ describe("<Play />", () => {
       mockSocket.emit("lockChallenge", "player-12345");
     });
 
-    expect(getByTestId("challenge-button")).toHaveTextContent("bob");
+    expect(getByTestId("game-titles")).toHaveTextContent("Alors, c’est quoi ?");
     expect(getByTestId("challenge-button")).toBeDisabled();
   });
 
-  it("should show the timer fill while a challenge is locked", async () => {
-    const { getByTestId } = render(
+  it("should count down the configured time on the record once a challenge is locked", async () => {
+    const { getByRole } = render(
       <Play
         sessionUuid="session-12345"
         player={{
@@ -89,10 +91,7 @@ describe("<Play />", () => {
       mockSocket.emit("lockChallenge", "player-12345");
     });
 
-    expect(getByTestId("challenge-button")).toHaveClass("is-timing");
-    expect(getByTestId("challenge-button")).toHaveStyle(
-      "--timer-duration: 7s"
-    );
+    expect(getByRole("img", { name: "Temps restant : 7 secondes" })).toBeTruthy();
   });
 
   it("should unfreeze everyone and put the timed-out challenger on cooldown when the timer expires", async () => {
@@ -124,15 +123,14 @@ describe("<Play />", () => {
     });
 
     expect(getByTestId("challenge-button")).toBeDisabled();
-    expect(getByTestId("challenge-button")).toHaveClass("is-cooldown");
-    expect(getByTestId("challenge-button")).toHaveTextContent("Cooldown…");
+    expect(getByTestId("game-titles")).toHaveTextContent("Trop tard...");
 
     await act(async () => {
       jest.advanceTimersByTime(2000);
     });
 
     expect(getByTestId("challenge-button")).not.toBeDisabled();
-    expect(getByTestId("challenge-button")).toHaveTextContent("Challenge");
+    expect(getByTestId("game-titles")).toHaveTextContent("Écoute ce son");
 
     jest.useRealTimers();
   });
@@ -163,18 +161,13 @@ describe("<Play />", () => {
     });
 
     expect(getByTestId("challenge-button")).not.toBeDisabled();
-    expect(getByTestId("challenge-button")).not.toHaveClass("is-cooldown");
   });
 
-  it("should call onLeave callback on confirm when user click on leave button", () => {
-    const onLeaveCb = jest.fn();
-
-    window.confirm = () => true;
-
-    const { getByTestId } = render(
+  const renderLeaving = (onLeave) => {
+    const utils = render(
       <Play
         sessionUuid="session-12345"
-        onLeave={onLeaveCb}
+        onLeave={onLeave}
         socket={mockSocket}
         player={{
           uuid: "player-12345",
@@ -184,36 +177,46 @@ describe("<Play />", () => {
         challengers={[]}
       />
     );
+    fireEvent.click(utils.getByTestId("leave-session-button"));
 
-    mockSocket.on('leave', jest.fn)
+    return {
+      confirmation: within(
+        utils.getByRole("dialog", { name: "Quitter la partie ?", hidden: true }),
+      ),
+    };
+  };
 
-    fireEvent.click(getByTestId('leave-session-button'))
+  it("should call onLeave callback once the player confirms leaving", async () => {
+    const onLeaveCb = jest.fn();
+    const { confirmation } = renderLeaving(onLeaveCb);
 
+    await act(async () => {
+      fireEvent.click(
+        confirmation.getByRole("button", {
+          name: "Quitter la partie",
+          hidden: true,
+        }),
+      );
+    });
+
+    expect(mockSocket.emit).toHaveBeenCalledWith(
+      "leave",
+      { sessionUuid: "session-12345", playerUuid: "player-12345" },
+      expect.any(Function),
+    );
     expect(onLeaveCb).toHaveBeenCalledWith(undefined);
   });
 
-  it("should not call onLeave callback when user does not confirm leaving", () => {
+  it("should not call onLeave callback when the player stays", () => {
     const onLeaveCb = jest.fn();
+    const { confirmation } = renderLeaving(onLeaveCb);
 
-    window.confirm = () => false;
-
-    const { getByTestId } = render(
-      <Play
-        sessionUuid="session-12345"
-        onLeave={onLeaveCb}
-        socket={mockSocket}
-        player={{
-          uuid: "player-12345",
-          name: "bob",
-          avatar: "losange-rose",
-        }}
-        challengers={[]}
-      />
+    fireEvent.click(
+      confirmation.getByRole("button", {
+        name: "Continuer la partie",
+        hidden: true,
+      }),
     );
-
-    mockSocket.on('leave', jest.fn)
-
-    fireEvent.click(getByTestId('leave-session-button'))
 
     expect(onLeaveCb).not.toHaveBeenCalled();
   });
@@ -297,8 +300,8 @@ describe("<Play />", () => {
       avatar: "losange-rose",
     };
 
-    it("should show a non-interactive answering timer instead of the buzzer once this player is locked in, then auto-reveal the score buttons once the timer times out", async () => {
-      const { getByTestId, queryByTestId } = render(
+    it("should count down on the record once this player is locked in, then auto-reveal the score buttons once the timer times out", async () => {
+      const { getByTestId, getByRole, queryByTestId, container } = render(
         <Play
           mode="everybodyPlays"
           sessionUuid="session-12345"
@@ -320,25 +323,29 @@ describe("<Play />", () => {
         mockSocket.emit("lockChallenge", "player-12345");
       });
 
-      expect(queryByTestId("challenge-button")).toBeFalsy();
-      expect(getByTestId("answering-timer")).toBeInTheDocument();
+      expect(getByTestId("challenge-button")).toBeDisabled();
+      expect(
+        getByRole("img", { name: "Temps restant : 5 secondes" }),
+      ).toBeTruthy();
       expect(queryByTestId("self-score-none-btn")).toBeFalsy();
 
       await act(async () => {
         mockSocket.emit("challengeTimedOut", "player-12345");
       });
 
-      expect(getByTestId("revealed-cover")).toHaveAttribute(
-        "src",
-        "https://img/cover.jpg"
-      );
+      // The record turns over to its cover.
+      expect(getByTestId("revealed-track")).toHaveTextContent("Jeff Buckley");
+      expect(getByTestId("revealed-track")).toHaveTextContent("Hallelujah");
+      expect(
+        container.querySelector(".vinyle").getAttribute("aria-label"),
+      ).toBe("Pochette de l’album");
       expect(getByTestId("self-score-none-btn")).toBeInTheDocument();
       expect(getByTestId("self-score-almost-btn")).toBeInTheDocument();
       expect(getByTestId("self-score-full-btn")).toBeInTheDocument();
     });
 
-    it("should open a dialog with the buzzing player's name, instead of showing it in the main button, when someone else takes the buzzer", async () => {
-      const { getByTestId, container } = render(
+    it("should name the player who has the buzzer, when it is someone else", async () => {
+      const { getByTestId } = render(
         <Play
           mode="everybodyPlays"
           sessionUuid="session-12345"
@@ -349,30 +356,21 @@ describe("<Play />", () => {
         />
       );
 
-      const dialog = container.querySelector(".challenger-dialog");
-      expect(dialog.open).toBeFalsy();
-
       await act(async () => {
         mockSocket.emit("challengersUpdate", [
-          {
-            uuid: "other-player",
-            name: "alice",
-            avatar: "losange-rose",
-          },
+          { uuid: "other-player", name: "alice", avatar: "losange-rose" },
         ]);
         mockSocket.emit("lockChallenge", "other-player");
       });
 
       expect(getByTestId("challenge-button")).toBeDisabled();
-      expect(getByTestId("challenge-button")).not.toHaveTextContent("alice");
-      expect(dialog.open).toBeTruthy();
-      expect(dialog.textContent).toBe("alice");
+      expect(getByTestId("game-titles")).toHaveTextContent("alice répond");
 
       await act(async () => {
         mockSocket.emit("challengerRelease", []);
       });
 
-      expect(dialog.open).toBeFalsy();
+      expect(getByTestId("game-titles")).toHaveTextContent("Écoute ce son");
     });
 
     it("should emit setScore with the configured points when a score button is clicked", async () => {
@@ -406,7 +404,7 @@ describe("<Play />", () => {
       });
     });
 
-    it("should emit markWrongAnswer, then keep showing the answer with the score buttons disabled, when 'Fake news' is clicked", async () => {
+    it("should emit markWrongAnswer, then lock this player out, when 'Rien' is clicked", async () => {
       mockSocket.on("markWrongAnswer", jest.fn());
       const { getByTestId, queryByTestId } = render(
         <Play
@@ -436,12 +434,12 @@ describe("<Play />", () => {
         mockSocket.emit("challengerRelease", []);
       });
 
-      // Still on the answer screen (not back to the buzzer) — same track
-      // keeps playing for other players until someone advances it.
-      expect(queryByTestId("challenge-button")).toBeFalsy();
-      expect(getByTestId("self-score-none-btn")).toBeDisabled();
-      expect(getByTestId("self-score-almost-btn")).toBeDisabled();
-      expect(getByTestId("self-score-full-btn")).toBeDisabled();
+      // The same track keeps playing for the others: no answer shown, and no
+      // way back to the buzzer until the next one.
+      expect(getByTestId("game-titles")).toHaveTextContent("Et c’est un fail...");
+      expect(getByTestId("challenge-button")).toBeDisabled();
+      expect(queryByTestId("revealed-track")).toBeFalsy();
+      expect(queryByTestId("self-score-full-btn")).toBeFalsy();
 
       // A genuinely new track (someone else eventually got it, or the host
       // skipped) brings back the normal play screen.
@@ -450,7 +448,6 @@ describe("<Play />", () => {
       });
 
       expect(getByTestId("challenge-button")).not.toBeDisabled();
-      expect(getByTestId("challenge-button")).toHaveTextContent("Challenge");
     });
 
     it("should broadcast the answer reveal to a player who never challenged, without any score buttons", async () => {
@@ -480,10 +477,6 @@ describe("<Play />", () => {
         });
       });
 
-      expect(getByTestId("revealed-cover")).toHaveAttribute(
-        "src",
-        "https://img/cover.jpg"
-      );
       expect(getByTestId("revealed-track")).toHaveTextContent("Hallelujah");
       expect(queryByTestId("self-score-none-btn")).toBeFalsy();
       expect(queryByTestId("self-score-almost-btn")).toBeFalsy();
@@ -597,6 +590,7 @@ describe("<Play />", () => {
       expect(dialog.open).toBeFalsy();
       expect(getByTestId("self-score-full-btn")).toBeInTheDocument();
 
+      jest.useFakeTimers();
       fireEvent.click(getByTestId("self-score-full-btn"));
 
       // The server only reveals the round to everyone (challengeResult) once
@@ -608,8 +602,13 @@ describe("<Play />", () => {
         });
       });
 
+      // The celebration plays out first.
+      expect(dialog.open).toBeFalsy();
+      act(() => jest.advanceTimersByTime(VICTORY_DURATION));
+
       expect(dialog.open).toBeTruthy();
       expect(dialog.textContent).toContain("bob");
+      jest.useRealTimers();
     });
 
     it("should disable buzzing when the server rejects a challenge as already-excluded", () => {
@@ -636,9 +635,6 @@ describe("<Play />", () => {
       });
 
       expect(getByTestId("challenge-button")).toBeDisabled();
-      expect(getByTestId("challenge-button")).toHaveTextContent(
-        "Already tried this track"
-      );
     });
 
     it("should keep bystanders locked out while the challenger is mid-reveal, releasing them only once the challenger submits", async () => {
@@ -698,10 +694,7 @@ describe("<Play />", () => {
       // Reconnecting as the player who was mid-answer lands straight back
       // on the score buttons — the timer itself doesn't need restoring
       // since scoring is self-reported.
-      expect(getByTestId("revealed-cover")).toHaveAttribute(
-        "src",
-        "https://img/cover.jpg"
-      );
+      expect(getByTestId("revealed-track")).toHaveTextContent("Hallelujah");
       expect(getByTestId("self-score-full-btn")).toBeInTheDocument();
     });
 
@@ -719,9 +712,6 @@ describe("<Play />", () => {
       );
 
       expect(getByTestId("challenge-button")).toBeDisabled();
-      expect(getByTestId("challenge-button")).toHaveTextContent(
-        "Already tried this track"
-      );
     });
 
     it("should reset the excluded/revealed state on a new track", async () => {
@@ -752,7 +742,123 @@ describe("<Play />", () => {
       });
 
       expect(getByTestId("challenge-button")).not.toBeDisabled();
-      expect(getByTestId("challenge-button")).toHaveTextContent("Challenge");
+    });
+
+    const answer = async (button, props) => {
+      const utils = render(
+        <Play
+          mode="everybodyPlays"
+          sessionUuid="session-12345"
+          player={player}
+          socket={mockSocket}
+          onLeave={jest.fn()}
+          challengers={[]}
+          {...props}
+        />
+      );
+      await act(async () => {
+        mockSocket.emit("trackReady", { track: { name: "Hallelujah" } });
+        mockSocket.emit("lockChallenge", "player-12345");
+        mockSocket.emit("challengeTimedOut", "player-12345");
+      });
+      fireEvent.click(utils.getByTestId(button));
+
+      return utils;
+    };
+
+    it.each([
+      ["self-score-full-btn", "+ 2 points"],
+      ["self-score-almost-btn", "+ 0,5 point"],
+    ])("should celebrate the points won with %s", async (button, points) => {
+      jest.useFakeTimers();
+      const { getByTestId, queryByTestId } = await answer(button, {
+        fullPoints: 2,
+      });
+
+      expect(getByTestId("victory")).toHaveTextContent(points);
+
+      act(() => jest.advanceTimersByTime(VICTORY_DURATION));
+
+      expect(queryByTestId("victory")).toBeFalsy();
+      jest.useRealTimers();
+    });
+
+    it("should not celebrate a wrong answer", async () => {
+      const { queryByTestId } = await answer("self-score-none-btn");
+
+      expect(queryByTestId("victory")).toBeFalsy();
+    });
+
+    it("should count down before a track, then give the buzzer back", async () => {
+      jest.useFakeTimers();
+      const { getByTestId } = render(
+        <Play
+          mode="everybodyPlays"
+          sessionUuid="session-12345"
+          player={player}
+          socket={mockSocket}
+          onLeave={jest.fn()}
+          challengers={[]}
+          totalTracks={3}
+          playedCount={0}
+        />
+      );
+
+      expect(getByTestId("game-titles")).toHaveTextContent("Ça va commencer");
+
+      await act(async () => {
+        mockSocket.emit("countdownStarted", { seconds: 3, kind: "start" });
+      });
+
+      expect(getByTestId("game-titles")).toHaveTextContent("C'est parti !");
+      expect(getByTestId("song-progress")).toHaveTextContent("Titre 1/3");
+      expect(getByTestId("challenge-button")).toBeDisabled();
+
+      await act(async () => {
+        mockSocket.emit("trackReady", {
+          track: { name: "Hallelujah" },
+          playedCount: 1,
+        });
+      });
+      // The track cued during the countdown is the one it announced.
+      expect(getByTestId("song-progress")).toHaveTextContent("Titre 1/3");
+      await act(() => jest.advanceTimersByTimeAsync(3000));
+
+      expect(getByTestId("game-titles")).toHaveTextContent("Écoute ce son");
+      expect(getByTestId("challenge-button")).not.toBeDisabled();
+
+      await act(async () => {
+        mockSocket.emit("countdownStarted", { seconds: 3, kind: "next" });
+      });
+
+      expect(getByTestId("game-titles")).toHaveTextContent("Titre suivant");
+      expect(getByTestId("song-progress")).toHaveTextContent("Titre 2/3");
+      jest.useRealTimers();
+    });
+
+    it("should give the host, and only them, the music controls", async () => {
+      const onTogglePlay = jest.fn();
+      const onSkipTrack = jest.fn();
+      const { getByRole } = render(
+        <Play
+          mode="everybodyPlays"
+          sessionUuid="session-12345"
+          player={player}
+          socket={mockSocket}
+          onLeave={jest.fn()}
+          challengers={[]}
+          isHost
+          isPaused={false}
+          onTogglePlay={onTogglePlay}
+          onSkipTrack={onSkipTrack}
+        />
+      );
+
+      fireEvent.click(getByRole("button", { name: "Mettre en pause" }));
+      fireEvent.click(getByRole("button", { name: "Passer au titre suivant" }));
+
+      expect(onTogglePlay).toHaveBeenCalled();
+      expect(onSkipTrack).toHaveBeenCalled();
     });
   });
 });

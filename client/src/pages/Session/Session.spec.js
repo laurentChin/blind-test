@@ -1,5 +1,5 @@
 import React from "react";
-import { createEvent, render, fireEvent, act } from "@testing-library/react";
+import { createEvent, render, fireEvent, act, within } from "@testing-library/react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Session } from "@pages/Session/Session";
 import { ToastProvider } from "@components/Toast/Toast";
@@ -180,11 +180,20 @@ describe("<Session />", () => {
   describe("going back to the home page", () => {
     it("Should redirect to home when the player leaves the session", async () => {
       storePlayer();
-      window.confirm = () => true;
-
       const { getByTestId, getByRole } = renderWithToasts();
 
       fireEvent.click(getByTestId("leave-session-button"));
+      const confirmation = within(
+        getByRole("dialog", { name: "Quitter la partie ?", hidden: true }),
+      );
+      await act(async () => {
+        fireEvent.click(
+          confirmation.getByRole("button", {
+            name: "Quitter la partie",
+            hidden: true,
+          }),
+        );
+      });
 
       expect(navigate).toHaveBeenCalledWith("/", { replace: true });
       expect(window.sessionStorage.removeItem).toHaveBeenCalledWith("player");

@@ -9,6 +9,8 @@ import {
   markWrongAnswer,
   clearChallenge,
   startNewChallenge,
+  startCountdown,
+  countdownInProgress,
 } from "./challenge.js";
 
 test("canChallenge allows a first buzz-in", () => {
@@ -121,4 +123,22 @@ test("startNewChallenge resets exclusions, the lock and the reveal flag", () => 
   assert.equal(session.currentChallenger, null);
   assert.equal(session.excludedPlayers.size, 0);
   assert.equal(session.roundRevealed, false);
+});
+
+test("startCountdown starts the round over and blocks buzzing until it ends", () => {
+  const session = createSessionState({ mode: "everybodyPlays" });
+  session.excludedPlayers.add("player-1");
+  session.roundRevealed = true;
+
+  startCountdown(session, { seconds: 3, kind: "next" });
+
+  assert.equal(session.excludedPlayers.size, 0);
+  assert.equal(session.roundRevealed, false);
+  assert.equal(canChallenge(session, "player-1"), false);
+  assert.equal(countdownInProgress(session).kind, "next");
+
+  session.countdown.endsAt = Date.now() - 1;
+
+  assert.equal(countdownInProgress(session), null);
+  assert.equal(canChallenge(session, "player-1"), true);
 });
