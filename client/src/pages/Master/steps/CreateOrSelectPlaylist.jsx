@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { useMusicProvider } from "@contexts/MusicProvider";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { useToast } from "@components/Toast/Toast";
+import { rememberAuthReturn } from "@helpers/authReturn";
 
 import "@pages/Master/steps/CreateOrSelectPlaylist.css";
 
@@ -13,6 +14,19 @@ const CreateOrSelectPlaylist = ({
 }) => {
   const musicProvider = useMusicProvider();
   const showToast = useToast();
+
+  // An expired connection is not a dead end: sign in again and come back here.
+  const handleError = (error) => {
+    console.error(error);
+
+    if (error.status === 401) {
+      rememberAuthReturn(window.location.pathname);
+      musicProvider.login();
+      return;
+    }
+
+    showToast(error.message, { persistent: true });
+  };
 
   const [sessionName, setSessionName] = useState("");
   const [playlists, setPlaylists] = useState([]);
@@ -37,10 +51,7 @@ const CreateOrSelectPlaylist = ({
             setTitle(selected.name);
           }
         })
-        .catch((error) => {
-          console.error(error);
-          showToast(error.message, { persistent: true });
-        });
+        .catch(handleError);
     }
     // playlistId is read here only to resolve the title for a playlist
     // restored from sessionStorage on mount; selecting or creating a
@@ -83,10 +94,7 @@ const CreateOrSelectPlaylist = ({
         setTitle(sessionName);
         setSessionName("");
         createDialog.current.close();
-      }).catch((error) => {
-        console.error(error);
-        showToast(error.message, { persistent: true });
-      })
+      }).catch(handleError)
     );
   };
 

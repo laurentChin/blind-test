@@ -141,6 +141,14 @@ async function apiFetch(path, options) {
 async function readJson(response) {
   const body = await response.json().catch(() => ({}));
 
+  if (response.status === 401) {
+    // authorizedFetch already tried a refresh: the session is really gone.
+    throw Object.assign(
+      new Error("Ta connexion à Spotify a expiré : reconnecte-toi."),
+      { status: 401 }
+    );
+  }
+
   if (response.ok === false) {
     const { message } = body.error || {};
 

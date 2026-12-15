@@ -276,6 +276,33 @@ describe("Spotify Web API calls (February 2026 endpoints)", () => {
     global.fetch = realFetch;
   });
 
+  it("rejects with a readable error when Spotify refuses the creation", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({ error: { message: "Premium required" } }),
+    });
+    const spotify = loadSpotifyContext();
+
+    await expect(spotify.createPlaylist("Session")).rejects.toMatchObject({
+      status: 403,
+      message: "Spotify (403) : Premium required",
+    });
+  });
+
+  it("rejects with status 401 once the session can no longer be refreshed", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({}),
+    });
+    const spotify = loadSpotifyContext();
+
+    await expect(spotify.createPlaylist("Session")).rejects.toMatchObject({
+      status: 401,
+    });
+  });
+
   it("creates a playlist through POST /me/playlists in a single call", async () => {
     const fetch = mockFetch({ id: "new-playlist" });
     const spotify = loadSpotifyContext();
