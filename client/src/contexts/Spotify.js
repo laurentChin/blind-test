@@ -135,6 +135,26 @@ async function apiFetch(path, options) {
   return response;
 }
 
+// For the calls whose answer is data the screen can't go on without: a refusal
+// (403 for an account Spotify doesn't let in, ...) becomes an error carrying
+// Spotify's own message, instead of an error body read as if it were data.
+async function readJson(response) {
+  const body = await response.json().catch(() => ({}));
+
+  if (response.ok === false) {
+    const { message } = body.error || {};
+
+    throw Object.assign(
+      new Error(
+        `Spotify (${response.status}) : ${message || "request refused"}`
+      ),
+      { status: response.status }
+    );
+  }
+
+  return body;
+}
+
 async function getAccessToken(code) {
   const { access_token, refresh_token, expires_in } = await (
     await fetch(process.env.REACT_APP_SPOTIFY_TOKEN_ENDPOINT, {
@@ -192,14 +212,12 @@ async function login() {
 }
 
 async function getPlaylists() {
-  const { items } = await (
-    await apiFetch("/me/playlists")
-  ).json();
+  const { items } = await readJson(await apiFetch("/me/playlists"));
   return items;
 }
 
 async function createPlaylist(sessionName) {
-  const { id } = await (
+  const { id } = await readJson(
     await apiFetch("/me/playlists", {
       method: "POST",
       headers: {
@@ -207,7 +225,7 @@ async function createPlaylist(sessionName) {
       },
       body: JSON.stringify({ name: sessionName, public: false }),
     })
-  ).json();
+  );
 
   return { id };
 }
