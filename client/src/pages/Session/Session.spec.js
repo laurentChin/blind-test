@@ -152,6 +152,33 @@ describe("<Session />", () => {
     expect(getByTestId("challenge-button")).toBeDisabled();
   });
 
+  it("Should still say who scored to a player who reconnects during the reveal", async () => {
+    joinAfterRefreshResponseOverrides = {
+      mode: "everybodyPlays",
+      currentTrack: { name: "Hallelujah", artists: "Jeff Buckley" },
+      roundRevealed: true,
+      roundWinner: { uuid: "player-99999", name: "Marc", score: 2 },
+    };
+    Object.defineProperty(window, "sessionStorage", {
+      configurable: true,
+      value: {
+        getItem: jest.fn((key) => ({
+          player: JSON.stringify({
+            uuid: "player-12345",
+            avatar: "losange-rose",
+          }),
+          sessionUuid: "session-12345",
+        }[key])),
+        removeItem: jest.fn(),
+        setItem: jest.fn(),
+      },
+    });
+
+    const { getByText } = render(<Session />);
+
+    expect(getByText("👏 Bravo à Marc qui marque 2 points")).toBeInTheDocument();
+  });
+
   it("Should reset the stored player and show the join form when the url points to a different session", async () => {
     Object.defineProperty(window, "sessionStorage", {
       configurable: true,

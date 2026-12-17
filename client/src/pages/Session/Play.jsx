@@ -9,6 +9,7 @@ import Icon from "@design-system/Icon/Icon";
 import CancelGameDialog from "@components/CancelGameDialog/CancelGameDialog";
 import Victory from "@components/Victory/Victory";
 import { useCancellableGame, useTopBarAction } from "@contexts/TopBarAction";
+import formatPoints from "@helpers/formatPoints";
 import { GameMenu } from "@pages/Session/GameMenu";
 
 import "@design-system/effects/motion.css";
@@ -28,7 +29,7 @@ const ordinal = (rank) => (rank === 1 ? "1er" : `${rank}e`);
 
 // What each screen says. `hint` is left out where the answer buttons take the
 // bottom of the screen.
-const copyOf = (screen, { challenger, countdownKind }) =>
+const copyOf = (screen, { challenger, countdownKind, winner, isWinner }) =>
   ({
     countdown:
       countdownKind === "start"
@@ -57,6 +58,14 @@ const copyOf = (screen, { challenger, countdownKind }) =>
     cooldown: {
       title: "Trop tard...",
       hint: "Patiente un instant avant de buzzer à nouveau",
+    },
+    // Titled after the track itself.
+    reveal: {
+      hint:
+        winner &&
+        (isWinner
+          ? `👏 Bravo, tu marques ${formatPoints(winner.score)}`
+          : `👏 Bravo à ${winner.name} qui marque ${formatPoints(winner.score)}`),
     },
   })[screen];
 
@@ -104,6 +113,8 @@ const Play = ({
   // (not just the one who scored) via challengeResult — this shows the same
   // reveal screen to everyone until the host moves the game on.
   const [isTrackRevealed, setIsTrackRevealed] = useState(false);
+  // Who gave that answer, and the points it won them: { uuid, name, score }.
+  const [roundWinner, setRoundWinner] = useState(null);
   // Real playback state, reported by whichever client actually drives the
   // Spotify/Apple Music player — trackReady only means a track is cued, not
   // that it's actually being played.
@@ -160,6 +171,7 @@ const Play = ({
       isExcluded: wasExcluded,
       currentTrack: restoredTrack,
       roundRevealed,
+      roundWinner: restoredWinner,
       isPlaying,
       countdown: restoredCountdown,
     } = restoredState;
@@ -181,6 +193,7 @@ const Play = ({
 
     if (mode === "everybodyPlays" && roundRevealed) {
       setIsTrackRevealed(true);
+      setRoundWinner(restoredWinner);
     }
 
     if (restoredCountdown) startCountdown(restoredCountdown);
@@ -263,10 +276,11 @@ const Play = ({
       if (newPlayedCount !== undefined) setSongsPlayed(newPlayedCount);
       if (newTotalTracks !== undefined) setSongsTotal(newTotalTracks);
     },
-    challengeResult: ({ track }) => {
+    challengeResult: ({ track, winner }) => {
       if (mode !== "everybodyPlays") return;
 
       setCurrentTrack(track);
+      setRoundWinner(winner);
       setIsTrackRevealed(true);
     },
     sessionClosedByMaster: () => {
@@ -417,11 +431,16 @@ const Play = ({
   const copy = copyOf(screen, {
     challenger: lockedChallenger?.name,
     countdownKind: countdown?.kind,
+    winner: roundWinner,
+    isWinner: roundWinner?.uuid === player.uuid,
   });
   const title = currentTrack?.artists || currentTrack?.name;
   const subtitle = currentTrack?.artists ? currentTrack.name : undefined;
+  // The celebration covers the screen: nothing under it may be reached.
   const hasControls =
-    !!onTogglePlay && ["listening", "buzz", "other", "fail"].includes(screen);
+    !!onTogglePlay &&
+    !victory &&
+    ["listening", "buzz", "other", "fail", "reveal"].includes(screen);
 
   return (
     <div
@@ -542,22 +561,9 @@ const Play = ({
             )}
           </div>
         ) : (
-          <>
-            <p key={screen} className="game-hint game-enter">
-              {copy?.hint}
-            </p>
-            {screen === "reveal" && isHost && !isLastTrack && (
-              <div className="game-next game-enter">
-                <Button
-                  variant="secondary"
-                  data-testid="reveal-next-track-btn"
-                  onClick={onSkipTrack}
-                >
-                  Titre suivant
-                </Button>
-              </div>
-            )}
-          </>
+          <p key={screen} className="game-hint game-enter">
+            {copy?.hint}
+          </p>
         )}
 
         {hasControls && (
@@ -671,6 +677,11 @@ Play.propTypes = {
     isExcluded: PropTypes.bool,
     currentTrack: PropTypes.object,
     roundRevealed: PropTypes.bool,
+    roundWinner: PropTypes.shape({
+      uuid: PropTypes.string,
+      name: PropTypes.string,
+      score: PropTypes.number,
+    }),
     isPlaying: PropTypes.bool,
     countdown: PropTypes.shape({
       kind: PropTypes.string,

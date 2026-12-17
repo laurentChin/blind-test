@@ -111,6 +111,7 @@ export function registerSessionHandlers(io, socket, sessions, verboseOutput) {
         isExcluded: session.excludedPlayers.has(playerUuid),
         currentTrack: session.currentTrack,
         roundRevealed: session.roundRevealed,
+        roundWinner: session.roundWinner,
         isPlaying: session.isPlaying,
         totalTracks: session.totalTracks,
         playedCount: session.playedCount,

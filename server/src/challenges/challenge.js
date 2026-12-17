@@ -61,6 +61,11 @@ export function applyScore(session, challengerUuid, score) {
   session.currentChallenger = null;
   if (session.mode === GAME_MODE.EVERYBODY_PLAYS) {
     session.roundRevealed = true;
+    session.roundWinner = {
+      uuid: challengerUuid,
+      name: challenger.name,
+      score: parseFloat(score),
+    };
   }
   challenger.score = parseFloat(challenger.score) + parseFloat(score);
 
@@ -105,4 +110,5 @@ export function startNewChallenge(session) {
   session.excludedPlayers.clear();
   session.currentChallenger = null;
   session.roundRevealed = false;
+  session.roundWinner = null;
 }

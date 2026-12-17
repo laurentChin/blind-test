@@ -92,7 +92,11 @@ export function registerChallengeHandlers(io, socket, sessions, verboseOutput) {
       );
     }
 
-    io.to(sessionUuid).emit("challengeResult", { score, track });
+    io.to(sessionUuid).emit("challengeResult", {
+      score,
+      track,
+      winner: session.roundWinner,
+    });
 
     if (verboseOutput) {
       logger.notice(
