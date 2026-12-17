@@ -181,6 +181,7 @@ const Session = () => {
             isExcluded: response.isExcluded,
             currentTrack: response.currentTrack,
             roundRevealed: response.roundRevealed,
+            roundWinner: response.roundWinner,
             isPlaying: response.isPlaying,
             countdown: response.countdown,
           });

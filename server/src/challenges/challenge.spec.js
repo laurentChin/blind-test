@@ -88,6 +88,23 @@ test("applyScore flags the round as revealed in everybodyPlays mode", () => {
   assert.equal(session.roundRevealed, true);
 });
 
+test("applyScore keeps who won the round, and how many points, in everybodyPlays mode", () => {
+  const session = createSessionState({ mode: "everybodyPlays" });
+  session.challengers.set("player-1", {
+    uuid: "player-1",
+    name: "Marc",
+    score: 3,
+  });
+
+  applyScore(session, "player-1", 2);
+
+  assert.deepEqual(session.roundWinner, {
+    uuid: "player-1",
+    name: "Marc",
+    score: 2,
+  });
+});
+
 test("applyScore returns null for an unknown challenger", () => {
   const session = createSessionState({});
   assert.equal(applyScore(session, "ghost", 1), null);
@@ -112,17 +129,19 @@ test("clearChallenge releases the lock", () => {
   assert.equal(session.currentChallenger, null);
 });
 
-test("startNewChallenge resets exclusions, the lock and the reveal flag", () => {
+test("startNewChallenge resets exclusions, the lock and the reveal", () => {
   const session = createSessionState({});
   session.currentChallenger = "player-1";
   session.excludedPlayers.add("player-1");
   session.roundRevealed = true;
+  session.roundWinner = { uuid: "player-1", name: "Marc", score: 2 };
 
   startNewChallenge(session);
 
   assert.equal(session.currentChallenger, null);
   assert.equal(session.excludedPlayers.size, 0);
   assert.equal(session.roundRevealed, false);
+  assert.equal(session.roundWinner, null);
 });
 
 test("startCountdown starts the round over and blocks buzzing until it ends", () => {

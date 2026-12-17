@@ -166,6 +166,10 @@
   text-wrap: balance;
 }
 
+.game-screen[data-screen="reveal"] .game-hint {
+  font: var(--font-heading-md);
+}
+
 .game-buzzer {
   flex: none;
   display: block;
@@ -200,12 +204,6 @@
   align-items: center;
   justify-content: center;
   padding-inline: var(--padding-md);
-}
-
-.game-next {
-  display: flex;
-  justify-content: center;
-  inline-size: 100%;
 }
 
 .game-controls {
@@ -296,10 +294,6 @@
 
   .game-hint.game-enter {
     animation-delay: 90ms;
-  }
-
-  .game-next.game-enter {
-    animation-delay: 180ms;
   }
 
   .game-controls > *,

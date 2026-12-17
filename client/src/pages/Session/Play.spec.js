@@ -481,11 +481,96 @@ describe("<Play />", () => {
       expect(queryByTestId("self-score-none-btn")).toBeFalsy();
       expect(queryByTestId("self-score-almost-btn")).toBeFalsy();
       expect(queryByTestId("self-score-full-btn")).toBeFalsy();
-      expect(queryByTestId("reveal-next-track-btn")).toBeFalsy();
+      expect(queryByTestId("toggle-play-pause-btn")).toBeFalsy();
+      expect(queryByTestId("skip-track-btn")).toBeFalsy();
     });
 
-    it("should only show the 'Next song' button to the host, on the broadcast reveal screen", async () => {
+    it.each([
+      ["someone else", "player-99999", 2, "👏 Bravo à Marc qui marque 2 points"],
+      ["someone else", "player-99999", 0.5, "👏 Bravo à Marc qui marque 0,5 point"],
+      ["this player", "player-12345", 1, "👏 Bravo, tu marques 1 point"],
+    ])("should say who scored once %s (%s) won %s", async (_, uuid, score, text) => {
+      const { getByText } = render(
+        <Play
+          mode="everybodyPlays"
+          sessionUuid="session-12345"
+          player={player}
+          socket={mockSocket}
+          onLeave={jest.fn()}
+          challengers={[]}
+        />
+      );
+
+      await act(async () => {
+        mockSocket.emit("challengeResult", {
+          score,
+          track: { name: "Hallelujah", artists: "Jeff Buckley" },
+          winner: { uuid, name: "Marc", score },
+        });
+      });
+
+      expect(getByText(text)).toBeInTheDocument();
+    });
+
+    it("should still say who scored after a reconnection during the reveal", () => {
+      const { getByText } = render(
+        <Play
+          mode="everybodyPlays"
+          sessionUuid="session-12345"
+          player={player}
+          socket={mockSocket}
+          onLeave={jest.fn()}
+          challengers={[]}
+          restoredState={{
+            currentTrack: { name: "Hallelujah", artists: "Jeff Buckley" },
+            roundRevealed: true,
+            roundWinner: { uuid: "player-99999", name: "Marc", score: 2 },
+          }}
+        />
+      );
+
+      expect(
+        getByText("👏 Bravo à Marc qui marque 2 points"),
+      ).toBeInTheDocument();
+    });
+
+    it("should keep the music controls for the host once the answer is revealed to everyone", async () => {
+      const onTogglePlay = jest.fn();
       const onSkipTrack = jest.fn();
+      const { getByTestId, getByRole, queryByText } = render(
+        <Play
+          mode="everybodyPlays"
+          sessionUuid="session-12345"
+          player={player}
+          socket={mockSocket}
+          onLeave={jest.fn()}
+          challengers={[]}
+          isHost
+          isPaused={false}
+          onTogglePlay={onTogglePlay}
+          onSkipTrack={onSkipTrack}
+        />
+      );
+
+      await act(async () => {
+        mockSocket.emit("challengeResult", {
+          score: 1,
+          track: { name: "Hallelujah", artists: "Jeff Buckley" },
+        });
+      });
+
+      expect(getByTestId("revealed-track")).toHaveTextContent("Hallelujah");
+      expect(queryByText("Titre suivant")).toBeFalsy();
+
+      fireEvent.click(getByRole("button", { name: "Mettre en pause" }));
+      fireEvent.click(getByRole("button", { name: "Passer au titre suivant" }));
+
+      expect(onTogglePlay).toHaveBeenCalledTimes(1);
+      expect(onSkipTrack).toHaveBeenCalledTimes(1);
+    });
+
+    it("should hide the music controls while the host chooses what they found, and during their celebration", async () => {
+      jest.useFakeTimers();
       const { getByTestId, queryByTestId } = render(
         <Play
           mode="everybodyPlays"
@@ -495,29 +580,39 @@ describe("<Play />", () => {
           onLeave={jest.fn()}
           challengers={[]}
           isHost
-          onSkipTrack={onSkipTrack}
+          onTogglePlay={jest.fn()}
+          onSkipTrack={jest.fn()}
         />
       );
 
       await act(async () => {
-        mockSocket.emit("trackReady", { track: { name: "Hallelujah", artists: "Jeff Buckley" } });
+        mockSocket.emit("trackReady", { track: { name: "Hallelujah" } });
+        mockSocket.emit("lockChallenge", "player-12345");
+        mockSocket.emit("challengeTimedOut", "player-12345");
       });
 
-      expect(queryByTestId("reveal-next-track-btn")).toBeFalsy();
+      expect(queryByTestId("toggle-play-pause-btn")).toBeFalsy();
 
+      fireEvent.click(getByTestId("self-score-full-btn"));
       await act(async () => {
         mockSocket.emit("challengeResult", {
           score: 1,
-          track: { name: "Hallelujah", artists: "Jeff Buckley" },
+          track: { name: "Hallelujah" },
         });
       });
 
-      fireEvent.click(getByTestId("reveal-next-track-btn"));
+      expect(getByTestId("victory")).toBeInTheDocument();
+      expect(queryByTestId("toggle-play-pause-btn")).toBeFalsy();
+      expect(queryByTestId("skip-track-btn")).toBeFalsy();
 
-      expect(onSkipTrack).toHaveBeenCalled();
+      act(() => jest.advanceTimersByTime(VICTORY_DURATION));
+
+      expect(getByTestId("toggle-play-pause-btn")).toBeInTheDocument();
+      expect(getByTestId("skip-track-btn")).toBeInTheDocument();
+      jest.useRealTimers();
     });
 
-    it("should hide the 'Next song' button and show the final scores dialog once the last track's answer is revealed", async () => {
+    it("should hide the skip button and show the final scores dialog once the last track's answer is revealed", async () => {
       const onSkipTrack = jest.fn();
       const { getByTestId, queryByTestId } = render(
         <Play
@@ -531,6 +626,7 @@ describe("<Play />", () => {
             { uuid: "player-99999", name: "alice", score: 3 },
           ]}
           isHost
+          onTogglePlay={jest.fn()}
           onSkipTrack={onSkipTrack}
           totalTracks={2}
           playedCount={2}
@@ -549,7 +645,8 @@ describe("<Play />", () => {
         });
       });
 
-      expect(queryByTestId("reveal-next-track-btn")).toBeFalsy();
+      expect(getByTestId("toggle-play-pause-btn")).toBeInTheDocument();
+      expect(queryByTestId("skip-track-btn")).toBeFalsy();
       const dialog = getByTestId("final-score-dialog");
       expect(dialog.open).toBeTruthy();
       expect(dialog).toHaveTextContent("alice");

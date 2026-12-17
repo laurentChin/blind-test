@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 
 import playConfetti from "@components/Victory/confetti";
 import playApplause from "@helpers/applause";
+import formatPoints from "@helpers/formatPoints";
 
 import "@components/Victory/Victory.css";
 
@@ -54,9 +55,7 @@ const Victory = ({ points, isFull, onDone }) => {
       <p className="victory-word">
         <span>{word}</span>
       </p>
-      <p className="victory-points">
-        + {points.toLocaleString("fr-FR")} point{points >= 2 ? "s" : ""}
-      </p>
+      <p className="victory-points">+ {formatPoints(points)}</p>
     </div>
   );
 };

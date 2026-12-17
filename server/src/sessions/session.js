@@ -43,6 +43,8 @@ export function createSessionState({
     // lets a reconnecting player know to show that same reveal screen
     // instead of the interactive challenge button.
     roundRevealed: false,
+    // Who gave that answer: { uuid, name, score }, with the points it won.
+    roundWinner: null,
     countdown: null,
   };
 }

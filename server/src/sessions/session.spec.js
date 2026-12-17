@@ -14,6 +14,7 @@ test("createSessionState applies the game-mode defaults", () => {
   assert.equal(session.playedCount, 0);
   assert.equal(session.isPlaying, false);
   assert.equal(session.roundRevealed, false);
+  assert.equal(session.roundWinner, null);
 });
 
 test("createSessionState honors explicit overrides", () => {
