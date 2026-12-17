@@ -80,9 +80,13 @@ jest.mock("socket.io-client", () =>
   })),
 );
 
+// The text of the bubble pointing at the settings button.
+const HINT = /Tu peux modifier ici les réglages/;
+
 describe("<EverybodyPlaysHost />", () => {
   beforeEach(() => {
     sessionStorage.clear();
+    localStorage.clear();
     socketListeners = {};
     socketEmit = jest.fn((event, data, callback) => {
       if (event === "join" && callback) {
@@ -461,7 +465,7 @@ describe("<EverybodyPlaysHost />", () => {
     expect(pause).toHaveBeenCalled();
   });
 
-  const launch = (musicProvider = {}) => {
+  const launch = (musicProvider = {}, setTopBarAction = () => {}) => {
     getSelectedProvider.mockReturnValue("spotify");
     useMusicProvider.mockReturnValue({
       isAuthenticated: true,
@@ -474,9 +478,11 @@ describe("<EverybodyPlaysHost />", () => {
     });
 
     const utils = render(
-      <MemoryRouter initialEntries={["/create-session/everybody-plays"]}>
-        <EverybodyPlaysHost />
-      </MemoryRouter>,
+      <TopBarActionContext.Provider value={setTopBarAction}>
+        <MemoryRouter initialEntries={["/create-session/everybody-plays"]}>
+          <EverybodyPlaysHost />
+        </MemoryRouter>
+      </TopBarActionContext.Provider>,
     );
 
     fireEvent.click(utils.getByTestId("mock-launch-btn"));
@@ -572,7 +578,7 @@ describe("<EverybodyPlaysHost />", () => {
     expect(getByRole("alert")).toHaveTextContent("Le lecteur se connecte");
   });
 
-  it("should open the settings from the hint, and save them when the top bar button closes the panel", async () => {
+  it("should open the settings from the top bar button, and save them when it closes the panel", async () => {
     let topBarAction;
     getSelectedProvider.mockReturnValue("spotify");
     useMusicProvider.mockReturnValue({
@@ -584,7 +590,7 @@ describe("<EverybodyPlaysHost />", () => {
       startPlayer: jest.fn().mockResolvedValue(),
     });
 
-    const { getByText, getByTestId } = render(
+    const { getByTestId } = render(
       <TopBarActionContext.Provider value={(action) => (topBarAction = action)}>
         <MemoryRouter initialEntries={["/create-session/everybody-plays"]}>
           <EverybodyPlaysHost />
@@ -599,7 +605,7 @@ describe("<EverybodyPlaysHost />", () => {
       label: "Réglages de la partie",
     });
 
-    fireEvent.click(getByText("Découvrir les réglages"));
+    act(() => topBarAction.onClick());
 
     expect(topBarAction).toMatchObject({ icon: "close" });
 
@@ -643,7 +649,7 @@ describe("<EverybodyPlaysHost />", () => {
     );
 
     fireEvent.click(getByTestId("mock-launch-btn"));
-    fireEvent.click(getByText("Découvrir les réglages"));
+    act(() => topBarAction.onClick());
     fireEvent.change(getByTestId("setting-totalTracks-input"), {
       target: { value: "2" },
     });
@@ -665,11 +671,52 @@ describe("<EverybodyPlaysHost />", () => {
     const onUnderClick = jest.fn();
     getByTestId("start-session-btn").addEventListener("click", onUnderClick);
 
-    expect(getByText("Découvrir les réglages")).toBeTruthy();
+    expect(getByText(HINT)).toBeTruthy();
 
     fireEvent.click(getByTestId("start-session-btn"));
 
-    expect(queryByText("Découvrir les réglages")).toBeNull();
+    expect(queryByText(HINT)).toBeNull();
     expect(onUnderClick).not.toHaveBeenCalled();
+  });
+
+  it("should close the hint with its button, without opening the settings", () => {
+    let topBarAction;
+    const { getByText, queryByText } = launch({}, (action) => {
+      topBarAction = action;
+    });
+
+    fireEvent.click(getByText(/C’est compris/));
+
+    expect(queryByText(HINT)).toBeNull();
+    expect(topBarAction).toMatchObject({ icon: "settings" });
+  });
+
+  it.each([
+    [
+      "its button",
+      ({ getByText }) => fireEvent.click(getByText(/C’est compris/)),
+    ],
+    ["Escape", () => fireEvent.keyDown(document, { key: "Escape" })],
+    ["a click outside", () => fireEvent.click(document.body)],
+    ["the settings button", (_, topBarAction) => topBarAction.onClick()],
+  ])("should not show the hint again once closed with %s", (_, close) => {
+    let topBarAction;
+    const first = launch({}, (action) => {
+      topBarAction = action;
+    });
+    expect(first.getByText(HINT)).toBeTruthy();
+
+    act(() => {
+      close(first, topBarAction);
+    });
+    first.unmount();
+
+    expect(launch().queryByText(HINT)).toBeNull();
+  });
+
+  it("should still show the hint once the one on the music source is closed", () => {
+    localStorage.setItem("providerHintSeen", "true");
+
+    expect(launch().getByText(HINT)).toBeTruthy();
   });
 });

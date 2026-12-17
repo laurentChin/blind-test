@@ -53,13 +53,14 @@ describe("<CreateSession />", () => {
   beforeEach(() => {
     useNavigate.mockReturnValue(navigate);
     useLocation.mockReturnValue({ key: "a", state: null });
-    sessionStorage.setItem("providerHintSeen", "true");
+    localStorage.setItem("providerHintSeen", "true");
     mockAuth(false);
   });
 
   afterEach(() => {
     jest.clearAllMocks();
     sessionStorage.clear();
+    localStorage.clear();
   });
 
   it("asks for a music source first", () => {
@@ -143,9 +144,9 @@ describe("<CreateSession />", () => {
   });
 
   describe("hint on the music source", () => {
-    beforeEach(() => sessionStorage.clear());
+    beforeEach(() => localStorage.clear());
 
-    it("shows once per session, pointing at the music source of the top bar", () => {
+    it("shows only once, pointing at the music source of the top bar", () => {
       mockAuth(true);
       const { unmount } = render(<CreateSession />);
 
@@ -159,6 +160,26 @@ describe("<CreateSession />", () => {
       render(<CreateSession />);
 
       expect(screen.queryByText(/pour changer de source/i)).toBeNull();
+    });
+
+    it("does not come back in a new tab once closed with Escape", () => {
+      mockAuth(true);
+      const { unmount } = render(<CreateSession />);
+
+      fireEvent.keyDown(document, { key: "Escape" });
+      unmount();
+      sessionStorage.clear();
+      render(<CreateSession />);
+
+      expect(screen.queryByText(/pour changer de source/i)).toBeNull();
+    });
+
+    it("still shows once the hint on the settings is closed", () => {
+      localStorage.setItem("settingsHintSeen", "true");
+      mockAuth(true);
+      render(<CreateSession />);
+
+      expect(screen.getByText(/pour changer de source/i)).toBeInTheDocument();
     });
 
     it("does not show on the source step", () => {

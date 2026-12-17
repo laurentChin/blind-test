@@ -1,45 +1,34 @@
-import React, { useRef } from "react";
+import React from "react";
 import PropTypes from "prop-types";
 
 import Button from "@design-system/Button/Button";
-import { useDismissiblePopover } from "@/hooks/useDismissiblePopover";
+import OverlayPopover from "@design-system/OverlayPopover/OverlayPopover";
 
-import "@design-system/effects/motion.css";
 import "@pages/EverybodyPlays/SettingsHint.css";
 
 /**
- * The bubble pointing at the settings button of the top bar (Figma:
- * `Overlay/Popover` over `Overlay/Scrim`). A native popover, closed by
- * Escape or a click outside; the screen shows it again for each new game.
+ * The bubble pointing at the settings button of the top bar, which opens them
+ * at once, even with the bubble open.
+ * The screen shows it only once.
  */
-const SettingsHint = ({ onDiscover, onDismiss }) => {
-  const popover = useRef();
-
-  useDismissiblePopover(popover, onDismiss);
-
-  return (
-    // Manual: an automatic popover is closed by any other one opening, such as
-    // the toasts of the music player, and the hint would be gone unseen.
-    <div
-      ref={popover}
-      popover="manual"
-      className="settings-hint"
-      role="dialog"
-      aria-labelledby="settings-hint-text"
-    >
-      <p id="settings-hint-text">
-        Tu peux modifier ici les réglages de ta partie&nbsp;: thème, nombre de
-        chansons, délai pour répondre.
-      </p>
-      <Button size="medium" onClick={onDiscover}>
-        Découvrir les réglages
+const SettingsHint = ({ onDismiss }) => (
+  <OverlayPopover
+    className="settings-hint"
+    target=".navigation-top-bar .button-icon"
+    scrim
+    onDismiss={onDismiss}
+    action={
+      <Button size="medium" onClick={onDismiss}>
+        C’est compris&nbsp;!
       </Button>
-    </div>
-  );
-};
+    }
+  >
+    Tu peux modifier ici les réglages de ta partie&nbsp;: thème, nombre de
+    chansons, délai pour répondre.
+  </OverlayPopover>
+);
 
 SettingsHint.propTypes = {
-  onDiscover: PropTypes.func.isRequired,
   onDismiss: PropTypes.func.isRequired,
 };
 
