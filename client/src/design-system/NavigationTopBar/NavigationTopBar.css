@@ -48,7 +48,7 @@ a.navigation-top-bar-logo:focus-visible {
 }
 
 /* The status as a button, to change the music source: it keeps the look of the
-   text, with a pressed squash and a focus ring. */
+   text, with a pressed state and a focus ring. */
 button.navigation-top-bar-status {
   anchor-name: --top-bar-provider;
   padding: var(--padding-xs);
@@ -72,7 +72,7 @@ button.navigation-top-bar-status:focus-visible {
   }
 
   button.navigation-top-bar-status:active {
-    scale: 0.94;
+    scale: var(--motion-press-scale);
   }
 
   a.navigation-top-bar-logo {
@@ -80,7 +80,7 @@ button.navigation-top-bar-status:focus-visible {
   }
 
   a.navigation-top-bar-logo:active {
-    scale: 0.94;
+    scale: var(--motion-press-scale);
   }
 }
 
