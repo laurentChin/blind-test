@@ -22,6 +22,10 @@
   margin: 0;
 }
 
+.cancel-game-dialog h2 {
+  font: var(--font-heading-md);
+}
+
 .cancel-game-dialog::backdrop {
   background: var(--gradient-brand-1);
   opacity: 0.6;

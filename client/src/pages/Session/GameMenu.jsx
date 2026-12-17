@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 
 import AvatarImage from "@design-system/AvatarImage/AvatarImage";
 import Button from "@design-system/Button/Button";
+import ConfirmButton from "@components/ConfirmButton/ConfirmButton";
 import { JoinCode } from "@components/JoinCode/JoinCode";
 
 import "@design-system/effects/motion.css";
@@ -17,6 +18,7 @@ const GameMenu = ({
   selfUuid,
   joinUrl,
   leaveLabel,
+  confirmLeaveLabel,
   onLeave,
   onClose,
 }) => {
@@ -52,13 +54,15 @@ const GameMenu = ({
         </ol>
         {joinUrl && <JoinCode joinUrl={joinUrl} variant="button" />}
         <Button onClick={onClose}>Retour au jeu</Button>
-        <Button
-          variant="destructive"
+        {/* A new one each time the menu opens, so it never opens on its
+            confirming face. */}
+        <ConfirmButton
+          key={String(open)}
+          label={leaveLabel}
+          confirmLabel={confirmLeaveLabel}
           data-testid="leave-session-button"
-          onClick={onLeave}
-        >
-          {leaveLabel}
-        </Button>
+          onConfirm={onLeave}
+        />
       </div>
     </dialog>
   );
@@ -77,6 +81,7 @@ GameMenu.propTypes = {
   selfUuid: PropTypes.string,
   joinUrl: PropTypes.string,
   leaveLabel: PropTypes.string.isRequired,
+  confirmLeaveLabel: PropTypes.string.isRequired,
   onLeave: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
 };

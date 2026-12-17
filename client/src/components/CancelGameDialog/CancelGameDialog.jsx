@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
 
 import Button from "@design-system/Button/Button";
+import Icon from "@design-system/Icon/Icon";
 
 import "@design-system/effects/motion.css";
 import "@components/CancelGameDialog/CancelGameDialog.css";
@@ -12,9 +13,9 @@ const CancelGameDialog = ({
   open,
   onConfirm,
   onClose,
-  title = "Annuler la partie ?",
-  description = "La partie en cours sera annulée pour tous les joueurs.",
-  confirmLabel = "Annuler la partie",
+  title = "Stopper la partie ?",
+  description = "La partie en cours sera stoppée pour tous les joueurs.",
+  confirmLabel = "Stopper la partie",
 }) => {
   const dialog = useRef();
 
@@ -39,7 +40,11 @@ const CancelGameDialog = ({
         <p id="cancel-game-description">{description}</p>
         {/* First, so it is the one focused as the dialog opens. */}
         <Button onClick={onClose}>Continuer la partie</Button>
-        <Button variant="destructive" onClick={onConfirm}>
+        <Button
+          variant="destructive"
+          iconLeft={<Icon name="close" />}
+          onClick={onConfirm}
+        >
           {confirmLabel}
         </Button>
       </div>

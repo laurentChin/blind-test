@@ -6,7 +6,6 @@ import Button from "@design-system/Button/Button";
 import ButtonIconGameControl from "@design-system/ButtonIconGameControl/ButtonIconGameControl";
 import Icon from "@design-system/Icon/Icon";
 
-import CancelGameDialog from "@components/CancelGameDialog/CancelGameDialog";
 import Victory from "@components/Victory/Victory";
 import { useCancellableGame, useTopBarAction } from "@contexts/TopBarAction";
 import formatPoints from "@helpers/formatPoints";
@@ -19,6 +18,7 @@ if (window.Notification && window.Notification.permission !== "granted") {
   window.Notification.requestPermission();
 }
 
+// What leaving by the logo of the top bar asks a player.
 const LEAVE_DIALOG = {
   title: "Quitter la partie ?",
   description: "Tu ne pourras plus répondre aux titres suivants.",
@@ -124,7 +124,6 @@ const Play = ({
   // The points of the answer being celebrated.
   const [victory, setVictory] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isLeaving, setIsLeaving] = useState(false);
   const vinyle = useRef();
   const finalScoreDialog = useRef();
   const countdownId = useRef(0);
@@ -314,7 +313,7 @@ const Play = ({
 
   // The host's own way out is `onLeave`, which closes the whole session.
   const leave = () => {
-    setIsLeaving(false);
+    setIsMenuOpen(false);
     if (isHost) {
       clearSession();
       return;
@@ -622,18 +621,10 @@ const Play = ({
         players={ranked}
         selfUuid={player.uuid}
         joinUrl={isHost ? joinUrl : undefined}
-        leaveLabel={isHost ? "Annuler la partie" : "Quitter la partie"}
-        onLeave={() => {
-          setIsMenuOpen(false);
-          setIsLeaving(true);
-        }}
+        leaveLabel={isHost ? "Stopper la partie" : "Quitter la partie"}
+        confirmLeaveLabel={isHost ? "Confirmer l’arrêt" : "Confirmer le départ"}
+        onLeave={leave}
         onClose={() => setIsMenuOpen(false)}
-      />
-      <CancelGameDialog
-        {...(isHost ? {} : LEAVE_DIALOG)}
-        open={isLeaving}
-        onConfirm={leave}
-        onClose={() => setIsLeaving(false)}
       />
     </div>
   );

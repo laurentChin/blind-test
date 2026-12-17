@@ -1,0 +1,59 @@
+/* The button is a cube as deep as the button is high. Its front face is the
+   button; its top face, laid back, comes to the front when the cube rolls
+   forward. */
+.confirm-button {
+  --cube-depth: var(--size-64);
+
+  inline-size: 100%;
+  block-size: var(--cube-depth);
+  perspective: 600px;
+}
+
+.confirm-button-cube {
+  position: relative;
+  block-size: 100%;
+  transform: translateZ(calc(var(--cube-depth) / -2));
+  transform-style: preserve-3d;
+}
+
+/* Forward: the front face goes down, the top face comes to the front. */
+.confirm-button-cube[data-armed] {
+  transform: translateZ(calc(var(--cube-depth) / -2)) rotateX(-90deg);
+}
+
+.confirm-button .button {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: var(--cube-depth);
+  backface-visibility: hidden;
+}
+
+.confirm-button .button:first-child {
+  transform: translateZ(calc(var(--cube-depth) / 2));
+}
+
+.confirm-button .button:last-child {
+  transform: rotateX(90deg) translateZ(calc(var(--cube-depth) / 2));
+}
+
+/* On the narrowest screens the confirming label takes two lines. */
+.confirm-button .button-label {
+  white-space: normal;
+}
+
+/* The confirming face is the first one inverted: a red face, a white label. */
+.confirm-button .button:last-child {
+  --button-face: var(--color-action-destructive);
+  --button-color: var(--color-text-on-dark);
+  --button-focus-color: var(--color-brand-secondary);
+}
+
+/* It rolls with a pull back first and a settle after: the spring passes the
+   quarter turn and comes back to it. */
+@media (prefers-reduced-motion: no-preference) {
+  .confirm-button-cube {
+    transition: transform var(--motion-spring-duration)
+      var(--motion-spring-easing);
+  }
+}
