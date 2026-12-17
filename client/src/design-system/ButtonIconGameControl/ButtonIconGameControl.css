@@ -2,10 +2,15 @@
 
    A disc of the brand gradient under a white veil, carrying a dark icon.
 
-   Three layers are painted under a transparent border: the veil, the gradient of
-   the disc and the turning gradient of the hover ring, hidden below. A state
-   rings the button by clipping the layers above the one to show inside that
-   border: hover lets the turning ring through, focus the still gradient.
+   The disc is drawn by a pseudo-element, behind the icon. It paints three layers
+   under a transparent border: the veil, the gradient of the disc and the turning
+   gradient of the hover ring, hidden below. A state rings the button by clipping
+   the layers above the one to show inside that border: hover lets the turning
+   ring through, focus the still gradient.
+
+   The ring turns on that pseudo-element, never on the button: a screen may
+   animate the button, and an animation set here on hover would replace its own,
+   which would play again when the pointer leaves.
 
    Hover, pressed and focus are states of the button, so they live here as
    pseudo-classes. */
@@ -20,6 +25,9 @@
     transparent
   );
 
+  /* The disc stays inside the button: it can't slip behind its parent. */
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   /* In a flex row the disc keeps its size. */
@@ -27,9 +35,25 @@
   inline-size: var(--size-56);
   block-size: var(--size-56);
   padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-on-light);
+  cursor: pointer;
+}
+
+/* The disc, its rings and its shadow. */
+.button-icon-game-control::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   /* The width of the hover ring: the padding Figma draws it with. */
   border: var(--padding-2xs) solid transparent;
-  border-radius: var(--radius-full);
+  border-radius: inherit;
+  /* Hidden by the gradients, but an opaque color is what lets browsers draw the
+     shadow right up to the disc: without it, a light hairline parts them. */
+  background-color: var(--color-background-surface);
   background-image:
     linear-gradient(
       var(--button-icon-game-control-veil-color),
@@ -40,20 +64,18 @@
   background-origin: border-box;
   background-clip: border-box;
   box-shadow: var(--shadow-button);
-  color: var(--color-text-on-light);
-  cursor: pointer;
 }
 
 /* Hover is a desktop state: on a touch screen it would stay stuck on the last
    button tapped. */
 @media (hover: hover) {
-  .button-icon-game-control:hover {
+  .button-icon-game-control:hover::before {
     background-clip: padding-box, padding-box, border-box;
   }
 
   /* With reduced motion the ring is there, and stays still. */
   @media (prefers-reduced-motion: no-preference) {
-    .button-icon-game-control:hover {
+    .button-icon-game-control:hover::before {
       animation: hover-ring-spin var(--hover-ring-duration) linear;
     }
   }
@@ -67,14 +89,17 @@
    hover. The transparent outline shows nothing here: it is what remains in
    forced-colors modes, which drop backgrounds and shadows. */
 .button-icon-game-control:focus-visible {
+  outline: var(--border-width-focus) solid transparent;
+}
+
+.button-icon-game-control:focus-visible::before {
   border-width: var(--border-width-focus);
   background-clip: padding-box, border-box, border-box;
-  outline: var(--border-width-focus) solid transparent;
 }
 
 /* After hover and focus, at the same specificity, so pressed wins over both: no
    ring and no shadow. */
-.button-icon-game-control:active {
+.button-icon-game-control:active::before {
   background-clip: border-box;
   box-shadow: none;
 }

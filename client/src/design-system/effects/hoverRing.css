@@ -1,17 +1,20 @@
 /* The ring of the hovered buttons (Figma: `Gradient-ring` of `Button`): an
    angular gradient turning once around the button each time it is hovered.
 
-   A button takes the `hover-ring` class, paints `--hover-ring-gradient` under a
-   transparent border, and runs the `hover-ring-spin` animation on hover:
+   A button takes the `hover-ring` class, paints `--hover-ring-gradient` in its
+   `::before`, and runs the `hover-ring-spin` animation there on hover:
 
      animation: hover-ring-spin var(--hover-ring-duration) linear;
+
+   On `::before` and not on the button, whose own animation is left to the
+   screens: one set on hover would replace it, and it would play again when the
+   pointer leaves.
 
    Only the start angle of the gradient moves, so nothing is rotated and the ring
    follows whatever shape the button has.
 
-   A ring drawn by a pseudo-element, outside the button, takes the same class and
-   animates `::before` instead: the angle is not inherited, and the gradient is
-   resolved where it is written, so each element writes it itself. */
+   The angle is not inherited, and the gradient is resolved where it is written,
+   so the button and its `::before` each write it themselves. */
 
 /* Registered, or the angle would jump from one value to the other instead of
    turning. */
