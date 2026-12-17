@@ -82,8 +82,18 @@ describe("ButtonIconGameControl stylesheet", () => {
 
   it("spins the ring on hover, unless motion is to be reduced", () => {
     expect(css).toMatch(
-      /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.button-icon-game-control:hover\s*\{\s*animation:\s*hover-ring-spin/,
+      /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.button-icon-game-control:hover::before\s*\{\s*animation:\s*hover-ring-spin/,
     );
+  });
+
+  it("leaves the animation of the button itself to the screens", () => {
+    // An animation set on the button on hover replaces the one a screen gave
+    // it, which then plays again, from the start, when the pointer leaves.
+    const animated = [...css.matchAll(/([^{}]+)\{[^{}]*animation:/g)].map(
+      ([, selector]) => selector.trim(),
+    );
+
+    expect(animated).toEqual([".button-icon-game-control:hover::before"]);
   });
 
   it("plays the ring once for each hover", () => {
@@ -98,21 +108,24 @@ describe("ButtonIconGameControl stylesheet", () => {
 
   it("rings the focused button at the focus width", () => {
     expect(css).toMatch(
-      /\.button-icon-game-control:focus-visible\s*\{[^}]*border-width:\s*var\(--border-width-focus\)[^}]*outline:\s*var\(--border-width-focus\) solid transparent/,
+      /\.button-icon-game-control:focus-visible\s*\{[^}]*outline:\s*var\(--border-width-focus\) solid transparent/,
+    );
+    expect(css).toMatch(
+      /\.button-icon-game-control:focus-visible::before\s*\{[^}]*border-width:\s*var\(--border-width-focus\)/,
     );
   });
 
   it("drops the ring and the shadow when pressed, over hover and focus", () => {
     expect(css).toMatch(
-      /\.button-icon-game-control:active\s*\{[^}]*background-clip:\s*border-box[^}]*box-shadow:\s*none/,
+      /\.button-icon-game-control:active::before\s*\{[^}]*background-clip:\s*border-box[^}]*box-shadow:\s*none/,
     );
-    const pressed = css.indexOf(".button-icon-game-control:active");
+    const pressed = css.indexOf(".button-icon-game-control:active::before");
 
     expect(pressed).toBeGreaterThan(
-      css.indexOf(".button-icon-game-control:hover"),
+      css.indexOf(".button-icon-game-control:hover::before"),
     );
     expect(pressed).toBeGreaterThan(
-      css.indexOf(".button-icon-game-control:focus-visible"),
+      css.indexOf(".button-icon-game-control:focus-visible::before"),
     );
   });
 });
