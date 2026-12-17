@@ -7,6 +7,7 @@ import { ProviderHint } from "@pages/CreateSession/ProviderHint";
 import { RoleSelect } from "@pages/CreateSession/RoleSelect";
 import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
 import { useProviderAuth } from "@/hooks/useProviderAuth";
+import { useSeenOnce } from "@/hooks/useSeenOnce";
 import { useTopBarShown } from "@contexts/TopBarAction";
 import { runViewTransition } from "@helpers/viewTransition";
 
@@ -26,8 +27,6 @@ import "@pages/CreateSession/CreateSession.css";
  * the big one of the source step. A source still connected from earlier goes
  * straight to it.
  */
-const PROVIDER_HINT_SEEN_KEY = "providerHintSeen";
-
 const CreateSession = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -36,9 +35,7 @@ const CreateSession = () => {
   const [changingProvider, setChangingProvider] = useState(
     !!location.state?.changeProvider,
   );
-  const [isHintSeen, setIsHintSeen] = useState(
-    () => !!sessionStorage.getItem(PROVIDER_HINT_SEEN_KEY),
-  );
+  const [isHintSeen, dismissHint] = useSeenOnce("providerHintSeen");
   const musicProvider = useMusicProvider();
   const isAuthenticated = useProviderAuth(provider, musicProvider);
 
@@ -49,11 +46,6 @@ const CreateSession = () => {
     // Consumed: a reload of the page does not ask again.
     navigate(".", { replace: true, state: null });
   }, [location.key]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const dismissHint = () => {
-    sessionStorage.setItem(PROVIDER_HINT_SEEN_KEY, "true");
-    setIsHintSeen(true);
-  };
 
   const changeProvider = (newProvider) => {
     if (newProvider !== provider) {

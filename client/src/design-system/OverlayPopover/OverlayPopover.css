@@ -1,0 +1,136 @@
+/* Overlay/Popover.
+
+   A white box and its arrow, under the element it points at, which a screen
+   names with `position-anchor`. 298px and the arrow are the mockup's own
+   sizes. */
+
+.overlay-popover {
+  --arrow-width: 24px;
+  --arrow-height: 12px;
+  /* From the arrow to the edge of the box it is close to. A screen can
+     override it, to aim at the middle of a wider element. */
+  --arrow-offset: var(--overlay-popover-arrow-offset, 20px);
+  /* The tip of the arrow, which the box grows out of. */
+  --arrow-tip: calc(var(--arrow-offset) + var(--arrow-width) / 2);
+
+  position: fixed;
+  /* Under the top bar, where the browser cannot anchor it. */
+  inset: calc(var(--size-40) + var(--padding-xs) * 2 + var(--arrow-height)) 10px
+    auto auto;
+  box-sizing: border-box;
+  inline-size: min(298px, 100vw - 20px);
+  margin: 0;
+  padding: var(--padding-lg);
+  overflow: visible;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-on-light);
+  font: var(--font-body-lg);
+  text-align: center;
+  transform-origin: calc(100% - var(--arrow-tip)) calc(var(--arrow-height) * -1);
+}
+
+.overlay-popover[data-position="left"] {
+  inset-inline: 10px auto;
+  transform-origin: var(--arrow-tip) calc(var(--arrow-height) * -1);
+}
+
+.overlay-popover[data-position="middle"] {
+  inset-inline: 0;
+  margin-inline: auto;
+  transform-origin: 50% calc(var(--arrow-height) * -1);
+}
+
+@supports (anchor-name: --a) {
+  .overlay-popover {
+    inset-block-start: calc(
+      anchor(bottom) + var(--padding-xs) + var(--arrow-height)
+    );
+    inset-inline-end: calc(anchor(right) - 6px);
+  }
+
+  .overlay-popover[data-position="left"] {
+    inset-inline: calc(anchor(left) - 6px) auto;
+  }
+
+  .overlay-popover[data-position="middle"] {
+    inset-inline: auto;
+    margin-inline: 0;
+    justify-self: anchor-center;
+  }
+}
+
+.overlay-popover:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.overlay-popover::before {
+  content: "";
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: var(--arrow-offset);
+  inline-size: var(--arrow-width);
+  block-size: var(--arrow-height);
+  background-color: inherit;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.overlay-popover[data-position="left"]::before {
+  inset-inline: var(--arrow-offset) auto;
+}
+
+.overlay-popover[data-position="middle"]::before {
+  inset-inline: calc(50% - var(--arrow-width) / 2) auto;
+}
+
+.overlay-popover-text {
+  margin: 0;
+}
+
+.overlay-popover .button {
+  align-self: stretch;
+}
+
+.overlay-popover::backdrop {
+  background: transparent;
+}
+
+.overlay-popover[data-scrim]::backdrop {
+  background: var(--gradient-brand-1);
+  opacity: 0.6;
+}
+
+/* The box grows slightly out of what it points at while it fades in, goes just
+   past its size and settles. Its veil fades in over the same time. */
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-popover:popover-open {
+    animation: overlay-popover-appear var(--motion-appear-duration)
+      var(--motion-press-easing);
+  }
+
+  .overlay-popover[data-scrim]:popover-open::backdrop {
+    animation: overlay-popover-scrim-appear var(--motion-appear-duration)
+      var(--motion-press-easing);
+  }
+}
+
+@keyframes overlay-popover-appear {
+  from {
+    scale: 95%;
+    opacity: 0;
+  }
+
+  60% {
+    scale: 102%;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+@keyframes overlay-popover-scrim-appear {
+  from {
+    opacity: 0;
+  }
+}

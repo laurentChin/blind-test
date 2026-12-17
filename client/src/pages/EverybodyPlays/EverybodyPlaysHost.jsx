@@ -6,6 +6,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
 import { useProviderAuth } from "@/hooks/useProviderAuth";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
+import { useSeenOnce } from "@/hooks/useSeenOnce";
 import { useCancellableGame, useTopBarAction } from "@contexts/TopBarAction";
 import { ConfigureEverybodyPlaysSession } from "@pages/EverybodyPlays/ConfigureEverybodyPlaysSession";
 import { ThemeStep } from "@pages/EverybodyPlays/ThemeStep";
@@ -64,8 +65,8 @@ const EverybodyPlaysHost = () => {
   const [theme, setTheme] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isChangingTheme, setIsChangingTheme] = useState(false);
-  // Shown once per game, as the waiting room opens.
-  const [isHintSeen, setIsHintSeen] = useState(false);
+  // Shown once on this browser, as the waiting room opens.
+  const [isHintSeen, dismissHint] = useSeenOnce("settingsHintSeen");
   const [startError, setStartError] = useState("");
   const [isStarting, setIsStarting] = useState(false);
   const [selfPlayer, setSelfPlayer] = useState(null);
@@ -125,8 +126,6 @@ const EverybodyPlaysHost = () => {
   };
 
   const isWaiting = !!identity && !hasSessionStart && !isChangingTheme;
-
-  const dismissHint = () => setIsHintSeen(true);
 
   const settingsPanel = useRef();
 
@@ -417,9 +416,7 @@ const EverybodyPlaysHost = () => {
               onStart={start}
             />
           </div>
-          {!isHintSeen && (
-            <SettingsHint onDiscover={openSettings} onDismiss={dismissHint} />
-          )}
+          {!isHintSeen && <SettingsHint onDismiss={dismissHint} />}
           <SettingsPanel
             ref={settingsPanel}
             open={isSettingsOpen}

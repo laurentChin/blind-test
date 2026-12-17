@@ -1,39 +1,30 @@
-import React, { useRef } from "react";
+import React from "react";
 import PropTypes from "prop-types";
 
 import Button from "@design-system/Button/Button";
-import { useDismissiblePopover } from "@/hooks/useDismissiblePopover";
+import OverlayPopover from "@design-system/OverlayPopover/OverlayPopover";
 
-import "@design-system/effects/motion.css";
 import "@pages/CreateSession/ProviderHint.css";
 
 /**
  * The bubble pointing at the music source of the top bar, which changes it
- * when clicked. A native popover, closed by Escape, a click outside or its
- * button.
+ * when clicked. No veil: the source is not covered, so nothing needs to be
+ * lit. The screen shows it only once.
  */
-const ProviderHint = ({ onDismiss }) => {
-  const popover = useRef();
-
-  useDismissiblePopover(popover, onDismiss);
-
-  return (
-    <div
-      ref={popover}
-      popover="manual"
-      className="provider-hint"
-      role="dialog"
-      aria-labelledby="provider-hint-text"
-    >
-      <p id="provider-hint-text">
-        Pour changer de source musicale, clique sur celle-ci.
-      </p>
+const ProviderHint = ({ onDismiss }) => (
+  <OverlayPopover
+    className="provider-hint"
+    target="button.navigation-top-bar-status"
+    onDismiss={onDismiss}
+    action={
       <Button size="medium" onClick={onDismiss}>
         C’est compris&nbsp;!
       </Button>
-    </div>
-  );
-};
+    }
+  >
+    Pour changer de source musicale, clique sur celle-ci.
+  </OverlayPopover>
+);
 
 ProviderHint.propTypes = {
   onDismiss: PropTypes.func.isRequired,

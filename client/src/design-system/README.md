@@ -192,7 +192,7 @@ Only the variants and states carried by the markup are listed, so a component co
 all of them are covered. Interaction states (hover, pressed, focus) are not tracked: they belong to
 every interactive component and are handled in CSS through the matching pseudo-classes.
 
-`NavigationFooter`, `OverlayPopover` and `OverlayScrim` are Laurent's to code.
+`NavigationFooter` and `OverlayScrim` are Laurent's to code.
 
 `Game/Infos manche`, `Game/Game control`, `Image/QR code` and `List/Player item` are not needed in
 the design system, so they are not tracked.
@@ -251,9 +251,12 @@ of that component.
 
 ### Overlays
 
+`OverlayPopover` brings its own appearance animation and its own veil (`scrim`), so a screen adds
+neither: it sets the text, the button and, in CSS, what the bubble points at (`position-anchor`).
+
 | Component      | Figma name        | Variants / states   | Status |
 | -------------- | ----------------- | ------------------- | ------ |
-| OverlayPopover | `Overlay/Popover` | left, middle, right | ⬜     |
+| OverlayPopover | `Overlay/Popover` | left, middle, right | ✅     |
 | OverlayScrim   | `Overlay/Scrim`   | —                   | ⬜     |
 
 ### Avatars and players
