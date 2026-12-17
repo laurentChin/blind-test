@@ -16,10 +16,6 @@
   fill: var(--color-text-on-light);
 }
 
-.qr-code-eye {
-  fill: var(--color-brand-secondary);
-}
-
 .qr-code-logo path {
   fill: var(--color-brand-primary);
 }

@@ -14,13 +14,16 @@ const GLYPH_PATHS = [
 ];
 
 const EYE = 7;
+// The light margin scanners need around a code (ISO/IEC 18004), in modules.
+const QUIET_ZONE = 4;
 // The share of the code's side left to the logo, which hides the modules under
 // it: the highest error correction level absorbs the loss.
 const LOGO_SHARE = 0.27;
 
 /**
- * The QR code of a link, drawn as an SVG: dark modules on white, an eye of
- * cyan in each corner and the K of the app, in pink, at the centre.
+ * The QR code of a link, drawn as an SVG: dark modules on white and the K of
+ * the app, in pink, at the centre. The eyes are as dark as the modules:
+ * scanners find a code by them, and lose it if their centre reads as light.
  *
  * It takes the width it is given and stays square.
  */
@@ -72,17 +75,17 @@ const QrCode = ({ value }) => {
   return (
     <svg
       className="qr-code"
-      viewBox={`-1 -1 ${size + 2} ${size + 2}`}
+      viewBox={`${-QUIET_ZONE} ${-QUIET_ZONE} ${size + 2 * QUIET_ZONE} ${size + 2 * QUIET_ZONE}`}
       role="img"
       aria-label="QR code pour rejoindre la partie"
       shapeRendering="crispEdges"
     >
       <rect
         className="qr-code-background"
-        x="-1"
-        y="-1"
-        width={size + 2}
-        height={size + 2}
+        x={-QUIET_ZONE}
+        y={-QUIET_ZONE}
+        width={size + 2 * QUIET_ZONE}
+        height={size + 2 * QUIET_ZONE}
       />
       <path className="qr-code-modules" d={modulesPath} />
       {eyes.map(([x, y]) => (
@@ -93,7 +96,7 @@ const QrCode = ({ value }) => {
             d={`M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5z`}
           />
           <rect
-            className="qr-code-eye"
+            className="qr-code-modules qr-code-eye"
             x={x + 2}
             y={y + 2}
             width="3"

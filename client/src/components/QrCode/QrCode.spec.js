@@ -21,6 +21,37 @@ describe("<QrCode />", () => {
     expect(container.querySelectorAll(".qr-code-logo path")).toHaveLength(3);
   });
 
+  // Scanners find a code by the dark / light / dark pattern of its eyes.
+  it("draws the centre of the eyes as dark as the modules", () => {
+    const { container } = render(
+      <QrCode value="https://c-koi.fr/session/abc" />,
+    );
+
+    container.querySelectorAll(".qr-code-eye").forEach((eye) => {
+      expect(eye.classList.contains("qr-code-modules")).toBe(true);
+    });
+  });
+
+  it("keeps a light margin of four modules around the code", () => {
+    const { container } = render(
+      <QrCode value="https://c-koi.fr/session/abc" />,
+    );
+    const [x, y, width, height] = container
+      .querySelector(".qr-code")
+      .getAttribute("viewBox")
+      .split(" ")
+      .map(Number);
+    const background = container.querySelector(".qr-code-background");
+
+    expect([x, y]).toEqual([-4, -4]);
+    expect(width).toBe(height);
+    ["x", "y", "width", "height"].forEach((name, index) => {
+      expect(Number(background.getAttribute(name))).toBe(
+        [x, y, width, height][index],
+      );
+    });
+  });
+
   it("leaves no module under the logo", () => {
     const { container } = render(
       <QrCode value="https://c-koi.fr/session/abc" />,
@@ -30,7 +61,7 @@ describe("<QrCode />", () => {
       .getAttribute("viewBox")
       .split(" ")
       .map(Number);
-    const centre = (side - 2) / 2;
+    const centre = (side - 8) / 2;
     const modules = container
       .querySelector("path.qr-code-modules")
       .getAttribute("d");
