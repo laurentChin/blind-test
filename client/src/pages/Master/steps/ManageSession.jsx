@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
 import { MdOpenInNew } from "react-icons/md";
@@ -50,20 +50,35 @@ const ManageSession = ({ sessionUuid, socket, ...props }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  socket.on("challengersUpdate", setChallengers);
-  socket.on("challengerRelease", setChallengers);
+  // The handlers read the latest player through this ref, so the listeners are
+  // subscribed once, and removed with the page: the socket outlives it, and a
+  // stale listener would keep driving the player.
+  const handlers = useRef();
+  handlers.current = {
+    challengersUpdate: setChallengers,
+    challengerRelease: setChallengers,
+    lockChallenge: (uuid) => {
+      if (!player.pause) return;
 
-  if (player.pause) {
-    socket.on("lockChallenge", (msg) => {
       player.pause();
-      setChallengerUuid(msg);
-    });
-  }
+      setChallengerUuid(uuid);
+    },
+    challengeTimedOut: () => {
+      setChallengerUuid("");
+      player.resume?.();
+    },
+  };
 
-  socket.on("challengeTimedOut", () => {
-    setChallengerUuid("");
-    player.resume?.();
-  });
+  useEffect(() => {
+    const listeners = Object.keys(handlers.current).map((event) => [
+      event,
+      (payload) => handlers.current[event](payload),
+    ]);
+    listeners.forEach(([event, listener]) => socket.on(event, listener));
+
+    return () =>
+      listeners.forEach(([event, listener]) => socket.off(event, listener));
+  }, [socket]);
 
   const releaseChallenger = (score) => {
     player.getCurrentState().then((playerState) => {
@@ -245,6 +260,7 @@ ManageSession.propTypes = {
   socket: PropTypes.shape({
     emit: PropTypes.func.isRequired,
     on: PropTypes.func.isRequired,
+    off: PropTypes.func.isRequired,
   }).isRequired,
 };
 

@@ -27,6 +27,11 @@ describe("<ManageSession />", () => {
         }
         mockListeners[event].push(callback);
       }),
+      off: jest.fn((event, callback) => {
+        mockListeners[event] = (mockListeners[event] || []).filter(
+          (listener) => listener !== callback,
+        );
+      }),
     }
   });
 
@@ -437,6 +442,67 @@ describe("<ManageSession />", () => {
       sessionUuid: "1112345678",
       score: 0,
       track: { name: "Hallelujah", artists: "" },
+    });
+  });
+
+  describe("socket subscriptions", () => {
+    const buildPlayer = () => ({ pause: jest.fn(), resume: jest.fn() });
+    const buildPage = (props) => (
+      <ManageSession
+        sessionUuid="1112345678"
+        deviceId="122536"
+        socket={mockSocket}
+        {...props}
+      />
+    );
+
+    it("should pause the player once per buzz, however many times the page rendered", () => {
+      const player = buildPlayer();
+      useMusicProvider.mockReturnValue({});
+      const page = () => buildPage({ isPlayerReady: true, player });
+      const { rerender } = render(page());
+      rerender(page());
+      rerender(page());
+      rerender(page());
+
+      act(() => {
+        mockSocket.emit("lockChallenge", "qwewrw-1232553");
+      });
+
+      expect(player.pause).toHaveBeenCalledTimes(1);
+    });
+
+    it("should pause the player that became ready after the page opened", () => {
+      const player = buildPlayer();
+      let onReady;
+      useMusicProvider.mockReturnValue({
+        setupPlayer: (callback) => {
+          onReady = callback;
+        },
+        getPlayer: () => player,
+      });
+      render(buildPage());
+      act(() => onReady("122536"));
+
+      act(() => {
+        mockSocket.emit("lockChallenge", "qwewrw-1232553");
+      });
+
+      expect(player.pause).toHaveBeenCalledTimes(1);
+    });
+
+    it("should not react to the socket after unmounting", () => {
+      const player = buildPlayer();
+      useMusicProvider.mockReturnValue({});
+      const { unmount } = render(buildPage({ isPlayerReady: true, player }));
+      unmount();
+
+      mockSocket.emit("lockChallenge", "qwewrw-1232553");
+      mockSocket.emit("challengeTimedOut", "qwewrw-1232553");
+
+      expect(player.pause).not.toHaveBeenCalled();
+      expect(player.resume).not.toHaveBeenCalled();
+      expect(Object.values(mockListeners).flat()).toEqual([]);
     });
   });
 });
