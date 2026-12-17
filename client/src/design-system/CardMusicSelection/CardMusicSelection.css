@@ -12,6 +12,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  /* Asked for: Chrome before 133 and Safari before March 2025 give a button
+     `align-items: flex-start`, which pushes the logo and the band to the left
+     and shortens the card. */
+  align-items: stretch;
   inline-size: 100%;
   padding: 0;
   border: none;

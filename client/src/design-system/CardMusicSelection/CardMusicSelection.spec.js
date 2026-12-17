@@ -142,6 +142,15 @@ describe("CardMusicSelection stylesheet", () => {
     "utf8",
   );
 
+  // Chrome before 133 and Safari before March 2025 give a <button> a default
+  // `align-items: flex-start`, which pushes the logo and the band to the left
+  // and shortens the card.
+  it("stretches its logo and its band itself, whatever the browser's default", () => {
+    expect(css).toMatch(
+      /\.card-music-selection\s*\{[^}]*align-items:\s*stretch/,
+    );
+  });
+
   // A hovered card wears a halo, selected or not, on rules a bare `:active`
   // doesn't override: pressing one would keep the shadow unless pressed
   // outranks them and is declared after them all.

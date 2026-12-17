@@ -55,6 +55,12 @@ describe("ButtonIconAdd", () => {
 const css = fs.readFileSync(path.join(__dirname, "ButtonIconAdd.css"), "utf8");
 
 describe("ButtonIconAdd stylesheet", () => {
+  // Chrome before 133 and Safari before March 2025 give a <button> a default
+  // `align-items: flex-start`, which squashes the face at the top.
+  it("stretches its face itself, whatever the browser's default", () => {
+    expect(css).toMatch(/\.button-icon-add\s*\{[^}]*align-items:\s*stretch/);
+  });
+
   it("keeps its width between the 64 and 90 steps of the size scale", () => {
     expect(css).toMatch(/min-inline-size:\s*var\(--size-64\)/);
     expect(css).toMatch(/max-inline-size:\s*var\(--size-90\)/);

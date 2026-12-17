@@ -17,6 +17,9 @@
 
   position: relative;
   display: grid;
+  /* Asked for: Chrome before 133 and Safari before March 2025 give a button
+     `align-items: flex-start`, which squashes the face at the top. */
+  align-items: stretch;
   /* Fluid: the width the grid gives, kept between two steps of the scale. If
      the cell is wider, the button stays in its middle. */
   inline-size: 100%;

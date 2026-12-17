@@ -140,6 +140,9 @@ Everything in [`CLAUDE.md`](../../../CLAUDE.md) applies; the points that matter 
   queries and container queries.
 - **JS** handles interactivity and data. Visual changes it triggers are passed down as CSS custom
   properties rather than ad-hoc inline styles, and native browser APIs come before any library.
+- A `<button>` laid out in **flex or grid always sets its `align-items`**, even to `stretch`.
+  Chrome before 133 and Safari before March 2025 give a button a default
+  `align-items: flex-start`, so a button that relies on the stretching loses its shape there.
 - Variants and states from Figma map to **props → data attributes or classes**, not to separate
   components: `<Button variant="primary" size="large">`, styled via `[data-variant="primary"]`.
 - Each component ships with a `.spec.js` covering its states and its accessible API.
