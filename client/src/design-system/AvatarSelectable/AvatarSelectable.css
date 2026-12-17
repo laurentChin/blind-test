@@ -13,8 +13,6 @@
   /* The gap between the face and its ring. Figma draws it by hand: it is
      written here, with no token, on purpose. */
   --avatar-selectable-ring-gap: 2px;
-  /* The face when pressed, squashed: wider and shorter, for the same volume. */
-  --avatar-selectable-pressed-scale: 104% 88%;
   /* The time the hover ring takes to appear. */
   --avatar-selectable-ring-fade: 150ms;
 
@@ -70,21 +68,17 @@
   transition: opacity var(--avatar-selectable-ring-fade);
 }
 
-/* Pressing squashes the face and, with it, springs it back on release. The
-   ring follows the same movement. */
+/* The face shrinks when pressed and comes back the same way, without passing its
+   size. Only the ring springs, when the avatar is chosen. */
 @media (prefers-reduced-motion: no-preference) {
   .avatar-selectable-face {
-    transition: scale var(--motion-spring-duration) var(--motion-spring-easing);
+    transition: scale var(--motion-press-duration) var(--motion-press-easing);
   }
 
   .avatar-selectable-ring {
     transition:
       opacity var(--avatar-selectable-ring-fade),
       scale var(--motion-spring-duration) var(--motion-spring-easing);
-  }
-
-  .avatar-selectable:active .avatar-selectable-face {
-    transition: scale var(--motion-press-duration) var(--motion-press-easing);
   }
 }
 
@@ -145,7 +139,7 @@
    face shrinks and the hover ring goes. A selected or focused avatar keeps its
    ring. */
 .avatar-selectable:active .avatar-selectable-face {
-  scale: var(--avatar-selectable-pressed-scale);
+  scale: var(--motion-press-scale);
 }
 
 .avatar-selectable:active

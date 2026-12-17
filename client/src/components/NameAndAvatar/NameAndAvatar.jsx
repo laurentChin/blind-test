@@ -11,6 +11,7 @@ import Icon from "@design-system/Icon/Icon";
 
 import { SetupStep } from "@components/SetupStep/SetupStep";
 
+import "@design-system/effects/motion.css";
 import "@components/NameAndAvatar/NameAndAvatar.css";
 
 const INITIAL_AVATARS = 10;

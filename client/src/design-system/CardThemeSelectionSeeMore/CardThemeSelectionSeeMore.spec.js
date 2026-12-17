@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -76,5 +78,24 @@ describe("CardThemeSelectionSeeMore", () => {
     expect(card).toHaveClass("card-theme-selection-see-more");
     expect(card).toHaveAttribute("aria-pressed", "true");
     expect(card).toHaveAttribute("aria-haspopup", "dialog");
+  });
+});
+
+// Pressed is a state of the button, handled in the stylesheet: no rendering
+// test can see it through the stub, so this reads the stylesheet itself.
+const css = fs.readFileSync(
+  path.join(__dirname, "CardThemeSelectionSeeMore.css"),
+  "utf8",
+);
+
+describe("CardThemeSelectionSeeMore stylesheet", () => {
+  it("shrinks evenly when pressed, and comes back without a spring", () => {
+    expect(css).toMatch(
+      /:active\s*{\s*scale:\s*var\(--motion-press-scale-large\);/,
+    );
+    expect(css).toMatch(
+      /transition:\s*scale var\(--motion-press-duration\) var\(--motion-press-easing\);/,
+    );
+    expect(css).not.toMatch(/--motion-spring-/);
   });
 });

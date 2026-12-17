@@ -90,10 +90,12 @@ describe("ButtonIconAdd stylesheet", () => {
     expect(css).toMatch(/box-shadow:[^;]*var\(--color-background-surface\)/);
   });
 
-  it("squashes the face when pressed, keeping its volume", () => {
-    expect(css).toMatch(/--button-icon-add-pressed-scale:\s*104% 88%/);
+  it("shrinks the face evenly when pressed, and brings it back without a spring", () => {
     expect(css).toMatch(
-      /:active \.button-icon-add-face\s*{\s*scale:\s*var\(--button-icon-add-pressed-scale\)/,
+      /:active \.button-icon-add-face\s*{\s*scale:\s*var\(--motion-press-scale\);/,
+    );
+    expect(css).toMatch(
+      /\n {2}\.button-icon-add-face\s*{\s*transition:\s*scale var\(--motion-press-duration\) var\(--motion-press-easing\);/,
     );
   });
 });

@@ -81,15 +81,14 @@
   outline-color: transparent;
 }
 
-/* Pressing squashes the card, which springs back on release. A card is a large
-   surface: it gives less than an avatar. */
+/* Pressing shrinks the card evenly, and it comes back the same way. A card is a
+   large surface: it gives less than an avatar. */
 @media (prefers-reduced-motion: no-preference) {
   .card-theme-selection-see-more {
-    transition: scale var(--motion-spring-duration) var(--motion-spring-easing);
+    transition: scale var(--motion-press-duration) var(--motion-press-easing);
   }
 
   .card-theme-selection-see-more:active {
-    scale: 102% 95%;
-    transition: scale var(--motion-press-duration) var(--motion-press-easing);
+    scale: var(--motion-press-scale-large);
   }
 }

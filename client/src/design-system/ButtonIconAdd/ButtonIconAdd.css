@@ -12,8 +12,6 @@
   /* The gap between the face and its ring. Figma draws it by hand: it is
      written here, with no token, on purpose. */
   --button-icon-add-ring-gap: 2px;
-  /* The face when pressed, squashed: wider and shorter, for the same volume. */
-  --button-icon-add-pressed-scale: 104% 88%;
   /* The time the hover ring takes to appear. */
   --button-icon-add-ring-fade: 150ms;
 
@@ -62,20 +60,10 @@
   transition: opacity var(--button-icon-add-ring-fade);
 }
 
-/* Pressing squashes the face and, with it, springs it back on release. The
-   ring follows the same movement. */
+/* The face shrinks when pressed and comes back the same way, without passing its
+   size. */
 @media (prefers-reduced-motion: no-preference) {
   .button-icon-add-face {
-    transition: scale var(--motion-spring-duration) var(--motion-spring-easing);
-  }
-
-  .button-icon-add-ring {
-    transition:
-      opacity var(--button-icon-add-ring-fade),
-      scale var(--motion-spring-duration) var(--motion-spring-easing);
-  }
-
-  .button-icon-add:active .button-icon-add-face {
     transition: scale var(--motion-press-duration) var(--motion-press-easing);
   }
 }
@@ -118,7 +106,7 @@
 /* After the rules above, at the same specificity, so it wins over them: the
    face shrinks and the hover ring goes. A focused button keeps its ring. */
 .button-icon-add:active .button-icon-add-face {
-  scale: var(--button-icon-add-pressed-scale);
+  scale: var(--motion-press-scale);
 }
 
 .button-icon-add:active:not(:focus-visible) .button-icon-add-ring {

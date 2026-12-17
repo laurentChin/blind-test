@@ -81,71 +81,17 @@
   scroll-margin-block-end: calc(var(--size-64) + var(--padding-lg) * 3);
 }
 
-/* The chosen avatar arrives beside the name, and the "+" brings a new one into
-   the grid: squash and stretch on the way, then settling. */
+/* The chosen avatar appears beside the name, and the "+" brings a new one into
+   the grid, both the same way. In the grid, what is drawn grows and the radio
+   keeps its place: the page scrolls to it while it appears. */
 @media (prefers-reduced-motion: no-preference) {
-  .name-and-avatar-preview .avatar-image {
-    animation: name-and-avatar-pop 500ms;
-  }
-
-  .name-and-avatar .avatar-selectable:has(input[data-added]) {
-    animation: name-and-avatar-appear 700ms;
-  }
-}
-
-@keyframes name-and-avatar-pop {
-  0% {
-    scale: 60%;
-    animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1);
-  }
-
-  45% {
-    scale: 92% 112%;
-    animation-timing-function: ease-in-out;
-  }
-
-  70% {
-    scale: 106% 95%;
-    animation-timing-function: ease-in-out;
-  }
-
-  100% {
-    scale: 100%;
-  }
-}
-
-/* It comes up from below, stretched by its speed, squashes as it lands, and
-   bounces once before it rests. */
-@keyframes name-and-avatar-appear {
-  0% {
-    translate: 0 40%;
-    scale: 30%;
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.2, 0, 0.4, 1);
-  }
-
-  40% {
-    translate: 0 -14%;
-    scale: 90% 114%;
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
-  }
-
-  60% {
-    translate: 0 0;
-    scale: 114% 86%;
-    animation-timing-function: ease-out;
-  }
-
-  78% {
-    translate: 0 -4%;
-    scale: 96% 105%;
-    animation-timing-function: ease-in;
-  }
-
-  100% {
-    translate: 0 0;
-    scale: 100%;
+  .name-and-avatar-preview .avatar-image,
+  .name-and-avatar
+    .avatar-selectable
+    input[data-added]
+    ~ :is(.avatar-selectable-face, .avatar-selectable-ring) {
+    animation: motion-appear var(--motion-appear-duration)
+      var(--motion-appear-easing);
   }
 }
 

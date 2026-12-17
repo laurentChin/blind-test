@@ -1,13 +1,19 @@
-/* The movement of the round controls, after the principles of animation of
-   Disney's "The Illusion of Life": squash and stretch (the volume stays, what
-   is lost in height is gained in width), slow in and slow out, follow through
-   (the movement passes its target, then settles). */
+/* The movements shared by the components. Avatars and cards keep their shape
+   when they move: a press shrinks them evenly, and they appear by growing in
+   place, width and height together. */
 
 :root {
-  /* Into the pose: quick, slowing down as it arrives. */
+  /* Pressed: an even shrink. A large surface, such as a card, gives less, since
+     the same scale would move its edges a lot more. */
+  --motion-press-scale: 94%;
+  --motion-press-scale-large: 98%;
+  /* Into the pose, and out of it: quick, slowing down as it arrives. */
   --motion-press-duration: 90ms;
   --motion-press-easing: cubic-bezier(0.2, 0, 0, 1);
-  /* Out of it: past the target, back under it, then still. */
+  /* Appearing, with `motion-appear`: just past the size, then still. */
+  --motion-appear-duration: 400ms;
+  --motion-appear-easing: cubic-bezier(0.2, 1.4, 0.4, 1);
+  /* The spring: past the target, back under it, then still. */
   --motion-spring-duration: 600ms;
   --motion-spring-easing: linear(
     0,
@@ -24,4 +30,12 @@
     0.99 87%,
     1
   );
+}
+
+/* Grows in place while it fades in, up to its own scale and opacity. */
+@keyframes motion-appear {
+  from {
+    scale: 30%;
+    opacity: 0;
+  }
 }
