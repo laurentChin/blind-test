@@ -1,9 +1,11 @@
 import getAudioContext from "@design-system/Vinyle/audioContext";
+import createSoundOutput from "@helpers/soundOutput";
 
 // Synthesised applause, about 2.6 s: hundreds of very short claps (filtered
 // noise) scattered under an envelope — rise, hold, fade — over a faint crowd.
 const DURATION = 2.6;
-const LEVEL = 0.9;
+// About -20 LUFS, the common level of the sounds of the game.
+const LEVEL = 4;
 
 const noise = (context, seconds, shape = () => 1) => {
   const buffer = context.createBuffer(
@@ -36,9 +38,7 @@ const bandpass = (context, frequency, q) => {
 
 const synthesise = (context) => {
   const start = context.currentTime + 0.02;
-  const out = context.createGain();
-  out.gain.value = LEVEL;
-  out.connect(context.destination);
+  const out = createSoundOutput(context, LEVEL);
 
   const clap = noise(context, 0.03, (i) =>
     Math.exp(-i / (context.sampleRate * 0.006)),
@@ -66,7 +66,10 @@ const synthesise = (context) => {
   gain.gain.linearRampToValueAtTime(0.06, start + 0.3);
   gain.gain.setValueAtTime(0.06, start + DURATION * 0.55);
   gain.gain.linearRampToValueAtTime(0, start + DURATION);
-  crowd.connect(bandpass(context, 1400, 0.5)).connect(gain).connect(out);
+  crowd
+    .connect(bandpass(context, 1400, 0.5))
+    .connect(gain)
+    .connect(out);
   crowd.start(start);
 };
 

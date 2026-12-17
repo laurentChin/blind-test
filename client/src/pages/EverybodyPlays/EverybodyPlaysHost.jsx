@@ -6,6 +6,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
 import { useProviderAuth } from "@/hooks/useProviderAuth";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
+import { useHostSounds } from "@/hooks/useHostSounds";
 import { useSeenOnce } from "@/hooks/useSeenOnce";
 import { useCancellableGame, useTopBarAction } from "@contexts/TopBarAction";
 import { ConfigureEverybodyPlaysSession } from "@pages/EverybodyPlays/ConfigureEverybodyPlaysSession";
@@ -90,6 +91,10 @@ const EverybodyPlaysHost = () => {
   const hasSessionStartRef = useRef(false);
   const [isPaused, setIsPaused] = useState(true);
   const { run } = useAsyncAction();
+  const { unlock: unlockSounds, scratch } = useHostSounds(socket, {
+    selfUuid: selfPlayer?.uuid,
+    applause: true,
+  });
   const countdownTimeout = useRef();
   // Set while a countdown runs, so a second "skip" does not start another.
   const isCountingDownRef = useRef(false);
@@ -288,6 +293,7 @@ const EverybodyPlaysHost = () => {
     // See ManageSession.jsx: unlocks mobile autoplay policies before the
     // remote play command below, otherwise playback stays paused on Android.
     musicProvider.getPlayer().activateElement?.();
+    unlockSounds();
     setStartError("");
     setIsStarting(true);
     setHasSessionStart(true);
@@ -472,6 +478,7 @@ const EverybodyPlaysHost = () => {
             isPaused={isPaused}
             onTogglePlay={() => musicProvider.getPlayer().togglePlay()}
             onSkipTrack={skipTrack}
+            onBuzz={scratch}
             joinUrl={joinUrl}
             onLeave={closeSession}
           />

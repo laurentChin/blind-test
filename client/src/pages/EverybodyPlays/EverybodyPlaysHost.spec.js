@@ -8,6 +8,13 @@ import {
 } from "@contexts/TopBarAction";
 import { EverybodyPlaysHost } from "@pages/EverybodyPlays/EverybodyPlaysHost";
 import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
+import getAudioContext from "@design-system/Vinyle/audioContext";
+import playApplause from "@helpers/applause";
+import playScratch from "@helpers/scratch";
+
+jest.mock("@design-system/Vinyle/audioContext");
+jest.mock("@helpers/applause");
+jest.mock("@helpers/scratch");
 
 // uuid ships ESM-only in node_modules, which Jest's default transform
 // ignores — EverybodyPlaysHost only uses v4() to mint a session id, which
@@ -58,11 +65,12 @@ jest.mock("@pages/EverybodyPlays/ConfigureEverybodyPlaysSession", () => ({
 
 jest.mock("@pages/Session/Play", () => ({
   /* eslint-disable react/prop-types */
-  Play: ({ player, isActive, onSkipTrack, onTogglePlay, onLeave }) => (
+  Play: ({ player, isActive, onSkipTrack, onTogglePlay, onLeave, onBuzz }) => (
     <div data-testid="mock-play" data-active={isActive}>
       {player.uuid}
       <button data-testid="mock-skip" onClick={onSkipTrack} />
       <button data-testid="mock-toggle" onClick={onTogglePlay} />
+      <button data-testid="mock-buzz" onClick={onBuzz} />
       <button data-testid="mock-leave" onClick={() => onLeave()} />
     </div>
   ),
@@ -567,6 +575,44 @@ describe("<EverybodyPlaysHost />", () => {
     expect(socketEmit).toHaveBeenCalledWith("closeSession", {
       sessionUuid: "session-uuid-test",
     });
+  });
+
+  const receive = (event, payload) =>
+    act(() => socketListeners[event].forEach((listener) => listener(payload)));
+
+  it("should unlock the sound as the host starts the game, not before", async () => {
+    const { getByTestId } = launch();
+    expect(getAudioContext).not.toHaveBeenCalled();
+
+    jest.useFakeTimers();
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.click(getByTestId("start-session-btn"));
+
+    // Within the press itself: the browser refuses it any later.
+    expect(getAudioContext).toHaveBeenCalled();
+    await countDown();
+  });
+
+  it("should play the buzzes of the others, and the host's own only once", async () => {
+    const { getByTestId } = launch();
+    await startGame(getByTestId);
+
+    receive("lockChallenge", "player-2");
+    expect(playScratch).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(getByTestId("mock-buzz"));
+    expect(playScratch).toHaveBeenCalledTimes(2);
+    receive("lockChallenge", "player-1");
+    expect(playScratch).toHaveBeenCalledTimes(2);
+  });
+
+  it("should applaud once whoever scores", async () => {
+    const { getByTestId } = launch();
+    await startGame(getByTestId);
+
+    receive("challengeResult", { score: 0.5, track: {} });
+
+    expect(playApplause).toHaveBeenCalledTimes(1);
   });
 
   it("should say the player is not ready rather than start", () => {

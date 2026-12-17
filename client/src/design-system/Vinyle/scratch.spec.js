@@ -3,34 +3,9 @@ import { act, render } from "@testing-library/react";
 
 import Vinyle from "@design-system/Vinyle/Vinyle";
 
-// A stand-in for Web Audio, enough to count the strokes of the scratch.
-const mockAudioContext = () => {
-  const param = () => ({
-    value: 0,
-    setValueAtTime: jest.fn(),
-    exponentialRampToValueAtTime: jest.fn(),
-  });
-  const node = () => ({ connect: jest.fn((next) => next) });
-  const context = {
-    state: "running",
-    currentTime: 0,
-    sampleRate: 8000,
-    destination: {},
-    createBuffer: (_, length) => ({
-      getChannelData: () => new Float32Array(length),
-    }),
-    createBufferSource: jest.fn(() => ({ ...node(), start: jest.fn() })),
-    createBiquadFilter: () => ({ ...node(), Q: param(), frequency: param() }),
-    createGain: () => ({ ...node(), gain: param() }),
-  };
-  window.AudioContext = jest.fn(() => context);
-  return context;
-};
-
 describe("Vinyle scratch", () => {
   const { matchMedia } = window;
   let animate;
-  let context;
 
   const setUp = (reduce = false) => {
     window.matchMedia = jest.fn().mockReturnValue({ matches: reduce });
@@ -44,14 +19,14 @@ describe("Vinyle scratch", () => {
     animate = jest.fn();
     Element.prototype.animate = animate;
     navigator.vibrate = jest.fn();
-    // The audio context is shared for good: the first test creates it.
-    context ??= mockAudioContext();
+    window.AudioContext = jest.fn();
   });
 
   afterEach(() => {
     jest.useRealTimers();
     delete Element.prototype.animate;
     delete navigator.vibrate;
+    delete window.AudioContext;
     window.matchMedia = matchMedia;
   });
 
@@ -97,28 +72,26 @@ describe("Vinyle scratch", () => {
     expect(options).toEqual({ duration: 700, composite: "add" });
   });
 
-  it("plays four strokes of noise and vibrates for 60 ms", () => {
+  it("vibrates for 60 ms, and leaves the sound to the host's device", () => {
     const { ref } = setUp();
-    context.createBufferSource.mockClear();
 
     act(() => {
       ref.current.scratch();
     });
 
-    expect(context.createBufferSource).toHaveBeenCalledTimes(4);
     expect(navigator.vibrate).toHaveBeenCalledWith(60);
+    expect(window.AudioContext).not.toHaveBeenCalled();
   });
 
-  it("keeps the sound but not the motion with reduced motion", () => {
+  it("keeps the vibration but not the motion with reduced motion", () => {
     const { ref } = setUp(true);
-    context.createBufferSource.mockClear();
 
     act(() => {
       ref.current.scratch();
     });
 
     expect(animate).not.toHaveBeenCalled();
-    expect(context.createBufferSource).toHaveBeenCalledTimes(4);
+    expect(navigator.vibrate).toHaveBeenCalledWith(60);
   });
 
   it("brakes the record hard once the music is stopped", () => {

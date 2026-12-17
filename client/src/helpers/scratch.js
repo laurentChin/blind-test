@@ -1,4 +1,5 @@
 import getAudioContext from "@design-system/Vinyle/audioContext";
+import createSoundOutput from "@helpers/soundOutput";
 
 // The "wika-wika" of the buzz, about 0.6 s: one stroke of filtered white noise
 // per movement of the record, sweeping up then down, each a little shorter in
@@ -13,8 +14,11 @@ const STROKES = [
 ];
 const LOW_HZ = 350;
 const HIGH_HZ = 2400;
+// About -20 LUFS, like the applause: the narrow filter takes most of the noise
+// away, hence the high number.
+const LEVEL = 12;
 
-const playScratchSound = () => {
+const playScratch = () => {
   let context;
   try {
     context = getAudioContext();
@@ -24,6 +28,7 @@ const playScratchSound = () => {
   if (!context) return;
 
   const start = context.currentTime;
+  const out = createSoundOutput(context, LEVEL);
   STROKES.forEach(([at, length, direction], index) => {
     const time = start + at;
     const buffer = context.createBuffer(
@@ -50,9 +55,9 @@ const playScratchSound = () => {
     gain.gain.exponentialRampToValueAtTime(0.9 - index * 0.18, time + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.001, time + length);
 
-    noise.connect(filter).connect(gain).connect(context.destination);
+    noise.connect(filter).connect(gain).connect(out);
     noise.start(time);
   });
 };
 
-export default playScratchSound;
+export default playScratch;

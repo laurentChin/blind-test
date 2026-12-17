@@ -3,8 +3,14 @@ import { render, fireEvent, act } from "@testing-library/react";
 
 import { useMusicProvider } from "@contexts/MusicProvider";
 import { ManageSession } from "@pages/Master/steps/ManageSession";
+import getAudioContext from "@design-system/Vinyle/audioContext";
+import playApplause from "@helpers/applause";
+import playScratch from "@helpers/scratch";
 
 jest.mock("@contexts/MusicProvider");
+jest.mock("@design-system/Vinyle/audioContext");
+jest.mock("@helpers/applause");
+jest.mock("@helpers/scratch");
 jest.mock('react-router-dom', () => ({
   useNavigate: () => jest.fn()
 }))
@@ -91,6 +97,39 @@ describe("<ManageSession />", () => {
     });
 
     expect(player.pause).toHaveBeenCalled();
+  });
+
+  it("should play one scratch per buzz, with the sound unlocked by the start of the session", async () => {
+    useMusicProvider.mockReturnValue({
+      startPlayer: jest.fn().mockResolvedValue({}),
+      getPlayer: jest.fn(),
+      setPlayerStateChangeCb: jest.fn(),
+    });
+    const { getByTestId } = render(
+      <ManageSession
+        sessionUuid="1112345678"
+        isPlayerReady={true}
+        deviceId="122536"
+        player={{ pause: jest.fn() }}
+        socket={mockSocket}
+      />
+    );
+    expect(getAudioContext).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.click(getByTestId("start-session-btn"));
+      expect(getAudioContext).toHaveBeenCalled();
+    });
+    await act(async () => {
+      mockSocket.emit("lockChallenge", "qwewrw-1232553");
+    });
+    expect(playScratch).toHaveBeenCalledTimes(1);
+
+    // The game master judges the answers: nothing is celebrated here.
+    await act(async () => {
+      mockSocket.emit("challengeResult", { score: 1 });
+    });
+    expect(playApplause).not.toHaveBeenCalled();
   });
 
   it("should arm the close-session button on first click without closing it", async () => {
