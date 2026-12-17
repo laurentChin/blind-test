@@ -4,7 +4,10 @@ import {
   updateSessionSettings,
 } from "../sessions/session.js";
 import { takenAvatars } from "../players/players.js";
-import { countdownInProgress } from "../challenges/challenge.js";
+import {
+  countdownInProgress,
+  suspenseInProgress,
+} from "../challenges/challenge.js";
 import {
   GAME_MODE,
   DEFAULT_CHALLENGE_TIMER_SECONDS,
@@ -116,6 +119,8 @@ export function registerSessionHandlers(io, socket, sessions, verboseOutput) {
         totalTracks: session.totalTracks,
         playedCount: session.playedCount,
         countdown: countdownInProgress(session),
+        // "Et c’était…" still on, before the answer of a round nobody found.
+        suspense: suspenseInProgress(session),
       });
     }
   });

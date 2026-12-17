@@ -46,6 +46,9 @@ export function createSessionState({
     // Who gave that answer: { uuid, name, score }, with the points it won.
     roundWinner: null,
     countdown: null,
+    // everybodyPlays only: "Et c’était…", shown before the answer of a round
+    // nobody found ({ seconds, endsAt }) — see revealWithoutWinner.
+    suspense: null,
   };
 }
 

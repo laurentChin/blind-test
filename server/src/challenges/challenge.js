@@ -17,6 +17,11 @@ export function canChallenge(session, playerUuid) {
     return false;
   }
 
+  // The answer is on every screen: the round is over.
+  if (session.mode === GAME_MODE.EVERYBODY_PLAYS && session.roundRevealed) {
+    return false;
+  }
+
   if (session.currentChallenger && session.currentChallenger !== playerUuid) {
     return false;
   }
@@ -111,4 +116,54 @@ export function startNewChallenge(session) {
   session.currentChallenger = null;
   session.roundRevealed = false;
   session.roundWinner = null;
+  session.suspense = null;
+}
+
+// "Et c’était…": how long every screen waits before the answer of a round
+// nobody found.
+export const SUSPENSE_SECONDS = 2;
+
+// everybodyPlays only: a track is in play, and every player still in the game
+// has answered it wrong. Nobody is left to find it.
+export function isNobodyLeft(session) {
+  if (session.mode !== GAME_MODE.EVERYBODY_PLAYS) return false;
+  if (!session.currentTrack || session.roundRevealed) return false;
+  if (countdownInProgress(session) || session.challengers.size === 0) {
+    return false;
+  }
+
+  return Array.from(session.challengers.keys()).every(uuid =>
+    session.excludedPlayers.has(uuid)
+  );
+}
+
+// everybodyPlays only: the round ends with nobody having found the track — all
+// answered wrong, the host skipped it, or it ran to its end. Nobody scores and
+// nobody can buzz any more; every screen shows "Et c’était…", then the answer.
+// Returns false when there is no round to end: no track yet, the answer
+// already shown, or a countdown running.
+export function revealWithoutWinner(session) {
+  if (session.mode !== GAME_MODE.EVERYBODY_PLAYS) return false;
+  if (!session.currentTrack || session.roundRevealed) return false;
+  if (countdownInProgress(session)) return false;
+
+  session.currentChallenger = null;
+  session.roundRevealed = true;
+  session.roundWinner = null;
+  session.suspense = {
+    seconds: SUSPENSE_SECONDS,
+    endsAt: Date.now() + SUSPENSE_SECONDS * 1000,
+  };
+
+  return true;
+}
+
+// What is left of "Et c’était…", if any, for a client joining in the middle.
+export function suspenseInProgress(session) {
+  const { suspense } = session;
+  const left = suspense ? (suspense.endsAt - Date.now()) / 1000 : 0;
+
+  return left > 0
+    ? { seconds: suspense.seconds, elapsed: suspense.seconds - left }
+    : null;
 }

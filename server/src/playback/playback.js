@@ -6,6 +6,7 @@ export function setTrackReady(session, track) {
   session.currentTrack = track;
   session.roundRevealed = false;
   session.roundWinner = null;
+  session.suspense = null;
   session.playedCount += 1;
 }
 

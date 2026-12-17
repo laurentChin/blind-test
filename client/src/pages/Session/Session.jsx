@@ -184,6 +184,7 @@ const Session = () => {
             roundWinner: response.roundWinner,
             isPlaying: response.isPlaying,
             countdown: response.countdown,
+            suspense: response.suspense,
           });
         }
       );

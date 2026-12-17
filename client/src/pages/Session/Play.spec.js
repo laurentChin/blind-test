@@ -688,6 +688,169 @@ describe("<Play />", () => {
       jest.useRealTimers();
     });
 
+    describe("when nobody found the track", () => {
+      const track = {
+        name: "Hallelujah",
+        artists: "Jeff Buckley",
+        image: "https://img/cover.jpg",
+      };
+      const renderHost = (props) =>
+        render(
+          <Play
+            mode="everybodyPlays"
+            sessionUuid="session-12345"
+            player={player}
+            socket={mockSocket}
+            onLeave={jest.fn()}
+            challengers={[{ ...player, name: "bob", score: 0 }]}
+            isHost
+            onTogglePlay={jest.fn()}
+            onSkipTrack={jest.fn()}
+            {...props}
+          />
+        );
+
+      beforeEach(() => jest.useFakeTimers());
+      afterEach(() => jest.useRealTimers());
+
+      it("should say \"Et c’était…\" on the dark backdrop, then show the answer", async () => {
+        const { container, getByTestId, getByText, queryByTestId } = renderHost();
+
+        await act(async () => {
+          mockSocket.emit("trackReady", { track: { name: "Next one" } });
+          mockSocket.emit("noWinnerReveal", {
+            track,
+            suspense: { seconds: 2, elapsed: 0 },
+          });
+        });
+
+        const screen = container.querySelector(".game-screen");
+        expect(screen.dataset.screen).toBe("suspense");
+        expect(screen.dataset.dark).toBeDefined();
+        expect(getByText("Et c’était…")).toBeInTheDocument();
+        expect(queryByTestId("revealed-track")).toBeFalsy();
+        expect(getByTestId("challenge-button")).toBeDisabled();
+        // The host can skip at once, and play the track again.
+        expect(getByTestId("toggle-play-pause-btn")).toBeInTheDocument();
+        expect(getByTestId("skip-track-btn")).toBeInTheDocument();
+
+        act(() => jest.advanceTimersByTime(2000));
+
+        expect(screen.dataset.screen).toBe("reveal");
+        expect(screen.dataset.dark).toBeDefined();
+        expect(getByTestId("revealed-track")).toHaveTextContent("Jeff Buckley");
+        expect(getByTestId("revealed-track")).toHaveTextContent("Hallelujah");
+        expect(
+          getByText("Personne n’a trouvé. Pas grave, on continue !")
+        ).toBeInTheDocument();
+        expect(getByTestId("skip-track-btn")).toBeInTheDocument();
+      });
+
+      it("should cut short the player who was answering", async () => {
+        const { container, queryByTestId } = renderHost();
+
+        await act(async () => {
+          mockSocket.emit("trackReady", { track });
+          mockSocket.emit("lockChallenge", "player-12345");
+          mockSocket.emit("challengeTimedOut", "player-12345");
+        });
+        expect(queryByTestId("self-score-full-btn")).toBeInTheDocument();
+
+        await act(async () => {
+          mockSocket.emit("noWinnerReveal", {
+            track,
+            suspense: { seconds: 2, elapsed: 0 },
+          });
+        });
+
+        expect(queryByTestId("self-score-full-btn")).toBeFalsy();
+        expect(container.querySelector(".game-screen").dataset.screen).toBe(
+          "suspense"
+        );
+      });
+
+      it("should hide the play button when the revealed track can't be played again", async () => {
+        const { queryByTestId, getByTestId } = renderHost({ canReplay: false });
+
+        await act(async () => {
+          mockSocket.emit("trackReady", { track });
+          mockSocket.emit("noWinnerReveal", {
+            track,
+            suspense: { seconds: 2, elapsed: 0 },
+          });
+        });
+
+        expect(queryByTestId("toggle-play-pause-btn")).toBeFalsy();
+        expect(getByTestId("skip-track-btn")).toBeInTheDocument();
+      });
+
+      it("should keep skip on the last track until its answer, then open the final ranking", async () => {
+        const { getByTestId, queryByTestId } = renderHost({
+          totalTracks: 2,
+          playedCount: 2,
+        });
+
+        await act(async () => {
+          mockSocket.emit("trackReady", { track, playedCount: 2, totalTracks: 2 });
+        });
+        expect(getByTestId("skip-track-btn")).toBeInTheDocument();
+
+        await act(async () => {
+          mockSocket.emit("noWinnerReveal", {
+            track,
+            suspense: { seconds: 2, elapsed: 0 },
+          });
+        });
+        const dialog = getByTestId("final-score-dialog");
+        expect(queryByTestId("skip-track-btn")).toBeFalsy();
+        expect(dialog.open).toBeFalsy();
+
+        act(() => jest.advanceTimersByTime(2000));
+
+        expect(dialog.open).toBeTruthy();
+      });
+
+      it.each([
+        ["during \"Et c’était…\"", { seconds: 2, elapsed: 1.5 }, "suspense"],
+        ["during the answer", null, "reveal"],
+      ])("should restore the right screen after a reload %s", (_, suspense, expected) => {
+        const { container } = renderHost({
+          restoredState: {
+            currentTrack: track,
+            roundRevealed: true,
+            roundWinner: null,
+            suspense,
+          },
+        });
+        const screen = container.querySelector(".game-screen");
+
+        expect(screen.dataset.screen).toBe(expected);
+
+        act(() => jest.advanceTimersByTime(500));
+
+        expect(screen.dataset.screen).toBe("reveal");
+      });
+
+      it("should let everyone buzz again once the next track counts down", async () => {
+        const { container } = renderHost();
+
+        await act(async () => {
+          mockSocket.emit("trackReady", { track });
+          mockSocket.emit("noWinnerReveal", {
+            track,
+            suspense: { seconds: 2, elapsed: 0 },
+          });
+          mockSocket.emit("countdownStarted", { seconds: 3, kind: "next" });
+          mockSocket.emit("trackReady", { track: { name: "Next one" } });
+        });
+        act(() => jest.advanceTimersByTime(3000));
+
+        expect(container.querySelector(".game-screen").dataset.screen).not.toMatch(
+          /suspense|reveal/
+        );
+      });
+    });
+
     it("should hide the skip button and show the final scores dialog once the last track's answer is revealed", async () => {
       const onSkipTrack = jest.fn();
       const { getByTestId, queryByTestId } = render(

@@ -25,6 +25,10 @@ const LEAVE_DIALOG = {
   confirmLabel: "Quitter la partie",
 };
 
+// "Et c’était…": how long it shows before the answer of a track nobody found.
+// The server sends its own, this one is the host's until it answers.
+const SUSPENSE_SECONDS = 2;
+
 const ordinal = (rank) => (rank === 1 ? "1er" : `${rank}e`);
 
 // What each screen says. `hint` is left out where the answer buttons take the
@@ -59,13 +63,14 @@ const copyOf = (screen, { challenger, countdownKind, winner, isWinner }) =>
       title: "Trop tard...",
       hint: "Patiente un instant avant de buzzer à nouveau",
     },
+    suspense: { title: "Et c’était…" },
     // Titled after the track itself.
     reveal: {
-      hint:
-        winner &&
-        (isWinner
+      hint: !winner
+        ? "Personne n’a trouvé. Pas grave, on continue !"
+        : isWinner
           ? `👏 Bravo, tu marques ${formatPoints(winner.score)}`
-          : `👏 Bravo à ${winner.name} qui marque ${formatPoints(winner.score)}`),
+          : `👏 Bravo à ${winner.name} qui marque ${formatPoints(winner.score)}`,
     },
   })[screen];
 
@@ -83,6 +88,7 @@ const Play = ({
   isActive = true,
   isPaused,
   onTogglePlay,
+  canReplay = true,
   onSkipTrack,
   onBuzz,
   joinUrl,
@@ -122,6 +128,9 @@ const Play = ({
   const [isSongPlaying, setIsSongPlaying] = useState(false);
   // The countdown before a track, `id` telling one from the next.
   const [countdown, setCountdown] = useState(null);
+  // "everybodyPlays" only: "Et c’était…", before the answer of a track nobody
+  // found ({ seconds, elapsed }).
+  const [suspense, setSuspense] = useState(null);
   // The points of the answer being celebrated.
   const [victory, setVictory] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -174,6 +183,7 @@ const Play = ({
       roundWinner: restoredWinner,
       isPlaying,
       countdown: restoredCountdown,
+      suspense: restoredSuspense,
     } = restoredState;
 
     if (currentChallenger) {
@@ -194,6 +204,7 @@ const Play = ({
     if (mode === "everybodyPlays" && roundRevealed) {
       setIsTrackRevealed(true);
       setRoundWinner(restoredWinner);
+      if (restoredSuspense) setSuspense(restoredSuspense);
     }
 
     if (restoredCountdown) startCountdown(restoredCountdown);
@@ -207,6 +218,7 @@ const Play = ({
     setIsRevealed(false);
     setIsExcluded(false);
     setIsTrackRevealed(false);
+    setSuspense(null);
     setVictory(null);
   };
 
@@ -273,6 +285,7 @@ const Play = ({
       setIsRevealed(false);
       setIsExcluded(false);
       setIsTrackRevealed(false);
+      setSuspense(null);
       if (newPlayedCount !== undefined) setSongsPlayed(newPlayedCount);
       if (newTotalTracks !== undefined) setSongsTotal(newTotalTracks);
     },
@@ -282,6 +295,16 @@ const Play = ({
       setCurrentTrack(track);
       setRoundWinner(winner);
       setIsTrackRevealed(true);
+    },
+    // Nobody found the track: whoever was answering is cut short, and every
+    // screen shows "Et c’était…", then the answer.
+    noWinnerReveal: ({ track, suspense: next }) => {
+      if (track) setCurrentTrack(track);
+      setChallengerUuid(undefined);
+      setIsRevealed(false);
+      setRoundWinner(null);
+      setIsTrackRevealed(true);
+      setSuspense(next);
     },
     sessionClosedByMaster: () => {
       if (window.Notification && window.Notification.permission === "granted") {
@@ -306,6 +329,17 @@ const Play = ({
       clearTimeout(cooldownTimeoutRef.current);
     };
   }, [socket]);
+
+  useEffect(() => {
+    if (!suspense) return undefined;
+
+    const timeout = setTimeout(
+      () => setSuspense(null),
+      (suspense.seconds - (suspense.elapsed ?? 0)) * 1000,
+    );
+
+    return () => clearTimeout(timeout);
+  }, [suspense]);
 
   const sendLeave = () =>
     new Promise((resolve) =>
@@ -388,6 +422,7 @@ const Play = ({
 
   const screen = (() => {
     if (countdown) return "countdown";
+    if (isTrackRevealed && suspense) return "suspense";
     if (isTrackRevealed) return "reveal";
     if (isRevealed) return "answer";
     if (isExcluded) return "fail";
@@ -403,7 +438,11 @@ const Play = ({
   // the player has had their answer celebrated.
   const isLastTrack = songsTotal > 0 && songsPlayed >= songsTotal;
   const shouldShowFinalScore =
-    mode === "everybodyPlays" && isLastTrack && isTrackRevealed && !victory;
+    mode === "everybodyPlays" &&
+    isLastTrack &&
+    isTrackRevealed &&
+    !suspense &&
+    !victory;
 
   useEffect(() => {
     if (shouldShowFinalScore) {
@@ -420,6 +459,7 @@ const Play = ({
     fail: "disabled",
     cooldown: "disabled",
     waiting: "disabled",
+    suspense: "disabled",
     listening: "guess",
     answer: "reveal",
     reveal: "reveal",
@@ -441,14 +481,21 @@ const Play = ({
   const hasControls =
     !!onTogglePlay &&
     !victory &&
-    ["listening", "buzz", "other", "fail", "reveal"].includes(screen);
+    ["listening", "buzz", "other", "fail", "suspense", "reveal"].includes(
+      screen,
+    );
+  const isNoWinnerReveal = screen === "reveal" && !roundWinner;
 
   return (
     <div
       className="game-screen"
       data-screen={screen}
       data-active={isActive || undefined}
-      data-dark={["other", "fail", "cooldown"].includes(screen) || undefined}
+      data-dark={
+        ["other", "fail", "cooldown", "suspense"].includes(screen) ||
+        isNoWinnerReveal ||
+        undefined
+      }
     >
       <div className="game-bg" aria-hidden="true">
         <span className="game-bg-dark">
@@ -569,13 +616,18 @@ const Play = ({
 
         {hasControls && (
           <div className="game-controls">
-            <ButtonIconGameControl
-              icon={isPaused ? "play" : "pause"}
-              label={isPaused ? "Reprendre la lecture" : "Mettre en pause"}
-              data-testid="toggle-play-pause-btn"
-              onClick={onTogglePlay}
-            />
-            {!isLastTrack && (
+            {/* Hidden while the player is on the next track already. */}
+            {canReplay && (
+              <ButtonIconGameControl
+                icon={isPaused ? "play" : "pause"}
+                label={isPaused ? "Reprendre la lecture" : "Mettre en pause"}
+                data-testid="toggle-play-pause-btn"
+                onClick={onTogglePlay}
+              />
+            )}
+            {/* On the last track, until its answer: the host can always end
+                the game. */}
+            {(!isLastTrack || !isTrackRevealed) && (
               <ButtonIconGameControl
                 icon="skip"
                 label="Passer au titre suivant"
@@ -645,6 +697,8 @@ Play.propTypes = {
   // The host's music controls, shown only with `onTogglePlay`.
   isPaused: PropTypes.bool,
   onTogglePlay: PropTypes.func,
+  // False when the revealed track can't be played again.
+  canReplay: PropTypes.bool,
   onSkipTrack: PropTypes.func,
   // Called as this player buzzes, before the server answers.
   onBuzz: PropTypes.func,
@@ -683,7 +737,11 @@ Play.propTypes = {
       seconds: PropTypes.number,
       elapsed: PropTypes.number,
     }),
+    suspense: PropTypes.shape({
+      seconds: PropTypes.number,
+      elapsed: PropTypes.number,
+    }),
   }),
 };
 
-export { Play };
+export { Play, SUSPENSE_SECONDS };

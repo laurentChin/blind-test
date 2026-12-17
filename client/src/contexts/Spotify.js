@@ -356,6 +356,19 @@ let playerReadyCb = () => {};
 let playerErrorCb = () => {};
 let playerReadyTimeout;
 
+// The SDK has no event for a track that ran to its end: it stops on it, back
+// at its start, and lists it among the tracks already played.
+function hasEnded({ paused, position, track_window: trackWindow }) {
+  const current = trackWindow?.current_track;
+
+  return (
+    paused &&
+    position === 0 &&
+    !!current &&
+    (trackWindow.previous_tracks || []).some(({ id }) => id === current.id)
+  );
+}
+
 function createPlayer() {
   player = new window.Spotify.Player({
     name: "C-KOI Spotify Player",
@@ -363,7 +376,7 @@ function createPlayer() {
   });
 
   player.addListener("player_state_changed", (state) => {
-    playerStateChangeCb(state);
+    playerStateChangeCb(state && { ...state, ended: hasEnded(state) });
   });
 
   player.addListener("ready", ({ device_id }) => {
