@@ -80,60 +80,6 @@
     var(--color-border-default);
 }
 
-/* The cancel button is a cube as deep as the button is high. Its front face
-   is the button; its top face, laid back, comes to the front when the cube
-   rolls forward. */
-.settings-panel-cube {
-  --cube-depth: var(--size-64);
-
-  block-size: var(--cube-depth);
-  perspective: 600px;
-}
-
-.settings-panel-cube-body {
-  position: relative;
-  block-size: 100%;
-  transform: translateZ(calc(var(--cube-depth) / -2));
-  transform-style: preserve-3d;
-}
-
-/* Forward: the front face goes down, the top face comes to the front. */
-.settings-panel-cube-body[data-armed] {
-  transform: translateZ(calc(var(--cube-depth) / -2)) rotateX(-90deg);
-}
-
-.settings-panel-cube .button {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: var(--cube-depth);
-  backface-visibility: hidden;
-}
-
-.settings-panel-cube .button:first-child {
-  transform: translateZ(calc(var(--cube-depth) / 2));
-}
-
-.settings-panel-cube .button:last-child {
-  transform: rotateX(90deg) translateZ(calc(var(--cube-depth) / 2));
-}
-
-/* The confirming face is the first one inverted: a red face, a white label. */
-.settings-panel-cube .button:last-child {
-  --button-face: var(--color-action-destructive);
-  --button-color: var(--color-text-on-dark);
-  --button-focus-color: var(--color-brand-secondary);
-}
-
-/* It rolls with a pull back first and a settle after: the spring passes the
-   quarter turn and comes back to it. */
-@media (prefers-reduced-motion: no-preference) {
-  .settings-panel-cube-body {
-    transition: transform var(--motion-spring-duration)
-      var(--motion-spring-easing);
-  }
-}
-
 /* In: the panel slows down as it arrives. Out: quicker. */
 @media (prefers-reduced-motion: no-preference) {
   .settings-panel {
@@ -168,7 +114,7 @@
     gap: var(--gap-lg);
   }
 
-  .settings-panel-cube .button {
+  .settings-panel .confirm-button .button {
     --button-max-width: none;
   }
 

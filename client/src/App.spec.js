@@ -70,14 +70,14 @@ describe("leaving a game by the top bar", () => {
     expect(mockCancel).toHaveBeenCalledTimes(1);
   });
 
-  it("warns that the game under way will be cancelled", () => {
+  it("warns that the game under way will be stopped", () => {
     open(true);
 
     fireEvent.click(logo());
 
     expect(
-      screen.getByRole("dialog", { name: /^Annuler la partie\s\?$/ }),
-    ).toHaveTextContent("La partie en cours sera annulée");
+      screen.getByRole("dialog", { name: /^Stopper la partie\s\?$/ }),
+    ).toHaveTextContent("La partie en cours sera stoppée pour tous les joueurs.");
     expect(screen.getByText("the game")).toBeInTheDocument();
     expect(mockCancel).not.toHaveBeenCalled();
   });
@@ -99,7 +99,7 @@ describe("leaving a game by the top bar", () => {
     open(true);
     fireEvent.click(logo());
 
-    fireEvent.click(screen.getByRole("button", { name: "Annuler la partie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Stopper la partie" }));
 
     expect(screen.getByText("the start")).toBeInTheDocument();
     expect(mockCancel).toHaveBeenCalledTimes(1);
@@ -121,7 +121,7 @@ describe("leaving a game by the top bar", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText("the game")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Annuler la partie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Stopper la partie" }));
 
     expect(screen.getByText("changing the source")).toBeInTheDocument();
     expect(mockCancel).toHaveBeenCalledTimes(1);

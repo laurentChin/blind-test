@@ -1,6 +1,7 @@
 import React from "react";
-import { render, act, fireEvent, within } from "@testing-library/react";
+import { render, act, fireEvent } from "@testing-library/react";
 import { Play } from "@pages/Session/Play";
+import { TopBarActionContext } from "@contexts/TopBarAction";
 import { VICTORY_DURATION } from "@components/Victory/Victory";
 
 let mockListeners = {};
@@ -163,40 +164,44 @@ describe("<Play />", () => {
     expect(getByTestId("challenge-button")).not.toBeDisabled();
   });
 
-  const renderLeaving = (onLeave) => {
-    const utils = render(
-      <Play
-        sessionUuid="session-12345"
-        onLeave={onLeave}
-        socket={mockSocket}
-        player={{
-          uuid: "player-12345",
-          name: "bob",
-          avatar: "losange-rose",
-        }}
-        challengers={[]}
-      />
-    );
-    fireEvent.click(utils.getByTestId("leave-session-button"));
-
-    return {
-      confirmation: within(
-        utils.getByRole("dialog", { name: "Quitter la partie ?", hidden: true }),
-      ),
+  const renderInMenu = async (props) => {
+    let openMenu;
+    const setAction = (action) => {
+      openMenu = action?.onClick;
     };
+    const utils = render(
+      <TopBarActionContext.Provider value={setAction}>
+        <Play
+          sessionUuid="session-12345"
+          socket={mockSocket}
+          player={{
+            uuid: "player-12345",
+            name: "bob",
+            avatar: "losange-rose",
+          }}
+          challengers={[]}
+          {...props}
+        />
+      </TopBarActionContext.Provider>,
+    );
+    const open = () => act(async () => openMenu());
+    await open();
+
+    return { ...utils, openMenu: open };
   };
 
-  it("should call onLeave callback once the player confirms leaving", async () => {
-    const onLeaveCb = jest.fn();
-    const { confirmation } = renderLeaving(onLeaveCb);
+  it("should let the player leave in two presses, with no other dialog", async () => {
+    const onLeave = jest.fn();
+    const { getByRole, getAllByRole } = await renderInMenu({ onLeave });
+
+    fireEvent.click(getByRole("button", { name: "Quitter la partie" }));
+
+    expect(getAllByRole("dialog")).toHaveLength(1);
+    expect(getByRole("dialog", { name: "Classement" })).toBeInTheDocument();
+    expect(onLeave).not.toHaveBeenCalled();
 
     await act(async () => {
-      fireEvent.click(
-        confirmation.getByRole("button", {
-          name: "Quitter la partie",
-          hidden: true,
-        }),
-      );
+      fireEvent.click(getByRole("button", { name: "Confirmer le départ" }));
     });
 
     expect(mockSocket.emit).toHaveBeenCalledWith(
@@ -204,21 +209,39 @@ describe("<Play />", () => {
       { sessionUuid: "session-12345", playerUuid: "player-12345" },
       expect.any(Function),
     );
-    expect(onLeaveCb).toHaveBeenCalledWith(undefined);
+    expect(onLeave).toHaveBeenCalledWith(undefined);
   });
 
-  it("should not call onLeave callback when the player stays", () => {
-    const onLeaveCb = jest.fn();
-    const { confirmation } = renderLeaving(onLeaveCb);
+  it("should let the host stop the game in two presses, with no other dialog", async () => {
+    const onLeave = jest.fn();
+    const { getByRole, getAllByRole } = await renderInMenu({
+      onLeave,
+      isHost: true,
+    });
 
-    fireEvent.click(
-      confirmation.getByRole("button", {
-        name: "Continuer la partie",
-        hidden: true,
-      }),
-    );
+    fireEvent.click(getByRole("button", { name: "Stopper la partie" }));
 
-    expect(onLeaveCb).not.toHaveBeenCalled();
+    expect(getAllByRole("dialog")).toHaveLength(1);
+    expect(onLeave).not.toHaveBeenCalled();
+
+    fireEvent.click(getByRole("button", { name: "Confirmer l’arrêt" }));
+
+    expect(onLeave).toHaveBeenCalledWith(undefined);
+  });
+
+  it("should ask again when the menu is closed, then opened again", async () => {
+    const { getByRole, openMenu } = await renderInMenu({ onLeave: jest.fn() });
+    fireEvent.click(getByRole("button", { name: "Quitter la partie" }));
+
+    fireEvent.click(getByRole("button", { name: "Retour au jeu" }));
+    await openMenu();
+
+    expect(
+      getByRole("button", { name: "Quitter la partie" }),
+    ).not.toHaveAttribute("inert");
+    expect(
+      getByRole("button", { name: "Confirmer le départ" }),
+    ).toHaveAttribute("inert");
   });
 
   it("should call onLeave callback when session is closed by the master", () => {

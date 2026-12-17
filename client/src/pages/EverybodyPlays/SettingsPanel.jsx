@@ -12,12 +12,10 @@ import {
   MAX_TIMER_SECONDS,
 } from "@components/ChallengeTimerConfig/ChallengeTimerConfig";
 import { DEFAULT_ALMOST_POINTS } from "@components/AnswerScoreConfig/AnswerScoreConfig";
-import { useConfirmAction } from "@/hooks/useConfirmAction";
-import Button from "@design-system/Button/Button";
+import ConfirmButton from "@components/ConfirmButton/ConfirmButton";
 import CardThemeSelection from "@design-system/CardThemeSelection/CardThemeSelection";
 import FormField from "@design-system/FormField/FormField";
 import FormSwitch from "@design-system/FormSwitch/FormSwitch";
-import Icon from "@design-system/Icon/Icon";
 import { illustrationOf } from "@design-system/ImageTheme/ImageTheme";
 import { MIN_TRACKS } from "@pages/Master/ConfigureSession";
 
@@ -71,7 +69,6 @@ const SettingsPanel = forwardRef(function SettingsPanel(
   const [errors, setErrors] = useState({});
   const [saveError, setSaveError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const { run: confirmCancel, isArmed } = useConfirmAction();
 
   // Each opening starts from the settings in force.
   useEffect(() => {
@@ -185,33 +182,12 @@ const SettingsPanel = forwardRef(function SettingsPanel(
         )}
       </div>
       <footer className="settings-panel-footer">
-        {/* A cube that rolls forward: its front face asks, its top face
-            confirms. Only the face in sight can be reached. */}
-        <div className="settings-panel-cube">
-          <div
-            className="settings-panel-cube-body"
-            data-armed={isArmed || undefined}
-          >
-            <Button
-              variant="destructive"
-              data-testid="cancel-game-btn"
-              iconLeft={<Icon name="close" />}
-              inert={isArmed}
-              onClick={() => confirmCancel(onCancelGame)}
-            >
-              Stopper la partie
-            </Button>
-            <Button
-              variant="destructive"
-              data-testid="confirm-cancel-game-btn"
-              iconLeft={<Icon name="close" />}
-              inert={!isArmed}
-              onClick={() => confirmCancel(onCancelGame)}
-            >
-              Confirmer l’arrêt
-            </Button>
-          </div>
-        </div>
+        <ConfirmButton
+          label="Stopper la partie"
+          confirmLabel="Confirmer l’arrêt"
+          data-testid="cancel-game-btn"
+          onConfirm={onCancelGame}
+        />
       </footer>
     </section>
   );

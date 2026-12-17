@@ -1,5 +1,5 @@
 import React from "react";
-import { createEvent, render, fireEvent, act, within } from "@testing-library/react";
+import { createEvent, render, fireEvent, act } from "@testing-library/react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Session } from "@pages/Session/Session";
 import { ToastProvider } from "@components/Toast/Toast";
@@ -183,16 +183,8 @@ describe("<Session />", () => {
       const { getByTestId, getByRole } = renderWithToasts();
 
       fireEvent.click(getByTestId("leave-session-button"));
-      const confirmation = within(
-        getByRole("dialog", { name: "Quitter la partie ?", hidden: true }),
-      );
       await act(async () => {
-        fireEvent.click(
-          confirmation.getByRole("button", {
-            name: "Quitter la partie",
-            hidden: true,
-          }),
-        );
+        fireEvent.click(getByTestId("confirm-leave-session-button"));
       });
 
       expect(navigate).toHaveBeenCalledWith("/", { replace: true });
