@@ -24,7 +24,11 @@ const FORM_FIELD_TONES = ["onDark", "onLight"];
  * appears. Leave it out for a valid field.
  *
  * `tone` is `onDark` (the default) for the game background, `onLight` when the
- * field sits on a white card. A short numeric value takes a narrow field: give
+ * field sits on a white card.
+ *
+ * It fills its parent up to 340px, error message included, and shrinks with it.
+ * A screen with a real need for another limit sets `--form-field-max-width`. A
+ * short numeric value takes a narrow field: give
  * the field a width with `className`, it hugs down to 80px.
  */
 const FormField = ({

@@ -142,6 +142,15 @@ describe("FormField stylesheet", () => {
     );
   });
 
+  it("is 340px wide at most, a limit a screen can override", () => {
+    expect(css).toMatch(
+      /\.form-field\s*\{[^}]*--form-field-max-width:\s*340px/,
+    );
+    expect(css).toMatch(
+      /\.form-field\s*\{[^}]*max-inline-size:\s*var\(--form-field-max-width\)/,
+    );
+  });
+
   it("makes the error bar 30 tall, on feedback/error", () => {
     expect(css).toMatch(/block-size:\s*var\(--size-30\)/);
     expect(css).toMatch(/background-color:\s*var\(--color-feedback-error\)/);

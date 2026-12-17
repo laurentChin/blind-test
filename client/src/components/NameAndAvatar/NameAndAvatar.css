@@ -155,7 +155,7 @@
   }
 
   /* As high as its rows of avatars, not the rest of the screen, and as wide as
-     the name above it: from the preview to the end of the field. */
+     the content column. */
   .name-and-avatar .name-and-avatar-card {
     box-sizing: border-box;
     flex: none;
