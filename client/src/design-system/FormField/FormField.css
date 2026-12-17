@@ -3,13 +3,21 @@
    Three rows in a column, `gap/xs` apart: the label, the field row, the error
    message. The field row is the text field, which takes the room, and the
    optional unit, `gap/sm` away. Label and unit are `text/on-dark` for the dark
-   game background and `text/on-light` on a white card (`data-tone`). */
+   game background and `text/on-light` on a white card (`data-tone`).
+
+   The whole component fills its parent up to a maximum width, so the field and
+   the error bar always end together. */
 
 .form-field {
+  /* The width the field may take, the same as the button's. Figma draws it by
+     hand, with no variable. A screen can override it. */
+  --form-field-max-width: 340px;
+
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--gap-xs);
+  max-inline-size: var(--form-field-max-width);
   color: var(--color-text-on-dark);
 }
 

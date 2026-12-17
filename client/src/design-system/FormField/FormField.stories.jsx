@@ -48,7 +48,8 @@ export default {
           "`<input>`, so the browser handles typing and focus. The empty or " +
           "filled look follows the value, focus is a browser state and there is " +
           "no hover state; `error` is the only state, and it is announced and " +
-          "tied to the input. The cross shows only while the field is filled.",
+          "tied to the input. The cross shows only while the field is filled. " +
+          "It fills its parent up to 340px (`--form-field-max-width`).",
       },
     },
   },
@@ -73,6 +74,31 @@ export const WithUnit = {
     defaultValue: "30",
   },
   render: (args) => <FormField {...args} />,
+};
+
+// The field and the error bar stop together at 340px in a wide parent, and
+// shrink with a narrow one. The dashed lines are the edges of the parents.
+export const MaxWidth = {
+  args: { error: "Error text" },
+  render: (args) => (
+    <div style={{ display: "grid", gap: "var(--gap-lg)" }}>
+      {[
+        { label: "In a wide parent", inlineSize: "100%" },
+        { label: "In a 240px parent", inlineSize: "240px" },
+      ].map(({ label, inlineSize }) => (
+        <div
+          key={label}
+          style={{
+            inlineSize,
+            outline:
+              "var(--border-width-default) dashed var(--color-text-on-dark)",
+          }}
+        >
+          <FormField {...args} label={label} />
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 // On a white card the label goes dark.
