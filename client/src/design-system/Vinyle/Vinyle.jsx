@@ -29,6 +29,9 @@ const SCRATCH_KEYFRAMES = [
   { rotate: "0deg" },
 ];
 const VIBRATION_MS = 60;
+// The two strikes of the gong that ends the answer timer, the second when the
+// record of the player who buzzed lands on the cover.
+const GONG_STRIKES_MS = [0, 1000];
 // Each new digit of the countdown lands with a small bounce.
 const TICK_KEYFRAMES = [{ scale: 1.18 }, { scale: 1 }];
 const TICK_OPTIONS = { duration: 260, easing: "cubic-bezier(.3,1.6,.5,1)" };
@@ -82,6 +85,13 @@ const labelOf = ({ type, playing, remaining, coverAlt }) =>
  * calls it; the returned promise resolves after 700 ms, when the answer timer
  * may start. With reduced motion, only the vibration remains.
  *
+ * `ref.current.gong()` is the end of the answer timer, on the screens of the
+ * players who did not buzz: at each of the two strikes of the gong, 1 s
+ * apart, the circles come out from under the record, the small one first, then
+ * melt into the backdrop, the second time slower. The record does not turn
+ * over. It makes no sound either: the host's device plays it. The music
+ * starting again ends the waves. With reduced motion, there are none.
+ *
  * The circles blend into whatever is behind them. For that, the screen that
  * holds the background must set
  * `isolation: isolate` and no `transform`, and nothing between it and this
@@ -127,7 +137,12 @@ const Vinyle = ({
       textRef.current?.animate?.(TICK_KEYFRAMES, TICK_OPTIONS);
     }
   }, [counting, remaining]);
-  const brake = useTurntable({ discRef, beatsRef, playing, audio });
+  const { brake, waves } = useTurntable({
+    discRef,
+    beatsRef,
+    playing,
+    audio,
+  });
 
   useImperativeHandle(
     ref,
@@ -148,8 +163,9 @@ const Vinyle = ({
         });
       },
       appear,
+      gong: () => waves(GONG_STRIKES_MS),
     }),
-    [brake, appear],
+    [brake, appear, waves],
   );
 
   return (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
 import createBassMeter from "@design-system/Vinyle/bassMeter";
+import gongWaves from "@design-system/Vinyle/gongWaves";
 import checkSoundBeat from "@design-system/Vinyle/soundBeatGuard";
 
 // 33 rpm: a turn in 1.8 s, in degrees per millisecond.
@@ -81,7 +82,10 @@ const approach = (current, target, dt, ms) =>
  * The loop stops once everything is at rest.
  *
  * Returns `brake()`: once the music stops, the record then halts in 160 ms
- * rather than slowing down over 1.2 s, until it plays again.
+ * rather than slowing down over 1.2 s, until it plays again. And
+ * `waves(strikes)`: while the music is stopped, the circles come out from
+ * under the record at each strike (ms from now), then melt away. Never with
+ * reduced motion. The music starting again ends them, from where they are.
  */
 const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
   const state = useRef({
@@ -92,9 +96,16 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
     clock: 0,
     checked: false,
     braking: false,
+    // `{ began, strikes }` while the waves of the gong run.
+    waves: null,
+    // Set when the music takes over from the waves: the circles then ease to
+    // the beat rather than jump to it.
+    settling: false,
   });
   const playingRef = useRef(playing);
   playingRef.current = playing;
+  // Restarts the loop once it has stopped at rest.
+  const wakeRef = useRef(null);
 
   useEffect(() => {
     const disc = discRef.current;
@@ -126,6 +137,10 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
       last = now;
       const still = motion?.matches ?? false;
       const on = playingRef.current;
+      if (s.waves && (on || still)) {
+        s.waves = null;
+        s.settling = on;
+      }
 
       // The platter: the speed eases toward 33 rpm, or toward a stop.
       const target = on && !still ? SPEED : 0;
@@ -149,14 +164,31 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
             ? figmaScales(s.clock)
             : BEAT_MAX.map((max) => 1 + max * level);
       }
-      s.scales = on
-        ? goal
-        : s.scales.map((scale, i) => approach(scale, goal[i], dt, 180));
-      s.fade = still
-        ? Number(on)
-        : approach(s.fade, Number(on), dt, on ? FADE_IN_MS : FADE_OUT_MS);
-      // An exponential approach never lands: snap it the last half percent.
-      if (Math.abs(s.fade - Number(on)) < 0.01) s.fade = Number(on);
+      if (s.waves) {
+        const waves = gongWaves(now - s.waves.began, s.waves.strikes);
+        s.fade = waves.fade;
+        s.scales = waves.scales;
+        if (waves.done) {
+          s.waves = null;
+          s.fade = 0;
+          s.scales = [1, 1, 1];
+        }
+      } else {
+        s.scales =
+          on && !s.settling
+            ? goal
+            : s.scales.map((scale, i) =>
+                approach(scale, goal[i], dt, on ? 120 : 180),
+              );
+        if (s.scales.every((scale, i) => Math.abs(scale - goal[i]) < 5e-3)) {
+          s.settling = false;
+        }
+        s.fade = still
+          ? Number(on)
+          : approach(s.fade, Number(on), dt, on ? FADE_IN_MS : FADE_OUT_MS);
+        // An exponential approach never lands: snap it the last half percent.
+        if (Math.abs(s.fade - Number(on)) < 0.01) s.fade = Number(on);
+      }
 
       write();
 
@@ -172,6 +204,7 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
 
       const atRest =
         !on &&
+        !s.waves &&
         s.speed === 0 &&
         s.fade === 0 &&
         s.scales.every((scale) => Math.abs(scale - 1) < 1e-3);
@@ -179,15 +212,29 @@ const useTurntable = ({ discRef, beatsRef, playing, audio }) => {
     };
 
     frame = requestAnimationFrame(tick);
+    wakeRef.current = () => {
+      if (frame !== null) return;
+      last = null;
+      frame = requestAnimationFrame(tick);
+    };
 
     return () => {
+      wakeRef.current = null;
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [discRef, beatsRef, playing, audio]);
 
-  return useCallback(() => {
+  const brake = useCallback(() => {
     state.current.braking = true;
   }, []);
+
+  const waves = useCallback((strikes) => {
+    if (playingRef.current || reducedMotion()?.matches) return;
+    state.current.waves = { began: performance.now(), strikes };
+    wakeRef.current?.();
+  }, []);
+
+  return { brake, waves };
 };
 
 export default useTurntable;

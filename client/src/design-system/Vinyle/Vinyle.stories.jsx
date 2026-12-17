@@ -353,3 +353,43 @@ export const Scratch = {
   argTypes: { type: { control: false }, playing: { control: false } },
   render: ({ screen: _screen, ...args }) => <ScratchDemo {...args} />,
 };
+
+// The answer timer of another player ends (Figma: `Mauvaise réponse`, dark
+// screen): at each strike of the gong, the circles come out from under the
+// record, which stays at 0. Playing the music during the waves shows the sound
+// beat taking over. The sound is the host's device's, not the record's.
+const GongDemo = (args) => {
+  const vinyle = useRef(null);
+  const [playing, setPlaying] = useState(false);
+
+  return (
+    <>
+      <Vinyle
+        {...args}
+        ref={vinyle}
+        type={playing ? "guess" : "timer-disabled"}
+        countdown={{ seconds: 5, elapsed: 5 }}
+        playing={playing}
+      />
+      <div style={{ display: "flex", gap: 16 }}>
+        <button
+          type="button"
+          disabled={playing}
+          onClick={() => vinyle.current.gong()}
+        >
+          Fin du timer
+        </button>
+        <button type="button" onClick={() => setPlaying((on) => !on)}>
+          {playing ? "Arrêter la musique" : "Relancer la musique"}
+        </button>
+      </div>
+    </>
+  );
+};
+
+export const Gong = {
+  name: "Gong de fin de timer",
+  args: { screen: "paused" },
+  argTypes: { type: { control: false }, playing: { control: false } },
+  render: ({ screen: _screen, ...args }) => <GongDemo {...args} />,
+};
