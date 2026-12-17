@@ -36,8 +36,8 @@
   border-block-start: var(--border-width-default) solid currentcolor;
 }
 
-/* Two cards and what lies between them fit in a row: the rules turn upright,
-   as high as the cards. */
+/* Two cards and what lies between them fit in a row: "ou" stands alone,
+   without its rules. */
 @container (inline-size >= 800px) {
   .role-select {
     flex-direction: row;
@@ -45,14 +45,11 @@
   }
 
   .role-select-separator {
-    flex-direction: column;
-    align-self: stretch;
     inline-size: auto;
   }
 
   .role-select-separator::before,
   .role-select-separator::after {
-    border-block-start: 0;
-    border-inline-start: var(--border-width-default) solid currentcolor;
+    content: none;
   }
 }
