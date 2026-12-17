@@ -72,6 +72,34 @@ describe("<Play />", () => {
     expect(getByTestId("challenge-button")).toBeDisabled();
   });
 
+  it("should tell the parent of a buzz at once, before the server answers", () => {
+    const onBuzz = jest.fn();
+    mockSocket.emit = jest.fn(() => expect(onBuzz).toHaveBeenCalledTimes(1));
+    const { getByTestId } = render(
+      <Play
+        sessionUuid="session-12345"
+        player={{
+          uuid: "player-12345",
+          name: "bob",
+          avatar: "losange-rose",
+        }}
+        socket={mockSocket}
+        onLeave={jest.fn}
+        challengers={[]}
+        onBuzz={onBuzz}
+      />
+    );
+
+    fireEvent.click(getByTestId("challenge-button"));
+
+    expect(mockSocket.emit).toHaveBeenCalledWith(
+      "challenge",
+      expect.anything(),
+      expect.any(Function)
+    );
+    expect(onBuzz).toHaveBeenCalledTimes(1);
+  });
+
   it("should count down the configured time on the record once a challenge is locked", async () => {
     const { getByRole } = render(
       <Play
@@ -425,6 +453,31 @@ describe("<Play />", () => {
         score: 2,
         track: { name: "Hallelujah", artists: "Jeff Buckley" },
       });
+    });
+
+    it("should celebrate an answer without a sound, which the host's device plays", async () => {
+      window.AudioContext = jest.fn();
+      const { getByTestId } = render(
+        <Play
+          mode="everybodyPlays"
+          sessionUuid="session-12345"
+          player={player}
+          socket={mockSocket}
+          onLeave={jest.fn()}
+          challengers={[]}
+        />
+      );
+
+      await act(async () => {
+        mockSocket.emit("trackReady", { track: { name: "Hallelujah", artists: "Jeff Buckley" } });
+        mockSocket.emit("lockChallenge", "player-12345");
+        mockSocket.emit("challengeTimedOut", "player-12345");
+      });
+      fireEvent.click(getByTestId("self-score-full-btn"));
+
+      expect(getByTestId("victory")).toBeTruthy();
+      expect(window.AudioContext).not.toHaveBeenCalled();
+      delete window.AudioContext;
     });
 
     it("should emit markWrongAnswer, then lock this player out, when 'Rien' is clicked", async () => {

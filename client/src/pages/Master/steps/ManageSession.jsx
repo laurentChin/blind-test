@@ -7,6 +7,7 @@ import { Player } from "@components/Player/Player";
 import { useMusicProvider } from "@contexts/MusicProvider";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { useConfirmAction } from "@/hooks/useConfirmAction";
+import { useHostSounds } from "@/hooks/useHostSounds";
 import { useToast } from "@components/Toast/Toast";
 import { useCancellableGame } from "@contexts/TopBarAction";
 
@@ -28,6 +29,7 @@ const ManageSession = ({ sessionUuid, socket, ...props }) => {
   const [hasSessionStart, setSessionStartStatus] = useState(false);
   const tracks = props.tracks || [];
   const { run, className: loadingClassName } = useAsyncAction();
+  const { unlock: unlockSounds } = useHostSounds(socket);
   const { run: runCloseSession, isArmed: isCloseArmed } = useConfirmAction();
 
   useEffect(() => {
@@ -118,6 +120,7 @@ const ManageSession = ({ sessionUuid, socket, ...props }) => {
     // no-op on desktop/iOS and for Apple Music, whose player has no such
     // method.
     player.activateElement?.();
+    unlockSounds();
 
     return run(() =>
       musicProvider.startPlayer(deviceId).then(() => {

@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 
 import playConfetti from "@components/Victory/confetti";
-import playApplause from "@helpers/applause";
 import formatPoints from "@helpers/formatPoints";
 
 import "@components/Victory/Victory.css";
@@ -19,8 +18,8 @@ const COLOR_PROPERTIES = [1, 2, 3, 4].map((n) => `--victory-color-${n}`);
 
 /**
  * The celebration of a correct answer, over the game screen: a word growing in
- * one movement, the points won, the dots of the backdrop lighting up, and
- * applause. Calls `onDone` once it is over.
+ * one movement, the points won, and the dots of the backdrop lighting up. The
+ * applause comes from the host's device. Calls `onDone` once it is over.
  */
 const Victory = ({ points, isFull, onDone }) => {
   const canvas = useRef();
@@ -40,7 +39,6 @@ const Victory = ({ points, isFull, onDone }) => {
       ),
       still: !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
     });
-    playApplause();
     const end = setTimeout(() => onDoneRef.current(), VICTORY_DURATION);
 
     return () => {

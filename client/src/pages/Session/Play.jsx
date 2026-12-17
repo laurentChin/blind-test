@@ -84,6 +84,7 @@ const Play = ({
   isPaused,
   onTogglePlay,
   onSkipTrack,
+  onBuzz,
   joinUrl,
   restoredState,
   totalTracks,
@@ -341,6 +342,7 @@ const Play = ({
   });
 
   const buzzIn = () => {
+    onBuzz?.();
     vinyle.current?.scratch();
     socket.emit(
       "challenge",
@@ -644,6 +646,8 @@ Play.propTypes = {
   isPaused: PropTypes.bool,
   onTogglePlay: PropTypes.func,
   onSkipTrack: PropTypes.func,
+  // Called as this player buzzes, before the server answers.
+  onBuzz: PropTypes.func,
   joinUrl: PropTypes.string,
   totalTracks: PropTypes.number,
   playedCount: PropTypes.number,

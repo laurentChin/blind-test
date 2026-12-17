@@ -3,7 +3,6 @@ import PropTypes from "prop-types";
 
 import VinyleDisc from "@design-system/Vinyle/VinyleDisc";
 import { CX, CY } from "@design-system/Vinyle/geometry";
-import playScratchSound from "@design-system/Vinyle/scratchSound";
 import useCountdown from "@design-system/Vinyle/useCountdown";
 import useFlip, { WIND_UP_MS } from "@design-system/Vinyle/useFlip";
 import useTurntable from "@design-system/Vinyle/useTurntable";
@@ -78,10 +77,10 @@ const labelOf = ({ type, playing, remaining, coverAlt }) =>
  * only listens to that element: playing and pausing it is the screen's job.
  *
  * `ref.current.scratch()` is the buzz: the record brakes hard, scratches back
- * and forth with its sound, and the phone vibrates. The screen stops the music
- * itself, then calls it; the returned promise resolves after 700 ms, when the
- * answer timer may start. With reduced motion, only the sound and the
- * vibration remain.
+ * and forth, and the phone vibrates. It makes no sound: the screen plays it,
+ * on the device everybody listens to. The screen stops the music itself, then
+ * calls it; the returned promise resolves after 700 ms, when the answer timer
+ * may start. With reduced motion, only the vibration remains.
  *
  * The circles blend into whatever is behind them. For that, the screen that
  * holds the background must set
@@ -135,7 +134,6 @@ const Vinyle = ({
     () => ({
       scratch: () => {
         brake();
-        playScratchSound();
         navigator.vibrate?.(VIBRATION_MS);
         if (!prefersReducedMotion()) {
           [discRef.current, labelRef.current].forEach((layer) =>
