@@ -94,6 +94,7 @@ const EverybodyPlaysHost = () => {
   const { unlock: unlockSounds, scratch } = useHostSounds(socket, {
     selfUuid: selfPlayer?.uuid,
     applause: true,
+    gong: true,
   });
   const countdownTimeout = useRef();
   // Set while a countdown runs, so a second "skip" does not start another.

@@ -351,6 +351,67 @@ describe("<Play />", () => {
       avatar: "losange-rose",
     };
 
+    describe("when the answer timer ends", () => {
+      const fadeOf = (container) =>
+        parseFloat(
+          container
+            .querySelector(".vinyle-beats")
+            .style.getPropertyValue("--vinyle-beats-fade") || "0",
+        );
+
+      const timeOut = async (uuid) => {
+        const utils = render(
+          <Play
+            mode="everybodyPlays"
+            sessionUuid="session-12345"
+            player={player}
+            socket={mockSocket}
+            onLeave={jest.fn()}
+            challengers={[]}
+          />,
+        );
+        await act(async () => {
+          mockSocket.emit("lockChallenge", uuid);
+        });
+        await act(async () => {
+          mockSocket.emit("challengeTimedOut", uuid);
+        });
+        act(() => {
+          jest.advanceTimersByTime(400);
+        });
+        return utils;
+      };
+
+      const { matchMedia } = window;
+
+      beforeEach(() => {
+        jest.useFakeTimers();
+        window.matchMedia = jest.fn().mockReturnValue({ matches: false });
+        jest.spyOn(console, "warn").mockImplementation(() => {});
+      });
+
+      afterEach(() => {
+        jest.useRealTimers();
+        window.matchMedia = matchMedia;
+        console.warn.mockRestore();
+      });
+
+      it("sends the waves of the gong out from under the record of the other players", async () => {
+        const { container } = await timeOut("other-player");
+
+        expect(fadeOf(container)).toBeGreaterThan(0.5);
+        expect(
+          container.querySelector(".vinyle").getAttribute("data-type"),
+        ).toBe("timer-disabled");
+      });
+
+      it("turns the record over, with no waves, for the player who buzzed", async () => {
+        const { container } = await timeOut("player-12345");
+
+        expect(fadeOf(container)).toBe(0);
+      });
+    });
+
     it("should count down on the record once this player is locked in, then auto-reveal the score buttons once the timer times out", async () => {
       const { getByTestId, getByRole, queryByTestId, container } = render(
         <Play

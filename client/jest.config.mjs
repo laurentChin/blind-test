@@ -22,7 +22,7 @@ export default {
         },
       },
     ],
-    "^.+\\.(png|jpe?g|gif|webp|avif)$":
+    "^.+\\.(png|jpe?g|gif|webp|avif|mp3)$":
       "<rootDir>/config/jest/fileTransform.cjs",
     "^.+\\.svg$": "<rootDir>/config/jest/svgrTransform.cjs",
   },

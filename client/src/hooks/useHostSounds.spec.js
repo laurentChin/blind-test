@@ -3,10 +3,12 @@ import { renderHook } from "@testing-library/react";
 import getAudioContext from "@design-system/Vinyle/audioContext";
 import { useHostSounds } from "@/hooks/useHostSounds";
 import playApplause from "@helpers/applause";
+import { loadGong, playGong, stopGong } from "@helpers/gong";
 import playScratch from "@helpers/scratch";
 
 jest.mock("@design-system/Vinyle/audioContext");
 jest.mock("@helpers/applause");
+jest.mock("@helpers/gong");
 jest.mock("@helpers/scratch");
 
 const createSocket = () => {
@@ -107,5 +109,68 @@ describe("useHostSounds", () => {
 
     expect(playScratch).not.toHaveBeenCalled();
     expect(playApplause).not.toHaveBeenCalled();
+  });
+
+  describe("with the gong", () => {
+    // An earlier test takes the audio away.
+    beforeEach(() => getAudioContext.mockReset());
+
+    it("rings it once when the answer timer ends, whoever buzzed", () => {
+      const { rerender } = renderHook(() =>
+        useHostSounds(socket, { selfUuid: "host", gong: true }),
+      );
+      rerender();
+
+      socket.receive("challengeTimedOut", "player-2");
+      expect(playGong).toHaveBeenCalledTimes(1);
+
+      socket.receive("challengeTimedOut", "host");
+      expect(playGong).toHaveBeenCalledTimes(2);
+    });
+
+    it("only rings it where the game asks for it", () => {
+      const { result } = renderHook(() => useHostSounds(socket));
+
+      result.current.unlock();
+      socket.receive("lockChallenge", "player-2");
+      socket.receive("challengeTimedOut", "player-2");
+
+      expect(loadGong).not.toHaveBeenCalled();
+      expect(playGong).not.toHaveBeenCalled();
+    });
+
+    it("loads it with the unlock, and again at a buzz should the page have been reloaded", () => {
+      const { result } = renderHook(() =>
+        useHostSounds(socket, { gong: true }),
+      );
+
+      result.current.unlock();
+      expect(loadGong).toHaveBeenCalledTimes(1);
+
+      socket.receive("lockChallenge", "player-2");
+      expect(loadGong).toHaveBeenCalledTimes(2);
+    });
+
+    it.each(["challengeResult", "challengerRelease", "countdownStarted"])(
+      "fades it out on %s, under the applause or the music",
+      (event) => {
+        renderHook(() => useHostSounds(socket, { gong: true }));
+
+        socket.receive(event, { score: 0 });
+
+        expect(stopGong).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("goes silent once the page is left", () => {
+      const { unmount } = renderHook(() =>
+        useHostSounds(socket, { gong: true }),
+      );
+      unmount();
+      expect(stopGong).toHaveBeenCalledTimes(1);
+
+      socket.receive("challengeTimedOut", "player-2");
+      expect(playGong).not.toHaveBeenCalled();
+    });
   });
 });

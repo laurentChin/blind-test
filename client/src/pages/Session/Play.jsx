@@ -240,9 +240,12 @@ const Play = ({
       // everyone else too (the server keeps currentChallenger set through this
       // window) until challengerRelease confirms the round is actually over —
       // otherwise a bystander could buzz in and steal the round out from under
-      // the player who's still mid-reveal.
+      // the player who's still mid-reveal. Their record turns over onto the
+      // cover; on every other screen, the waves of the gong come out from
+      // under it, while the host's device plays the gong.
       if (mode === "everybodyPlays") {
         if (timedOutPlayerUuid === player.uuid) setIsRevealed(true);
+        else vinyle.current?.gong();
         return;
       }
 
