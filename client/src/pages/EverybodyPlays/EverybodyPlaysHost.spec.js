@@ -64,9 +64,22 @@ jest.mock("@pages/EverybodyPlays/ConfigureEverybodyPlaysSession", () => ({
 }));
 
 jest.mock("@pages/Session/Play", () => ({
+  SUSPENSE_SECONDS: 2,
   /* eslint-disable react/prop-types */
-  Play: ({ player, isActive, onSkipTrack, onTogglePlay, onLeave, onBuzz }) => (
-    <div data-testid="mock-play" data-active={isActive}>
+  Play: ({
+    player,
+    isActive,
+    canReplay,
+    onSkipTrack,
+    onTogglePlay,
+    onLeave,
+    onBuzz,
+  }) => (
+    <div
+      data-testid="mock-play"
+      data-active={isActive}
+      data-can-replay={canReplay}
+    >
       {player.uuid}
       <button data-testid="mock-skip" onClick={onSkipTrack} />
       <button data-testid="mock-toggle" onClick={onTogglePlay} />
@@ -243,59 +256,131 @@ describe("<EverybodyPlaysHost />", () => {
   const countdowns = () =>
     socketEmit.mock.calls.filter(([event]) => event === "startCountdown");
 
-  it("should count down before moving to the next track", async () => {
-    const nextTrack = jest.fn();
-    const pause = jest.fn();
-    const resume = jest.fn();
+  const emitted = (name) =>
+    socketEmit.mock.calls.filter(([event]) => event === name);
+
+  // What the server answers to revealAnswer.
+  const revealNoWinner = () =>
+    receive("noWinnerReveal", {
+      track: { name: "Track 1" },
+      suspense: { seconds: 2, elapsed: 0 },
+    });
+
+  const launchPlaying = async (player = {}) => {
     let onState;
-    const { getByTestId } = launch({
-      getPlayer: jest.fn().mockReturnValue({ nextTrack, pause, resume }),
+    const controls = {
+      nextTrack: jest.fn(),
+      pause: jest.fn(),
+      resume: jest.fn(),
+      ...player,
+    };
+    const rendered = launch({
+      getPlayer: jest.fn().mockReturnValue(controls),
       setPlayerStateChangeCb: jest.fn((cb) => {
         onState = cb;
       }),
     });
-    await startGame(getByTestId);
+    await startGame(rendered.getByTestId);
     act(() => onState(playing("Track 1")));
-    pause.mockClear();
+    Object.values(controls).forEach((mock) => mock.mockClear());
 
+    return { ...rendered, ...controls, onState: (state) => onState(state) };
+  };
+
+  it("should reveal the answer of a track nobody found, then count down before the next one", async () => {
+    const { getByTestId, nextTrack, pause } = await launchPlaying();
+
+    fireEvent.click(getByTestId("mock-skip"));
+
+    expect(pause).toHaveBeenCalledTimes(1);
+    expect(emitted("revealAnswer")).toHaveLength(1);
+    expect(countdowns()).toHaveLength(1);
+
+    revealNoWinner();
+    // Pressed again during "Et c’était…": the answer is not missed.
+    fireEvent.click(getByTestId("mock-skip"));
+    expect(countdowns()).toHaveLength(1);
+
+    await act(() => jest.advanceTimersByTimeAsync(2000));
     fireEvent.click(getByTestId("mock-skip"));
     // A second press while counting down starts nothing.
     fireEvent.click(getByTestId("mock-skip"));
 
-    expect(pause).toHaveBeenCalledTimes(1);
     expect(nextTrack).not.toHaveBeenCalled();
     expect(countdowns()).toHaveLength(2);
     expect(countdowns()[1][1]).toMatchObject({ seconds: 3, kind: "next" });
 
     await countDown();
-    act(() => onState(playing("Track 2")));
 
     expect(nextTrack).toHaveBeenCalledTimes(1);
+    expect(emitted("revealAnswer")).toHaveLength(1);
+  });
+
+  it("should count down at once on skip once someone found the track", async () => {
+    const { getByTestId } = await launchPlaying();
+
+    receive("challengeResult", { score: 1, winner: { uuid: "player-2" } });
+    fireEvent.click(getByTestId("mock-skip"));
+
+    expect(emitted("revealAnswer")).toHaveLength(0);
     expect(countdowns()).toHaveLength(2);
   });
 
-  it("should count down too when a track runs into the next one", async () => {
-    const pause = jest.fn();
-    const resume = jest.fn();
-    let onState;
-    const { getByTestId } = launch({
-      getPlayer: jest.fn().mockReturnValue({ pause, resume }),
-      setPlayerStateChangeCb: jest.fn((cb) => {
-        onState = cb;
-      }),
-    });
-    await startGame(getByTestId);
-    act(() => onState(playing("Track 1")));
-    resume.mockClear();
+  it("should stop the music when everyone answered wrong", async () => {
+    const { pause } = await launchPlaying();
+
+    revealNoWinner();
+
+    expect(pause).toHaveBeenCalled();
+  });
+
+  it("should reveal the answer when a track runs into the next one, keeping the next one from the players", async () => {
+    const { getByTestId, onState, pause, resume, nextTrack } =
+      await launchPlaying();
+    const announced = () => emitted("trackReady").map(([, data]) => data.track.name);
 
     act(() => onState(playing("Track 2")));
 
     expect(pause).toHaveBeenCalled();
+    expect(emitted("revealAnswer")).toHaveLength(1);
+    expect(countdowns()).toHaveLength(1);
+    expect(announced()).toEqual(["Track 1"]);
+    // Track 1 can't be played again: the player is on Track 2.
+    expect(getByTestId("mock-play").dataset.canReplay).toBe("false");
+
+    revealNoWinner();
+    await act(() => jest.advanceTimersByTimeAsync(2000));
+    fireEvent.click(getByTestId("mock-skip"));
+    await countDown();
+
+    expect(announced()).toEqual(["Track 1", "Track 2"]);
+    expect(nextTrack).not.toHaveBeenCalled();
+    expect(resume).toHaveBeenCalled();
+    expect(getByTestId("mock-play").dataset.canReplay).toBe("true");
+  });
+
+  it("should count down as before when a track someone found runs into the next one", async () => {
+    const { onState, resume } = await launchPlaying();
+    receive("challengeResult", { score: 1, winner: { uuid: "player-2" } });
+
+    act(() => onState(playing("Track 2")));
+
+    expect(emitted("revealAnswer")).toHaveLength(0);
     expect(countdowns()[1][1]).toMatchObject({ kind: "next" });
 
     await countDown();
 
     expect(resume).toHaveBeenCalled();
+  });
+
+  it("should reveal the answer when the last track ends with nobody having found it", async () => {
+    const { onState } = await launchPlaying();
+
+    act(() => onState({ ...playing("Track 1"), paused: true, ended: true }));
+    act(() => onState({ ...playing("Track 1"), paused: true, ended: true }));
+
+    expect(emitted("revealAnswer")).toHaveLength(1);
+    expect(countdowns()).toHaveLength(1);
   });
 
   it("should toggle playback from the game screen", async () => {

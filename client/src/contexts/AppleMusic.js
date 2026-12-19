@@ -356,8 +356,14 @@ function buildPlayerState(music) {
   const currentTrack = music.nowPlayingItem;
   const nextTrack = music.queue?.nextPlayableItem;
 
+  const states = window.MusicKit?.PlaybackStates ?? {};
+
   return {
     paused: !music.isPlaying,
+    // The track ran to its end, or the queue did after the last one.
+    ended: [states.ended, states.completed]
+      .filter((state) => state !== undefined)
+      .includes(music.playbackState),
     track_window: {
       current_track: currentTrack
         ? {

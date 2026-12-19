@@ -15,7 +15,7 @@ import { WaitingRoom } from "@pages/EverybodyPlays/WaitingRoom";
 import { SettingsHint } from "@pages/EverybodyPlays/SettingsHint";
 import { SettingsPanel } from "@pages/EverybodyPlays/SettingsPanel";
 import { buildPlaylist } from "@pages/EverybodyPlays/buildPlaylist";
-import { Play } from "@pages/Session/Play";
+import { Play, SUSPENSE_SECONDS } from "@pages/Session/Play";
 import { useToast } from "@components/Toast/Toast";
 
 import "@pages/EverybodyPlays/EverybodyPlaysHost.css";
@@ -47,6 +47,20 @@ function withThemeNames(playing, tracks) {
 const SESSION_UUID = v4();
 // The countdown shown before the first track, and between two tracks.
 const COUNTDOWN_SECONDS = 3;
+
+// What every player is told of a track.
+const announcedTrack = (playing, tracks) => {
+  const track = withThemeNames(playing, tracks);
+
+  return {
+    name: track.name,
+    artists: (track.artists || [])
+      .map((artist) => artist.name)
+      .join(", ")
+      .trim(),
+    image: track.album?.images?.[0]?.url,
+  };
+};
 
 let socket = io(process.env.REACT_APP_SOCKET_URI);
 
@@ -101,6 +115,31 @@ const EverybodyPlaysHost = () => {
   const isCountingDownRef = useRef(false);
   // Set once the track about to change has been counted down already.
   const isTrackExpectedRef = useRef(false);
+  // The answer of the current track is on every screen: { winner, readyAt },
+  // `readyAt` being when "Et c’était…" is over. Null while the round is on.
+  const revealRef = useRef(null);
+  // The track the player moved on to on its own, kept from the players until
+  // its countdown. The revealed one can't be played again meanwhile.
+  const pendingTrackRef = useRef(null);
+  const [hasPendingTrack, setHasPendingTrack] = useState(false);
+
+  const holdTrack = (track) => {
+    pendingTrackRef.current = track;
+    setHasPendingTrack(!!track);
+  };
+
+  const announceTrack = (track) =>
+    socket.emit("trackReady", { sessionUuid: SESSION_UUID, track });
+
+  // Nobody found the track: every screen shows "Et c’était…", then the answer.
+  // The server answers with noWinnerReveal.
+  const revealAnswer = () => {
+    revealRef.current = {
+      winner: false,
+      readyAt: Date.now() + SUSPENSE_SECONDS * 1000,
+    };
+    socket.emit("revealAnswer", { sessionUuid: SESSION_UUID });
+  };
 
   // Shows the countdown on every screen, and resolves once it is over.
   const runCountdown = (kind) => {
@@ -121,11 +160,32 @@ const EverybodyPlaysHost = () => {
 
   useEffect(() => () => clearTimeout(countdownTimeout.current), []);
 
+  // In two steps when nobody has found the track: the answer first, then the
+  // next track. A press during "Et c’était…" is ignored, so that the answer
+  // is not missed.
   const skipTrack = async () => {
     if (isCountingDownRef.current) return;
 
+    const reveal = revealRef.current;
+    if (!reveal) {
+      musicProvider.getPlayer().pause?.();
+      revealAnswer();
+      return;
+    }
+    if (Date.now() < reveal.readyAt) return;
+
     musicProvider.getPlayer().pause?.();
     await runCountdown("next");
+
+    // The player is on it already: only the players were not told yet.
+    const pending = pendingTrackRef.current;
+    if (pending) {
+      holdTrack(null);
+      announceTrack(pending);
+      musicProvider.getPlayer().resume?.();
+      return;
+    }
+
     isTrackExpectedRef.current = true;
     await musicProvider.getPlayer().nextTrack?.();
     musicProvider.getPlayer().resume?.();
@@ -231,32 +291,40 @@ const EverybodyPlaysHost = () => {
       if (!hasSessionStartRef.current) return;
 
       const playing = state.track_window?.current_track;
-      if (playing && playing.name && playing.name !== lastTrackName) {
-        // The previous track ran to its end: the next one waits for its
-        // countdown too.
-        if (
-          lastTrackName &&
+      const hasChanged =
+        playing && playing.name && playing.name !== lastTrackName;
+      // The track ran to its end on its own: the player moved on to the next
+      // one, or stopped after the last.
+      const hasEnded = hasChanged
+        ? !!lastTrackName &&
           !isTrackExpectedRef.current &&
           !isCountingDownRef.current
-        ) {
-          musicProvider.getPlayer().pause?.();
-          runCountdown("next").then(() => musicProvider.getPlayer().resume?.());
-        }
-        isTrackExpectedRef.current = false;
-        lastTrackName = playing.name;
-        const track = withThemeNames(playing, tracksRef.current);
-        socket.emit("trackReady", {
-          sessionUuid: SESSION_UUID,
-          track: {
-            name: track.name,
-            artists: (track.artists || [])
-              .map((artist) => artist.name)
-              .join(", ")
-              .trim(),
-            image: track.album?.images?.[0]?.url,
-          },
-        });
+        : state.ended && !isCountingDownRef.current;
+
+      if (hasEnded && revealRef.current?.winner) {
+        // Someone found it: the next track comes as it always has. After the
+        // last one, the final ranking is on already.
+        if (!hasChanged) return;
+        musicProvider.getPlayer().pause?.();
+        runCountdown("next").then(() => musicProvider.getPlayer().resume?.());
+      } else if (hasEnded) {
+        // Nobody did: the answer first, and the next track kept from the
+        // players until the host skips.
+        musicProvider.getPlayer().pause?.();
+        if (!revealRef.current) revealAnswer();
       }
+
+      if (!hasChanged) return;
+
+      isTrackExpectedRef.current = false;
+      lastTrackName = playing.name;
+      const track = announcedTrack(playing, tracksRef.current);
+
+      if (hasEnded && !revealRef.current?.winner) {
+        holdTrack(track);
+        return;
+      }
+      announceTrack(track);
     });
 
     // The player instance is the one that must stop the music as soon as
@@ -277,7 +345,30 @@ const EverybodyPlaysHost = () => {
     };
     socket.on("trackReady", countPlayed);
 
+    // The round is over once the answer is on every screen, and starts over
+    // with the countdown of the next track.
+    const onWinner = () => {
+      revealRef.current = { winner: true, readyAt: 0 };
+    };
+    const onNoWinner = ({ suspense }) => {
+      musicProvider.getPlayer().pause?.();
+      revealRef.current = {
+        winner: false,
+        readyAt:
+          Date.now() + (suspense.seconds - (suspense.elapsed ?? 0)) * 1000,
+      };
+    };
+    const onRoundStart = () => {
+      revealRef.current = null;
+    };
+    socket.on("challengeResult", onWinner);
+    socket.on("noWinnerReveal", onNoWinner);
+    socket.on("countdownStarted", onRoundStart);
+
     return () => {
+      socket.off?.("challengeResult", onWinner);
+      socket.off?.("noWinnerReveal", onNoWinner);
+      socket.off?.("countdownStarted", onRoundStart);
       socket.off?.("challengersUpdate", setChallengers);
       socket.off?.("lockChallenge", pausePlayback);
       socket.off?.("challengerRelease", resumePlayback);
@@ -478,6 +569,7 @@ const EverybodyPlaysHost = () => {
             isActive={hasSessionStart}
             isPaused={isPaused}
             onTogglePlay={() => musicProvider.getPlayer().togglePlay()}
+            canReplay={!hasPendingTrack}
             onSkipTrack={skipTrack}
             onBuzz={scratch}
             joinUrl={joinUrl}

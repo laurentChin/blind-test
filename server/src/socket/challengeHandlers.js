@@ -8,8 +8,25 @@ import {
   clearChallenge as clearSessionChallenge,
   startNewChallenge as startSessionNewChallenge,
   startCountdown as startSessionCountdown,
+  isNobodyLeft,
+  revealWithoutWinner,
 } from "../challenges/challenge.js";
-import { SESSION_NOT_FOUND } from "../constants.js";
+import { GAME_MODE, SESSION_NOT_FOUND } from "../constants.js";
+
+// Ends the round of a track nobody found, on every screen: "Et c’était…", then
+// the answer. No challengerRelease here: the host's player would resume the
+// music, which stays off until the host plays it again.
+export function revealAnswerWithoutWinner(io, sessionUuid, session) {
+  if (!revealWithoutWinner(session)) return false;
+
+  clearTimeout(session.challengeTimeoutHandle);
+  io.to(sessionUuid).emit("noWinnerReveal", {
+    track: session.currentTrack,
+    suspense: { seconds: session.suspense.seconds, elapsed: 0 },
+  });
+
+  return true;
+}
 
 export function registerChallengeHandlers(io, socket, sessions, verboseOutput) {
   socket.on("challenge", ({ sessionUuid, playerUuid }, callback) => {
@@ -71,6 +88,10 @@ export function registerChallengeHandlers(io, socket, sessions, verboseOutput) {
 
     const challengerUuid = playerUuid ?? session.currentChallenger;
     if (!session.challengers.has(challengerUuid)) return;
+    // Too late: the round ended with nobody having found the track.
+    if (session.mode === GAME_MODE.EVERYBODY_PLAYS && session.roundRevealed) {
+      return;
+    }
 
     clearTimeout(session.challengeTimeoutHandle);
     const challenger = applyScore(session, challengerUuid, score);
@@ -122,8 +143,22 @@ export function registerChallengeHandlers(io, socket, sessions, verboseOutput) {
     }
 
     const session = sessions.get(sessionUuid);
+    if (!session) return;
+
     clearTimeout(session.challengeTimeoutHandle);
     markSessionWrongAnswer(session, playerUuid);
+
+    // That was the last player who could still find it.
+    if (isNobodyLeft(session)) {
+      revealAnswerWithoutWinner(io, sessionUuid, session);
+
+      if (verboseOutput) {
+        logger.notice(
+          `noWinnerReveal event has been emitted to session ${sessionUuid} (everyone answered wrong)`
+        );
+      }
+      return;
+    }
 
     io.to(sessionUuid).emit(
       "challengerRelease",
@@ -133,6 +168,23 @@ export function registerChallengeHandlers(io, socket, sessions, verboseOutput) {
     if (verboseOutput) {
       logger.notice(
         `challengerRelease event has been emitted to session ${sessionUuid} (wrong answer)`
+      );
+    }
+  });
+
+  // Sent by the host's screen, which drives the music: the host skipped a track
+  // nobody found yet, or it ran to its end. everybodyPlays only.
+  socket.on("revealAnswer", ({ sessionUuid }) => {
+    if (verboseOutput) {
+      logger.info(`revealAnswer event received for session ${sessionUuid}`);
+    }
+
+    const session = sessions.get(sessionUuid);
+    if (!session) return;
+
+    if (revealAnswerWithoutWinner(io, sessionUuid, session) && verboseOutput) {
+      logger.notice(
+        `noWinnerReveal event has been emitted to session ${sessionUuid}`
       );
     }
   });

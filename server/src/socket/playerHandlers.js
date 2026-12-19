@@ -7,6 +7,8 @@ import {
   takenAvatars,
 } from "../players/players.js";
 import { SESSION_NOT_FOUND } from "../constants.js";
+import { isNobodyLeft } from "../challenges/challenge.js";
+import { revealAnswerWithoutWinner } from "./challengeHandlers.js";
 
 export function registerPlayerHandlers(io, socket, sessions, verboseOutput) {
   socket.on("join", ({ sessionUuid, player }, callback) => {
@@ -94,6 +96,12 @@ export function registerPlayerHandlers(io, socket, sessions, verboseOutput) {
         Array.from(session.challengers.values())
       );
       io.to(sessionUuid).emit("takenAvatarsUpdate", takenAvatars(session));
+
+      // Everyone still in the game has answered wrong: nobody is left to
+      // find the track.
+      if (isNobodyLeft(session)) {
+        revealAnswerWithoutWinner(io, sessionUuid, session);
+      }
     }
 
     // Acked even when there was nothing left to remove (session already
