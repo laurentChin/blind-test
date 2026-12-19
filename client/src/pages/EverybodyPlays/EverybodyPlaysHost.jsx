@@ -105,11 +105,29 @@ const EverybodyPlaysHost = () => {
   const hasSessionStartRef = useRef(false);
   const [isPaused, setIsPaused] = useState(true);
   const { run } = useAsyncAction();
-  const { unlock: unlockSounds, scratch } = useHostSounds(socket, {
+  const {
+    unlock: unlockSounds,
+    scratch,
+    booingLeft,
+    stopBooing,
+  } = useHostSounds(socket, {
     selfUuid: selfPlayer?.uuid,
     applause: true,
     gong: true,
+    booing: true,
   });
+  // After a wrong answer, the music waits for the end of the booing. Shown as
+  // playing meanwhile, so that the host can keep it paused.
+  const resumeTimeout = useRef(null);
+  const [isResumeAwaited, setIsResumeAwaited] = useState(false);
+
+  const cancelResume = () => {
+    clearTimeout(resumeTimeout.current);
+    resumeTimeout.current = null;
+    setIsResumeAwaited(false);
+  };
+
+  useEffect(() => () => clearTimeout(resumeTimeout.current), []);
   const countdownTimeout = useRef();
   // Set while a countdown runs, so a second "skip" does not start another.
   const isCountingDownRef = useRef(false);
@@ -165,6 +183,9 @@ const EverybodyPlaysHost = () => {
   // is not missed.
   const skipTrack = async () => {
     if (isCountingDownRef.current) return;
+
+    cancelResume();
+    stopBooing();
 
     const reveal = revealRef.current;
     if (!reveal) {
@@ -224,6 +245,7 @@ const EverybodyPlaysHost = () => {
     enabled: !!identity,
     needsConfirm: hasSessionStart || hasOtherPlayers,
     onCancel: () => {
+      cancelResume();
       musicProvider.getPlayer()?.pause?.();
       socket.emit("closeSession", { sessionUuid: SESSION_UUID });
     },
@@ -332,9 +354,26 @@ const EverybodyPlaysHost = () => {
     // Playback stays paused through the timeout and the answer-reveal
     // screen, resuming only once the challenger submits (Fake news / Title
     // or Artist / Jackpot) — server emits challengerRelease for all three,
-    // whether or not that submission also advances the track.
-    const pausePlayback = () => musicProvider.getPlayer().pause?.();
-    const resumePlayback = () => musicProvider.getPlayer().resume?.();
+    // whether or not that submission also advances the track. After a wrong
+    // answer (wrongAnswer comes first), the booing is heard before the music.
+    const pausePlayback = () => {
+      cancelResume();
+      musicProvider.getPlayer().pause?.();
+    };
+    const resumePlayback = () => {
+      cancelResume();
+      const wait = booingLeft();
+      if (!wait) {
+        musicProvider.getPlayer().resume?.();
+        return;
+      }
+      setIsResumeAwaited(true);
+      resumeTimeout.current = setTimeout(() => {
+        resumeTimeout.current = null;
+        setIsResumeAwaited(false);
+        musicProvider.getPlayer().resume?.();
+      }, wait);
+    };
     socket.on("lockChallenge", pausePlayback);
     socket.on("challengerRelease", resumePlayback);
     // Keeps the "Skip" button's last-track check (below) accurate as the
@@ -351,6 +390,7 @@ const EverybodyPlaysHost = () => {
       revealRef.current = { winner: true, readyAt: 0 };
     };
     const onNoWinner = ({ suspense }) => {
+      cancelResume();
       musicProvider.getPlayer().pause?.();
       revealRef.current = {
         winner: false,
@@ -359,6 +399,7 @@ const EverybodyPlaysHost = () => {
       };
     };
     const onRoundStart = () => {
+      cancelResume();
       revealRef.current = null;
     };
     socket.on("challengeResult", onWinner);
@@ -463,6 +504,7 @@ const EverybodyPlaysHost = () => {
 
   const closeSession = () => {
     clearTimeout(countdownTimeout.current);
+    cancelResume();
     musicProvider.getPlayer().pause?.();
     socket.emit("closeSession", { sessionUuid: SESSION_UUID });
     navigate("/");
@@ -567,8 +609,13 @@ const EverybodyPlaysHost = () => {
             playedCount={playedCount}
             isHost
             isActive={hasSessionStart}
-            isPaused={isPaused}
-            onTogglePlay={() => musicProvider.getPlayer().togglePlay()}
+            isPaused={isPaused && !isResumeAwaited}
+            onTogglePlay={() =>
+              // Paused during the booing: the music stays off after it.
+              resumeTimeout.current
+                ? cancelResume()
+                : musicProvider.getPlayer().togglePlay()
+            }
             canReplay={!hasPendingTrack}
             onSkipTrack={skipTrack}
             onBuzz={scratch}

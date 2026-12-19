@@ -10,10 +10,12 @@ import { EverybodyPlaysHost } from "@pages/EverybodyPlays/EverybodyPlaysHost";
 import { getSelectedProvider, useMusicProvider } from "@contexts/MusicProvider";
 import getAudioContext from "@design-system/Vinyle/audioContext";
 import playApplause from "@helpers/applause";
+import { booingLeft, playBooing, stopBooing } from "@helpers/booing";
 import playScratch from "@helpers/scratch";
 
 jest.mock("@design-system/Vinyle/audioContext");
 jest.mock("@helpers/applause");
+jest.mock("@helpers/booing");
 jest.mock("@helpers/scratch");
 
 // uuid ships ESM-only in node_modules, which Jest's default transform
@@ -70,6 +72,7 @@ jest.mock("@pages/Session/Play", () => ({
     player,
     isActive,
     canReplay,
+    isPaused,
     onSkipTrack,
     onTogglePlay,
     onLeave,
@@ -79,6 +82,7 @@ jest.mock("@pages/Session/Play", () => ({
       data-testid="mock-play"
       data-active={isActive}
       data-can-replay={canReplay}
+      data-paused={isPaused}
     >
       {player.uuid}
       <button data-testid="mock-skip" onClick={onSkipTrack} />
@@ -393,6 +397,98 @@ describe("<EverybodyPlaysHost />", () => {
     fireEvent.click(getByTestId("mock-toggle"));
 
     expect(togglePlay).toHaveBeenCalled();
+  });
+
+  describe("after a wrong answer", () => {
+    // A player buzzed, which paused the music, then pressed "Rien": what the
+    // server sends then.
+    const answerWrong = ({ onState }) => {
+      act(() => onState({ ...playing("Track 1"), paused: true }));
+      receive("wrongAnswer", "player-2");
+      receive("challengerRelease", []);
+    };
+
+    beforeEach(() => {
+      // The page of the test before is only left after the mocks are cleared.
+      jest.clearAllMocks();
+      booingLeft.mockReturnValue(2100);
+    });
+
+    it("boos the player, then starts the music again once the booing is over", async () => {
+      const game = await launchPlaying();
+      const { getByTestId, resume } = game;
+
+      answerWrong(game);
+
+      expect(playBooing).toHaveBeenCalledTimes(1);
+      expect(resume).not.toHaveBeenCalled();
+      // The music is on its way: the host can still keep it paused.
+      expect(getByTestId("mock-play").dataset.paused).toBe("false");
+
+      await act(() => jest.advanceTimersByTimeAsync(2100));
+      expect(resume).toHaveBeenCalledTimes(1);
+    });
+
+    it("starts the music again at once when the booing could not play", async () => {
+      booingLeft.mockReturnValue(0);
+      const game = await launchPlaying();
+
+      answerWrong(game);
+      const { resume } = game;
+
+      expect(resume).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops the booing and keeps the music off when another player buzzes", async () => {
+      const game = await launchPlaying();
+      const { resume } = game;
+
+      answerWrong(game);
+      receive("lockChallenge", "player-3");
+      await act(() => jest.advanceTimersByTimeAsync(3000));
+
+      expect(stopBooing).toHaveBeenCalled();
+      expect(resume).not.toHaveBeenCalled();
+    });
+
+    it("keeps the music paused after the booing when the host pauses it", async () => {
+      const game = await launchPlaying({ togglePlay: jest.fn() });
+      const { getByTestId, resume, togglePlay } = game;
+
+      answerWrong(game);
+      expect(getByTestId("mock-play").dataset.paused).toBe("false");
+      fireEvent.click(getByTestId("mock-toggle"));
+      await act(() => jest.advanceTimersByTimeAsync(3000));
+
+      expect(togglePlay).not.toHaveBeenCalled();
+      expect(resume).not.toHaveBeenCalled();
+      expect(getByTestId("mock-play").dataset.paused).toBe("true");
+    });
+
+    it("stops the booing when the host skips the track", async () => {
+      const game = await launchPlaying();
+      const { getByTestId, resume } = game;
+
+      answerWrong(game);
+      fireEvent.click(getByTestId("mock-skip"));
+      await act(() => jest.advanceTimersByTimeAsync(3000));
+
+      expect(stopBooing).toHaveBeenCalled();
+      expect(resume).not.toHaveBeenCalled();
+      expect(emitted("revealAnswer")).toHaveLength(1);
+    });
+
+    it("boos the last player too, and keeps the music off for the answer", async () => {
+      const { resume } = await launchPlaying();
+
+      receive("wrongAnswer", "player-2");
+      revealNoWinner();
+      await act(() => jest.advanceTimersByTimeAsync(3000));
+
+      expect(playBooing).toHaveBeenCalledTimes(1);
+      expect(stopBooing).not.toHaveBeenCalled();
+      expect(resume).not.toHaveBeenCalled();
+    });
   });
 
   it("should start the player with the tracks picked during configuration, not a saved playlist, and start playing immediately", async () => {

@@ -148,6 +148,10 @@ export function registerChallengeHandlers(io, socket, sessions, verboseOutput) {
     clearTimeout(session.challengeTimeoutHandle);
     markSessionWrongAnswer(session, playerUuid);
 
+    // Before anything else, so that the host's device can boo the player and
+    // keep the music back until the booing is over.
+    io.to(sessionUuid).emit("wrongAnswer", playerUuid);
+
     // That was the last player who could still find it.
     if (isNobodyLeft(session)) {
       revealAnswerWithoutWinner(io, sessionUuid, session);
