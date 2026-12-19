@@ -269,10 +269,70 @@
   list-style-position: inside;
 }
 
+/* Desktop (Figma: the desktop game screens): the record on the left, the texts
+   on the right, each column centred on the other. Only the places change, not
+   the order of the markup, so reading and keyboard stay as on mobile. The
+   record spans the four middle rows, so it does not move when the right
+   column changes; the empty rows above and below centre that column. */
 @media (width >= 1024px) {
   .game-main {
-    max-inline-size: 600px;
+    display: grid;
+    /* The record's zone and the texts' as in the mockups; the room left over
+       goes after them, the top and bottom rows spanning it too. */
+    grid-template-columns: minmax(0, 477px) minmax(0, 402px) 1fr;
+    /* The controls keep their row on the screens without them: the record
+       stays in place from one screen to the next. */
+    grid-template-rows: auto 1fr auto auto 1fr calc(
+        var(--size-56) + var(--gap-sm)
+      );
+    grid-template-areas:
+      "infos infos infos"
+      "record . ."
+      "record titles ."
+      "record text ."
+      "record . ."
+      "controls controls controls";
+    gap: 0;
+    max-inline-size: calc(
+      var(--layout-max-width) + var(--padding-screen-x-desktop) * 2
+    );
     padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop);
+  }
+
+  .game-infos {
+    grid-area: infos;
+    margin-block-end: var(--gap-sm);
+  }
+
+  .game-main > [aria-live] {
+    grid-area: titles;
+  }
+
+  .game-titles {
+    min-block-size: 0;
+  }
+
+  .game-buzzer {
+    grid-area: record;
+    align-self: center;
+    justify-self: center;
+  }
+
+  .game-hint {
+    grid-area: text;
+    margin-block-start: var(--gap-sm);
+  }
+
+  .game-answer {
+    grid-area: text;
+    justify-self: center;
+    max-inline-size: 340px;
+    margin-block-start: var(--gap-xl);
+  }
+
+  .game-controls {
+    grid-area: controls;
+    align-self: end;
   }
 
   .game-title {
