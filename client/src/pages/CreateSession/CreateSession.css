@@ -14,8 +14,8 @@
   inline-size: 100px;
 }
 
-/* Stretched rather than centred: the provider grid fills its row with as
-   many tiles as fit, so it needs the full width to lay them side by side. */
+/* Stretched rather than centred: the provider grid lays its cards side by
+   side as long as the width lets it, so it needs the full width. */
 .create-session-step {
   display: flex;
   flex-direction: column;
@@ -24,14 +24,12 @@
   inline-size: 100%;
 }
 
-.create-session-step > .provider-grid {
-  justify-content: center;
-}
-
 .create-session-heading {
   margin: 0;
   font: var(--font-heading-xl-mobile);
   color: var(--color-text-on-dark);
+  /* "Quel sera / ton rôle ?" rather than a "?" left on a line of its own. */
+  text-wrap: balance;
 }
 
 /* The heading and its subtitle, closer to each other than to the rest. */
@@ -51,6 +49,25 @@
 @media (width >= 1024px) {
   .create-session-heading {
     font: var(--font-heading-xl-desktop);
+  }
+}
+
+/* Below 1024px, the mockups' screen margins rather than the padding of
+   `main`: 24px on each side, as on the other setup screens. The source step
+   stays centred in the height (it shows the app logo, which the mockup
+   doesn't); the role step starts at the top, 32px under the top bar. */
+@media (width < 1024px) {
+  .App main:has(> .CreateSession) {
+    padding: 0;
+  }
+
+  .CreateSession {
+    padding-inline: var(--padding-screen-x-mobile);
+  }
+
+  .App main > .CreateSession[data-step="role"] {
+    justify-content: flex-start;
+    padding-block: var(--padding-screen-y-mobile);
   }
 }
 

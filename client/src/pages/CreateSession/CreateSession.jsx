@@ -69,7 +69,10 @@ const CreateSession = () => {
   useTopBarShown(isRoleStep);
 
   return (
-    <div className="CreateSession screen-centered">
+    <div
+      className="CreateSession screen-centered"
+      data-step={isRoleStep ? "role" : "provider"}
+    >
       {/* Where the splash screen's logo lands (see SetupScreen.css). The role
           step has the top bar's logo instead. */}
       {!isRoleStep && (

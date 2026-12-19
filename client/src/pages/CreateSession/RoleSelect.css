@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--gap-lg);
+  gap: var(--gap-md);
 }
 
 .role-select > .card-game-selection {
@@ -42,6 +42,7 @@
   .role-select {
     flex-direction: row;
     justify-content: center;
+    gap: var(--gap-lg);
   }
 
   .role-select-separator {

@@ -1,16 +1,30 @@
-/* The music sources, side by side. The cards take the width of their column:
-   188px is the mockup's, and a narrow screen shrinks them before wrapping.
-   `auto-fit` folds the empty columns away, so the row stays centred. */
+/* The music sources, two per row as in the mockup, each card at most its
+   188px. A narrow screen shrinks them, down to 140px: the room "Apple Music"
+   needs on one line (135px), since a name on two lines breaks the card.
+   Below that, the cards go one under the other.
+
+   `auto-fit` counts its columns with their 140px minimum (the `1fr` maximum
+   is not a length), and the grid is never wider than two 188px cards. */
 
 .provider-grid {
+  --provider-grid-gap: var(--gap-grid-mobile);
+
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 188px));
-  justify-content: center;
-  gap: var(--gap-grid-mobile);
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: var(--provider-grid-gap);
+  inline-size: 100%;
+  max-inline-size: calc(188px * 2 + var(--provider-grid-gap));
+  margin-inline: auto;
+}
+
+/* Alone on its row, a card keeps its 188px rather than the whole width. */
+.provider-grid > * {
+  max-inline-size: 188px;
+  justify-self: center;
 }
 
 @media (width >= 1024px) {
   .provider-grid {
-    gap: var(--gap-grid-desktop);
+    --provider-grid-gap: var(--gap-grid-desktop);
   }
 }
