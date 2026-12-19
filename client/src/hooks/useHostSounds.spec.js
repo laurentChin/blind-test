@@ -3,11 +3,13 @@ import { renderHook } from "@testing-library/react";
 import getAudioContext from "@design-system/Vinyle/audioContext";
 import { useHostSounds } from "@/hooks/useHostSounds";
 import playApplause from "@helpers/applause";
+import { loadBooing, playBooing, stopBooing } from "@helpers/booing";
 import { loadGong, playGong, stopGong } from "@helpers/gong";
 import playScratch from "@helpers/scratch";
 
 jest.mock("@design-system/Vinyle/audioContext");
 jest.mock("@helpers/applause");
+jest.mock("@helpers/booing");
 jest.mock("@helpers/gong");
 jest.mock("@helpers/scratch");
 
@@ -151,8 +153,13 @@ describe("useHostSounds", () => {
       expect(loadGong).toHaveBeenCalledTimes(2);
     });
 
-    it.each(["challengeResult", "challengerRelease", "countdownStarted"])(
-      "fades it out on %s, under the applause or the music",
+    it.each([
+      "challengeResult",
+      "wrongAnswer",
+      "challengerRelease",
+      "countdownStarted",
+    ])(
+      "fades it out on %s, under the applause, the booing or the music",
       (event) => {
         renderHook(() => useHostSounds(socket, { gong: true }));
 
@@ -171,6 +178,68 @@ describe("useHostSounds", () => {
 
       socket.receive("challengeTimedOut", "player-2");
       expect(playGong).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("with the booing", () => {
+    beforeEach(() => getAudioContext.mockReset());
+
+    it("boos once whoever found nothing, however often the page renders", () => {
+      const { rerender } = renderHook(() =>
+        useHostSounds(socket, { selfUuid: "host", booing: true }),
+      );
+      rerender();
+
+      socket.receive("wrongAnswer", "player-2");
+      expect(playBooing).toHaveBeenCalledTimes(1);
+
+      socket.receive("wrongAnswer", "host");
+      expect(playBooing).toHaveBeenCalledTimes(2);
+    });
+
+    it("only boos where the game asks for it", () => {
+      const { result } = renderHook(() => useHostSounds(socket));
+
+      result.current.unlock();
+      socket.receive("lockChallenge", "player-2");
+      socket.receive("wrongAnswer", "player-2");
+
+      expect(loadBooing).not.toHaveBeenCalled();
+      expect(playBooing).not.toHaveBeenCalled();
+    });
+
+    it("loads it with the unlock, and again at a buzz should the page have been reloaded", () => {
+      const { result } = renderHook(() =>
+        useHostSounds(socket, { booing: true }),
+      );
+
+      result.current.unlock();
+      expect(loadBooing).toHaveBeenCalledTimes(1);
+
+      socket.receive("lockChallenge", "player-2");
+      expect(loadBooing).toHaveBeenCalledTimes(2);
+    });
+
+    it.each(["lockChallenge", "countdownStarted"])(
+      "stops it on %s",
+      (event) => {
+        renderHook(() => useHostSounds(socket, { booing: true }));
+
+        socket.receive(event, "player-3");
+
+        expect(stopBooing).toHaveBeenCalledTimes(1);
+      },
+    );
+
+    it("goes silent once the page is left", () => {
+      const { unmount } = renderHook(() =>
+        useHostSounds(socket, { booing: true }),
+      );
+      unmount();
+      expect(stopBooing).toHaveBeenCalledTimes(1);
+
+      socket.receive("wrongAnswer", "player-2");
+      expect(playBooing).not.toHaveBeenCalled();
     });
   });
 });
