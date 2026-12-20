@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 
 import getAudioContext from "@design-system/Vinyle/audioContext";
 import { useHostSounds } from "@/hooks/useHostSounds";
-import playApplause from "@helpers/applause";
+import playApplause, { loadApplause } from "@helpers/applause";
 import { loadBooing, playBooing, stopBooing } from "@helpers/booing";
 import { loadGong, playGong, stopGong } from "@helpers/gong";
 import playScratch from "@helpers/scratch";
@@ -85,6 +85,27 @@ describe("useHostSounds", () => {
     socket.receive("challengeResult", { score: 1 });
 
     expect(playApplause).not.toHaveBeenCalled();
+  });
+
+  it("loads the applause with the unlock, and again at a buzz should the page have been reloaded", () => {
+    const { result } = renderHook(() =>
+      useHostSounds(socket, { applause: true }),
+    );
+
+    result.current.unlock();
+    expect(loadApplause).toHaveBeenCalledTimes(1);
+
+    socket.receive("lockChallenge", "player-2");
+    expect(loadApplause).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not load the applause where the game does not celebrate its answers", () => {
+    const { result } = renderHook(() => useHostSounds(socket));
+
+    result.current.unlock();
+    socket.receive("lockChallenge", "player-2");
+
+    expect(loadApplause).not.toHaveBeenCalled();
   });
 
   it("unlocks the sound on request, even where there is none to be had", () => {
