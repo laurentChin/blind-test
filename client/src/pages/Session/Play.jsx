@@ -135,6 +135,8 @@ const Play = ({
   const [victory, setVictory] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const vinyle = useRef();
+  const gameScreen = useRef();
+  const titles = useRef();
   const finalScoreDialog = useRef();
   const countdownId = useRef(0);
   // Read by the countdown, which names the track coming when it starts: the
@@ -333,6 +335,22 @@ const Play = ({
     };
   }, [socket]);
 
+  // A title on several lines takes room from the record in a low window: the
+  // stylesheet needs its height to size it.
+  useEffect(() => {
+    if (!window.ResizeObserver) return undefined;
+
+    const observer = new ResizeObserver(() =>
+      gameScreen.current.style.setProperty(
+        "--game-titles-height",
+        `${titles.current.offsetHeight}px`,
+      ),
+    );
+    observer.observe(titles.current);
+
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!suspense) return undefined;
 
@@ -491,6 +509,7 @@ const Play = ({
 
   return (
     <div
+      ref={gameScreen}
       className="game-screen"
       data-screen={screen}
       data-active={isActive || undefined}
@@ -509,69 +528,79 @@ const Play = ({
       </div>
       <h1 className="visually-hidden">Partie en cours</h1>
       <div className="game-main">
-        <p className="game-infos">
-          {songsTotal > 0 && (
-            <span data-testid="song-progress">
-              Titre {trackNumber}/{songsTotal}
-            </span>
-          )}
-          {rank && <span>Classement : {ordinal(rank)}</span>}
-        </p>
-
-        {/* The live region stays, for each new screen to be announced. */}
-        <div aria-live="polite" data-testid="game-titles">
-          <div
-            key={screen}
-            className="game-titles game-enter"
-            data-testid={isAnswerShown ? "revealed-track" : undefined}
-          >
-            {isAnswerShown ? (
-              <>
-                <h2 className="game-title">{title}</h2>
-                {subtitle && <p className="game-subtitle">{subtitle}</p>}
-              </>
-            ) : (
-              <h2 className="game-title">{copy.title}</h2>
+        {/* What scrolls in a window too low for the game: the actions stay
+            under it. */}
+        <div className="game-scroll">
+          <p className="game-infos">
+            {songsTotal > 0 && (
+              <span data-testid="song-progress">
+                Titre {trackNumber}/{songsTotal}
+              </span>
             )}
+            {rank && <span>Classement : {ordinal(rank)}</span>}
+          </p>
+
+          {/* The live region stays, for each new screen to be announced. */}
+          <div ref={titles} aria-live="polite" data-testid="game-titles">
+            <div
+              key={screen}
+              className="game-titles game-enter"
+              data-testid={isAnswerShown ? "revealed-track" : undefined}
+            >
+              {isAnswerShown ? (
+                <>
+                  <h2 className="game-title">{title}</h2>
+                  {subtitle && <p className="game-subtitle">{subtitle}</p>}
+                </>
+              ) : (
+                <h2 className="game-title">{copy.title}</h2>
+              )}
+            </div>
           </div>
+
+          {/* Nothing around the record may move or fade: its circles blend into
+              the backdrop. */}
+          <button
+            type="button"
+            className="game-buzzer"
+            data-testid="challenge-button"
+            aria-label="Scratcher le vinyle pour répondre"
+            disabled={screen !== "listening"}
+            onClick={buzzIn}
+          >
+            <Vinyle
+              ref={vinyle}
+              type={vinyleType}
+              playing={screen === "listening" && isSongPlaying}
+              countdown={
+                countdown
+                  ? {
+                      seconds: countdown.seconds,
+                      elapsed: countdown.elapsed,
+                      id: `countdown-${countdown.id}`,
+                    }
+                  : { seconds: timerSeconds, id: `lock-${lockCount}` }
+              }
+              countdownEnd={
+                screen === "buzz" && mode === "everybodyPlays"
+                  ? "reveal"
+                  : undefined
+              }
+              onCountdownEnd={
+                countdown ? () => setCountdown(null) : undefined
+              }
+              coverSrc={currentTrack?.image}
+            />
+          </button>
+
+          {screen !== "answer" && (
+            <p key={screen} className="game-hint game-enter">
+              {copy?.hint}
+            </p>
+          )}
         </div>
 
-        {/* Nothing around the record may move or fade: its circles blend into
-            the backdrop. */}
-        <button
-          type="button"
-          className="game-buzzer"
-          data-testid="challenge-button"
-          aria-label="Scratcher le vinyle pour répondre"
-          disabled={screen !== "listening"}
-          onClick={buzzIn}
-        >
-          <Vinyle
-            ref={vinyle}
-            type={vinyleType}
-            playing={screen === "listening" && isSongPlaying}
-            countdown={
-              countdown
-                ? {
-                    seconds: countdown.seconds,
-                    elapsed: countdown.elapsed,
-                    id: `countdown-${countdown.id}`,
-                  }
-                : { seconds: timerSeconds, id: `lock-${lockCount}` }
-            }
-            countdownEnd={
-              screen === "buzz" && mode === "everybodyPlays"
-                ? "reveal"
-                : undefined
-            }
-            onCountdownEnd={
-              countdown ? () => setCountdown(null) : undefined
-            }
-            coverSrc={currentTrack?.image}
-          />
-        </button>
-
-        {screen === "answer" ? (
+        {screen === "answer" && (
           <div
             className="game-answer"
             role="group"
@@ -611,10 +640,6 @@ const Play = ({
               </Button>
             )}
           </div>
-        ) : (
-          <p key={screen} className="game-hint game-enter">
-            {copy?.hint}
-          </p>
         )}
 
         {hasControls && (
