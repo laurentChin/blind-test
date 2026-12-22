@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
 import getAudioContext from "@design-system/Vinyle/audioContext";
-import playApplause from "@helpers/applause";
+import playApplause, { loadApplause } from "@helpers/applause";
 import {
   booingLeft,
   loadBooing,
@@ -20,9 +20,9 @@ import playScratch from "@helpers/scratch";
  *
  * Call `unlock` from the press that starts the game: browsers refuse any sound
  * before one, and these are caused by other players. It also loads the gong,
- * so that it starts exactly at 0, and the booing. Call `scratch` when
- * the host buzzes (`selfUuid`), so their own is heard without waiting for the
- * server.
+ * so that it starts exactly at 0, the applause and the booing. Call `scratch`
+ * when the host buzzes (`selfUuid`), so their own is heard without waiting for
+ * the server.
  *
  * `booingLeft` tells how long the booing still lasts, so that the music waits
  * for it; `stopBooing` cuts it short.
@@ -50,6 +50,13 @@ const useHostSounds = (
       () => socket.off?.("lockChallenge", onBuzz),
       () => socket.off?.("challengeResult", onResult),
     ];
+
+    if (applause) {
+      // Loaded at the latest by a buzz, should the page have been reloaded.
+      const onApplauseBuzz = () => loadApplause();
+      socket.on("lockChallenge", onApplauseBuzz);
+      stopListening.push(() => socket.off?.("lockChallenge", onApplauseBuzz));
+    }
 
     if (booing) {
       // Loaded at the latest by a buzz, should the page have been reloaded.
@@ -99,9 +106,10 @@ const useHostSounds = (
       // The game goes on without its sounds.
       return;
     }
+    if (applause) loadApplause();
     if (gong) loadGong();
     if (booing) loadBooing();
-  }, [gong, booing]);
+  }, [applause, gong, booing]);
 
   return { unlock, scratch: playScratch, booingLeft, stopBooing };
 };
