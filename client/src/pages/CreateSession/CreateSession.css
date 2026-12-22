@@ -4,14 +4,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--gap-xl);
-  padding-block: var(--padding-screen-centered);
+  gap: var(--gap-xl-elastic);
+  padding-block: var(--padding-screen-centered-elastic);
   text-align: center;
 }
 
-/* The mockup's 100px. A logo sets no size of its own: its host does. */
+/* The mockup's 100px, down to 64px in a low window, as the images of the
+   other screens (sizes.css). A logo sets no size of its own: its host does. */
 .create-session-logo {
-  inline-size: 100px;
+  inline-size: calc(var(--size-64) + var(--elastic-size-room) * 36 / 160);
 }
 
 /* Stretched rather than centred: the provider grid lays its cards side by
@@ -20,7 +21,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--gap-xl);
+  gap: var(--gap-xl-elastic);
   inline-size: 100%;
 }
 
@@ -67,7 +68,7 @@
 
   .App main > .CreateSession[data-step="role"] {
     justify-content: flex-start;
-    padding-block: var(--padding-screen-y-mobile);
+    padding-block: var(--padding-screen-y-mobile-elastic);
   }
 }
 

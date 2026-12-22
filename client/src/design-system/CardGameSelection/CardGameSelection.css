@@ -25,8 +25,17 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: var(--size-130);
-  block-size: var(--size-130);
+  /* 130px, down to 90px in a low window (sizes.css), on every screen that
+     shows the card. */
+  inline-size: var(--elastic-size-130-90);
+  block-size: var(--elastic-size-130-90);
+}
+
+/* The image fills the room the card gives it, whatever size it has of its
+   own. */
+.card-game-selection-image > * {
+  inline-size: 100%;
+  block-size: 100%;
 }
 
 /* Figma's `Card/Text content`, which no other component uses. */

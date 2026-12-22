@@ -9,8 +9,8 @@ import "@design-system/AvatarGrid/AvatarGrid.css";
  * then the "+" button as the last cell.
  *
  * It fills the width of its parent, and the number of columns follows that
- * width — the fewest that keep the cells between the 64px and 90px steps of the
- * size scale — so there is no size or column prop: the stylesheet does it with
+ * width and the size of the avatars — 90px, down to 64px in a low window — so
+ * there is no size or column prop: the stylesheet does it with
  * container queries.
  *
  * `children` are the `AvatarSelectable` of the grid. They share a `name`, which

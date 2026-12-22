@@ -82,6 +82,16 @@
      name wraps; the logo area takes that extra height so the label band stays
      against the bottom edge. */
   flex-grow: 1;
+  /* In a low window the logo shrinks, and the area around it with it: no
+     higher than the logo in the proportion of the widest card, 90px in 188px.
+     The area of a card at full size is square under that height, so nothing
+     changes there. */
+  max-block-size: calc(var(--elastic-size-90-64) * 188 / 90);
+}
+
+/* 90px, down to 64px in a low window (sizes.css). */
+.card-music-selection .logo-music-provider {
+  --logo-music-provider-size: var(--elastic-size-90-64);
 }
 
 .card-music-selection-label {

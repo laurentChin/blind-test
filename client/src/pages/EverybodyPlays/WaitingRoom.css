@@ -8,7 +8,8 @@
 }
 
 .waiting-room-header {
-  padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile) 0;
+  padding: var(--padding-screen-y-mobile-elastic) var(--padding-screen-x-mobile)
+    0;
   text-align: start;
 }
 
@@ -31,12 +32,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--gap-md);
-  padding: var(--padding-lg) var(--padding-screen-x-mobile);
+  gap: var(--gap-md-elastic);
+  padding: var(--padding-lg-elastic) var(--padding-screen-x-mobile);
 }
 
+/* As wide as the screen allows, up to the button's own maximum, and centred
+   under the code: stretched, it would stay on the left once it reaches it. */
 .waiting-room-invite .button {
-  align-self: stretch;
+  inline-size: 100%;
 }
 
 .waiting-room-codes {
@@ -62,7 +65,7 @@
   flex: 1;
   flex-direction: column;
   gap: var(--gap-sm);
-  padding: var(--padding-lg);
+  padding: var(--padding-lg-elastic) var(--padding-lg);
   background-color: var(--color-background-surface);
   color: var(--color-text-on-light);
   text-align: start;
@@ -121,7 +124,7 @@
     box-sizing: border-box;
     inline-size: min(848px, 100% - var(--padding-screen-x-desktop) * 2);
     margin-inline: auto;
-    padding-block: var(--padding-screen-y-desktop) var(--gap-xl);
+    padding-block: var(--padding-screen-y-desktop-elastic) var(--gap-xl-elastic);
   }
 
   .waiting-room-header {
@@ -138,7 +141,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 388px);
     align-items: start;
     gap: var(--gap-xl);
-    padding-block-start: var(--gap-xl);
+    padding-block-start: var(--gap-xl-elastic);
   }
 
   .waiting-room-invite {
@@ -146,7 +149,6 @@
   }
 
   .waiting-room-invite .button {
-    align-self: center;
     inline-size: min(322px, 100%);
   }
 
