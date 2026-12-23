@@ -39,6 +39,44 @@ describe("<Play />", () => {
     jest.clearAllMocks();
   });
 
+  it("should tell the stylesheet how tall the titles are, for the record to give a long one room", () => {
+    let resize;
+    const disconnect = jest.fn();
+    window.ResizeObserver = jest.fn((callback) => {
+      resize = callback;
+      return { observe: jest.fn(), disconnect };
+    });
+
+    const { container, getByTestId, unmount } = render(
+      <Play
+        sessionUuid="session-12345"
+        player={{
+          uuid: "player-12345",
+          name: "bob",
+          avatar: "losange-rose",
+        }}
+        socket={mockSocket}
+        onLeave={jest.fn}
+        challengers={[]}
+      />
+    );
+
+    Object.defineProperty(getByTestId("game-titles"), "offsetHeight", {
+      value: 150,
+    });
+    act(() => resize());
+
+    expect(
+      container
+        .querySelector(".game-screen")
+        .style.getPropertyValue("--game-titles-height")
+    ).toBe("150px");
+
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    delete window.ResizeObserver;
+  });
+
   it("should give the player who buzzed their countdown, and stop the buzzer", async () => {
     const { getByTestId } = render(
       <Play

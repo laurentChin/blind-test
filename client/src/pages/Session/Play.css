@@ -4,12 +4,19 @@
    and nothing between it and the record may transform, fade or isolate: only
    the texts and the buttons beside the record animate. */
 
-/* The screen takes all the room under the top bar, whatever wraps it. */
+/* The screen takes all the room under the top bar, whatever wraps it, and no
+   more: in a low window, it is its content that gives way (see "Low windows" in
+   the design system's README). */
+.App:has(.game-screen[data-active]) {
+  block-size: 100dvh;
+}
+
 .App:has(.game-screen[data-active]) > .App-footer {
   display: none;
 }
 
 .App main:has(.game-screen[data-active]) {
+  min-block-size: 0;
   display: flex;
   flex-direction: column;
   max-width: none;
@@ -20,6 +27,7 @@
     .game-screen[data-active]
   ) {
   flex: 1;
+  min-block-size: 0;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -29,9 +37,15 @@
 }
 
 .game-screen {
+  /* All that the record shares a low window with, the spaces at their floor:
+     the top bar, the infos, a title of two lines and the answer buttons. */
+  --game-record-room: 400px;
+  --game-titles-room: 72px;
+
   position: relative;
   isolation: isolate;
   flex: 1;
+  min-block-size: 0;
   display: flex;
   flex-direction: column;
   inline-size: 100%;
@@ -119,15 +133,43 @@
 .game-main {
   position: relative;
   flex: 1;
+  min-block-size: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--gap-xl);
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: 480px;
   margin-inline: auto;
-  padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile);
+  padding: var(--padding-screen-y-mobile-elastic)
+    var(--padding-screen-x-mobile);
+}
+
+/* No transform, opacity nor containment here: it holds the record. As wide as
+   the screen, not to cut the record's circles. */
+.game-scroll {
+  flex: 1;
+  min-block-size: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-xl-elastic);
+  margin-inline: calc(var(--padding-screen-x-mobile) * -1);
+  padding-inline: var(--padding-screen-x-mobile);
+  overflow: hidden auto;
+  /* The texts rise into place from under their spot, which would flash a bar. */
+  scrollbar-width: none;
+}
+
+.game-scroll > * {
+  flex-shrink: 0;
+}
+
+/* The space above the actions is partly inside, for the record's halo. */
+.game-scroll:not(:last-child) {
+  padding-block-end: var(--padding-lg);
+  margin-block-end: calc(var(--gap-xl-elastic) - var(--padding-lg));
 }
 
 .game-main :is(h2, p) {
@@ -151,7 +193,12 @@
   align-items: center;
   justify-content: center;
   gap: var(--gap-xs);
-  min-block-size: 120px;
+  /* A space like the others, giving way in a low window, down to two lines: the
+     record does not move between a title of one line and one of two. */
+  min-block-size: max(
+    var(--game-titles-room),
+    var(--space-elastic-room) * 120 / 152
+  );
   overflow-wrap: anywhere;
 }
 
@@ -193,13 +240,25 @@
   outline-offset: 4px;
 }
 
-/* Small screens keep the whole game in view. */
+/* The last to give way in a low window, once the spaces are at their floor:
+   the same size from one screen to the next, unless a long title needs room. */
 .game-buzzer .vinyle {
-  --vinyle-size: clamp(200px, 36dvh, 272px);
+  --vinyle-size: clamp(
+    180px,
+    100dvh - var(--game-record-room) -
+      max(0px, var(--game-titles-height, 0px) - var(--game-titles-room)),
+    272px
+  );
+}
+
+/* Nothing plays while the player scores: the hidden circles would only give the
+   screen room to scroll into. */
+.game-screen[data-screen="answer"] .vinyle-beats {
+  display: none;
 }
 
 .game-hint {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -217,12 +276,11 @@
 }
 
 .game-answer {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--gap-md);
+  gap: var(--gap-md-elastic);
   inline-size: 100%;
 }
 
@@ -233,7 +291,7 @@
 .game-answer-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap-md);
+  gap: var(--gap-md-elastic) var(--gap-md);
   inline-size: 100%;
 }
 
@@ -296,7 +354,13 @@
     max-inline-size: calc(
       var(--layout-max-width) + var(--padding-screen-x-desktop) * 2
     );
-    padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop);
+    padding: var(--padding-screen-y-desktop-elastic)
+      var(--padding-screen-x-desktop);
+  }
+
+  /* The two columns place the parts themselves. */
+  .game-scroll {
+    display: contents;
   }
 
   .game-infos {
@@ -304,7 +368,7 @@
     margin-block-end: var(--gap-sm);
   }
 
-  .game-main > [aria-live] {
+  .game-main [aria-live] {
     grid-area: titles;
   }
 
@@ -318,7 +382,8 @@
     justify-self: center;
   }
 
-  .game-hint {
+  /* Heavier than the reset of the paragraphs' margins, which it must beat. */
+  .game-main .game-hint {
     grid-area: text;
     margin-block-start: var(--gap-sm);
   }
@@ -327,7 +392,12 @@
     grid-area: text;
     justify-self: center;
     max-inline-size: 340px;
+    gap: var(--gap-md);
     margin-block-start: var(--gap-xl);
+  }
+
+  .game-answer-row {
+    gap: var(--gap-md);
   }
 
   .game-controls {
@@ -339,8 +409,101 @@
     font: var(--font-heading-lg-desktop);
   }
 
+  /* Beside the texts, only the infos and the controls share its height. */
   .game-buzzer .vinyle {
-    --vinyle-size: clamp(220px, 40dvh, 326px);
+    --vinyle-size: clamp(180px, 100dvh - 200px, 326px);
+  }
+}
+
+/* The width comes before the record: in a window too low for one column but
+   wide enough for two, as a phone held sideways, the record goes on the left,
+   the texts and every action on the right. As on desktop, the texts keep their
+   spaces and their block is centred on the record; the infos sit above the
+   record, and the controls under the texts. The title is what scrolls, if
+   anything must. */
+@media (700px <= width < 1024px) and (height < 672px),
+  (width >= 560px) and (height <= 500px) {
+  .game-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 340px);
+    /* Equal rows above and below the texts, until the controls need more. */
+    grid-template-rows: minmax(0, 1fr) minmax(0, auto) auto 1fr;
+    grid-template-areas: none;
+    justify-content: center;
+    gap: 0 var(--gap-xl);
+    max-inline-size: none;
+    padding: var(--padding-screen-y-mobile-elastic)
+      var(--padding-screen-x-mobile);
+  }
+
+  .game-scroll {
+    display: contents;
+  }
+
+  .game-infos {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    gap: var(--gap-md);
+    margin: 0;
+  }
+
+  .game-buzzer {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: center;
+    justify-self: center;
+  }
+
+  .game-main [aria-live] {
+    grid-column: 2;
+    grid-row: 2;
+    /* The row's height, not its content's, for a long title to scroll. */
+    align-self: stretch;
+    min-block-size: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+
+  .game-titles {
+    min-block-size: 0;
+  }
+
+  .game-main .game-hint {
+    grid-column: 2;
+    grid-row: 3;
+    margin: var(--gap-sm) 0 0;
+  }
+
+  .game-answer {
+    grid-column: 2;
+    grid-row: 3;
+    gap: var(--gap-md-elastic);
+    max-inline-size: none;
+    margin: var(--gap-md-elastic) 0 0;
+  }
+
+  .game-answer-row {
+    gap: var(--gap-md-elastic) var(--gap-md);
+  }
+
+  .game-controls {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: end;
+  }
+
+  /* Short enough, centred, to stay clear of the infos above it. */
+  .game-buzzer .vinyle {
+    --vinyle-size: clamp(180px, 100dvh - 150px, 272px);
+  }
+}
+
+/* The desktop record keeps its own size there too, for it not to jump as the
+   window passes 500px. */
+@media (width >= 1024px) and (height <= 500px) {
+  .game-buzzer .vinyle {
+    --vinyle-size: clamp(180px, 100dvh - 200px, 326px);
   }
 }
 
