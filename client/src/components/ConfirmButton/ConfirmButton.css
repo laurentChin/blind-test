@@ -26,6 +26,8 @@
   inset: 0;
   inline-size: 100%;
   block-size: var(--cube-depth);
+  /* In a place wider than the button's maximum width, it sits in the middle. */
+  margin-inline: auto;
   backface-visibility: hidden;
 }
 
