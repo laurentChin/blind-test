@@ -273,6 +273,9 @@ of that component.
 | CardThemeSelection        | `Card/Theme selection`          | vertical, horizontal × selected | ✅     |
 | CardThemeSelectionSeeMore | `Card/Theme selection see more` | selected                        | ✅     |
 
+The horizontal `CardThemeSelection` is between 240px and 340px wide, or as wide as a parent narrower
+than 240px. As for `FormField`, the limits belong to the component.
+
 ### Navigation
 
 | Component        | Figma name           | Variants / states        | Status |

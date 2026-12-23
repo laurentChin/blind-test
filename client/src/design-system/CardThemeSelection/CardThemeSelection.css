@@ -1,8 +1,9 @@
 /* Card/Theme selection.
 
    A theme image and its title on a white surface. Figma draws the vertical node
-   160 × 204 and the horizontal one 340 × 88: the parent gives the card its
-   width.
+   160 × 204 and the horizontal one 340 × 88. The parent gives the card its
+   width; the horizontal one keeps it between 240px, under which a long title
+   breaks inside its words, and the 340px of the node.
 
    Hover, pressed and focus are states of the button, so they live here as
    pseudo-classes; `selected` arrives as aria-pressed. */
@@ -30,8 +31,13 @@
 }
 
 .card-theme-selection[data-layout="horizontal"] {
+  --card-theme-selection-min-width: 240px;
+  --card-theme-selection-max-width: 340px;
+
   gap: var(--gap-md);
   padding: var(--padding-sm);
+  min-inline-size: min(100%, var(--card-theme-selection-min-width));
+  max-inline-size: var(--card-theme-selection-max-width);
 }
 
 /* The image of the vertical card: 130px, down to 90px in a low window

@@ -25,7 +25,7 @@ const LAYOUTS = Object.keys(IMAGE_SIZES);
  * `action` is written at the end of the horizontal card only. It is part of the
  * button's name, not a control of its own.
  *
- * The card takes the width it is given.
+ * The card takes the width it is given; the horizontal one between 240 and 340px.
  */
 const CardThemeSelection = ({
   theme,
