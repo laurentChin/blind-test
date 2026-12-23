@@ -67,3 +67,50 @@
   --gap-grid-mobile: var(--space-12);
   --gap-grid-desktop: var(--space-16);
 }
+
+/* Elastic — the screen-level spaces that follow the height of the window.
+
+   When the window is too low for a screen, its vertical spaces give way first,
+   before anything else does (see "Low windows" in the README). Each token goes
+   from its full value, at 832px high and above — the height of the desktop
+   mockup, so both mockups keep their spaces — down to its floor, at 680px high
+   and below, in a straight line between the two, so it shrinks and grows back
+   with no jump. The floor is 16px between two blocks, 12px inside a block.
+
+   `--space-elastic-room` is how far the window is into that range, from 0px to
+   152px (832 − 680). Each token adds its share of it to its floor: the numbers
+   in its formula are its two values' difference, then the range. No media
+   query: `dvh` does it, and follows the browser's bars on a phone. */
+
+:root {
+  --space-elastic-room: clamp(0px, 100dvh - 680px, 152px);
+
+  /* Between two blocks: 16px at the least. */
+  /* Between the blocks of a screen (`gap-xl`). */
+  --gap-xl-elastic: calc(
+    var(--space-16) + var(--space-elastic-room) * 16 / 152
+  );
+  /* Top / bottom of the content (`padding-screen-y-*`). */
+  --padding-screen-y-mobile-elastic: calc(
+    var(--space-16) + var(--space-elastic-room) * 16 / 152
+  );
+  --padding-screen-y-desktop-elastic: calc(
+    var(--space-16) + var(--space-elastic-room) * 32 / 152
+  );
+  /* Top of centered screens (`padding-screen-centered`). */
+  --padding-screen-centered-elastic: calc(
+    var(--space-16) + var(--space-elastic-room) * 32 / 152
+  );
+
+  /* Inside a block: 12px at the least. */
+  /* Elements of a white card, footer buttons (`gap-lg`). */
+  --gap-lg-elastic: calc(
+    var(--space-12) + var(--space-elastic-room) * 12 / 152
+  );
+  /* Image to text, cards of a list, avatar grid (`gap-md`). */
+  --gap-md-elastic: calc(var(--space-12) + var(--space-elastic-room) * 4 / 152);
+  /* Surfaces: white card, footer (`padding-lg`). */
+  --padding-lg-elastic: calc(
+    var(--space-12) + var(--space-elastic-room) * 12 / 152
+  );
+}

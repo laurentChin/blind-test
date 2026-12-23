@@ -74,11 +74,14 @@ describe("AvatarGrid stylesheet", () => {
     expect(css).toMatch(/\.avatar-grid\s*{\s*container-type:\s*inline-size/);
   });
 
-  it("fills its width with equal columns, gap-md apart both ways", () => {
-    expect(css).toMatch(
-      /grid-template-columns:\s*repeat\(var\(--avatar-grid-columns\), 1fr\)/,
+  it("fills its width with the columns below, or more once the avatars shrink", () => {
+    expect(css.replace(/\s+/g, " ")).toContain(
+      "repeat( auto-fill, minmax( min( (100% - var(--gap-md) * (var(--avatar-grid-columns) - 1)) / var(--avatar-grid-columns) - 0.5px, var(--elastic-size-90-64) ), 1fr ) )",
     );
-    expect(css).toMatch(/gap:\s*var\(--gap-md\)/);
+  });
+
+  it("only brings the rows closer in a low window, not the columns", () => {
+    expect(css).toMatch(/gap:\s*var\(--gap-md-elastic\) var\(--gap-md\)/);
   });
 
   it("starts with 4 columns", () => {

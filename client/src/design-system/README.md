@@ -72,7 +72,8 @@ Four rules hold the system together:
 - **`padding` inside, `gap` between.** There is no margin token: the parent owns the space.
 
 A component has one version, the same on mobile and desktop; a bigger one is a size of its own
-(`--size-64` / `--size-90`), not a breakpoint. Only the tokens suffixed `-mobile` /
+(`--size-64` / `--size-90`), not a breakpoint. The one change it makes with the window is to give way
+in a low one, through the elastic tokens (see [Low windows](#low-windows)). Only the tokens suffixed `-mobile` /
 `-desktop` depend on the screen, and the component picks between them in its own media query — the
 token files hold no media query at all:
 
@@ -148,6 +149,33 @@ Everything in [`CLAUDE.md`](../../../CLAUDE.md) applies; the points that matter 
 - Each component ships with a `.spec.js` covering its states and its accessible API.
 - Each component ships with a `.figma.tsx` so Figma links the design node to the real code (see
   below).
+
+## Low windows
+
+A screen follows the height of the window as well as its width. When the window is too low for
+everything to show, the screen gives way in this order, and only goes to the next step if the one
+before is not enough:
+
+1. **Vertical spaces first.** They shrink with the height of the window, down to **16px** between two
+   blocks and **12px** inside a block, and grow back the same way up to the spaces of the mockups,
+   with no jump. A screen takes the `*-elastic` tokens of [`spacing.css`](tokens/spacing.css) in
+   place of the fixed ones: full from 832px high, at their floor from 680px down.
+2. **Then the width.** If there is room, elements go side by side rather than under each other.
+3. **Then the images.** They shrink down to the step below them on the size scale, also gradually:
+   the `--elastic-size-*` tokens of [`sizes.css`](tokens/sizes.css), full from 680px high, at their
+   floor from 520px down. The elastic size belongs to the component that owns the image
+   (`CardMusicSelection`, `CardGameSelection`, `CardThemeSelection`, `AvatarGrid`), so every screen
+   showing it gets it. A size an image must keep stays fixed, such as a QR code that phones scan.
+4. **Then the content scrolls**, but never the actions.
+
+**The actions at the bottom of the screen are always visible**, whatever the height of the window:
+they stay at the bottom (`SetupStep` keeps its footer there), and only what is above them scrolls.
+
+Screens that hold a list (themes, avatars, settings, ranking, players) are made to scroll: their
+list does not have to fit in the window, and steps 1 to 3 do not try to make it fit. Their main
+button still stays at the bottom.
+
+Texts and buttons never shrink, so they stay readable and easy to press.
 
 ## Storybook
 

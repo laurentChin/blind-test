@@ -6,7 +6,9 @@
    binds both inline and block size, or it distorts; a button binds its height only.
 
    A component does not change with the screen: a bigger one is a size of its own
-   (avatar M / L, picked through the component's own prop), not a breakpoint. */
+   (avatar M / L, picked through the component's own prop), not a breakpoint. The
+   one exception is a low window, where an image gives way: the elastic sizes
+   below. */
 
 :root {
   --size-20: 20px; /* small icon beside a caption: the caption's line height, thumb of the switch */
@@ -19,4 +21,28 @@
   --size-130: 130px; /* role card images, theme grid image */
   --size-180: 180px; /* large theme image: waiting room, desktop settings */
   --layout-max-width: 900px; /* max width of the screen content */
+}
+
+/* Elastic sizes — an image that shrinks with the height of the window, once the
+   elastic spaces (spacing.css) are at their floor: from its full size at 680px
+   high and above, down to the step below it at 520px high and below, in a
+   straight line. A component takes one for the images it owns, so every screen
+   showing it gets the same; the app logo, sized by its host, takes the room
+   below in its screen. Texts and buttons never shrink.
+
+   `--elastic-size-room` is how far the window is into that range, from 0px to
+   160px (680 − 520); the numbers in a formula are its two steps' difference,
+   then the range. */
+
+:root {
+  --elastic-size-room: clamp(0px, 100dvh - 520px, 160px);
+
+  /* Role card and theme card images: 130px down to 90px. */
+  --elastic-size-130-90: calc(
+    var(--size-90) + var(--elastic-size-room) * 40 / 160
+  );
+  /* Music provider logos, avatars of the grid: 90px down to 64px. */
+  --elastic-size-90-64: calc(
+    var(--size-64) + var(--elastic-size-room) * 26 / 160
+  );
 }

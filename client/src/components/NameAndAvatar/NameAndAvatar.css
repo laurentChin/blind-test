@@ -4,8 +4,8 @@
 .name-and-avatar-intro {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-xl);
-  padding: var(--padding-screen-y-mobile) var(--padding-screen-x-mobile);
+  gap: var(--gap-xl-elastic);
+  padding: var(--padding-screen-y-mobile-elastic) var(--padding-screen-x-mobile);
   color: var(--color-text-on-dark);
 }
 
@@ -40,8 +40,8 @@
   display: flex;
   flex-direction: column;
   flex: 1 0 auto;
-  gap: var(--gap-lg);
-  padding: var(--padding-lg);
+  gap: var(--gap-lg-elastic);
+  padding: var(--padding-lg-elastic) var(--padding-lg);
   background-color: var(--color-background-surface);
   color: var(--color-text-on-light);
 }
@@ -78,7 +78,9 @@
 
 /* Room under the avatar scrolled to, which the footer would cover. */
 .name-and-avatar .avatar-selectable input {
-  scroll-margin-block-end: calc(var(--size-64) + var(--padding-lg) * 3);
+  scroll-margin-block-end: calc(
+    var(--size-64) + var(--padding-lg-elastic) * 2 + var(--padding-lg)
+  );
 }
 
 /* The chosen avatar appears beside the name, and the "+" brings a new one into
@@ -97,7 +99,8 @@
 
 @media (width >= 1024px) {
   .name-and-avatar-intro {
-    padding: var(--padding-screen-y-desktop) var(--padding-screen-x-desktop);
+    padding: var(--padding-screen-y-desktop-elastic)
+      var(--padding-screen-x-desktop);
   }
 
   /* As high as its rows of avatars, not the rest of the screen, and as wide as

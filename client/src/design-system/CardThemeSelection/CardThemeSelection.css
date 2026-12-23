@@ -34,6 +34,15 @@
   padding: var(--padding-sm);
 }
 
+/* The image of the vertical card: 130px, down to 90px in a low window
+   (sizes.css), or in a card too narrow for it — three in a row on a small
+   screen — but never under 90px. The height follows the width. */
+.card-theme-selection[data-layout="vertical"] .image-theme {
+  inline-size: max(var(--size-90), min(100%, var(--elastic-size-130-90)));
+  block-size: auto;
+  aspect-ratio: 1;
+}
+
 .card-theme-selection-title {
   min-inline-size: 0;
   font: var(--font-heading-sm);

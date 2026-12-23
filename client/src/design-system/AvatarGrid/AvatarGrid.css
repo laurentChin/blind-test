@@ -9,6 +9,11 @@
    column is added as soon as the cells would pass 90px, which also keeps them
    above 64px. 4 columns on a phone (66 to 83px), 9 in the desktop card (80px).
 
+   In a low window the avatars shrink, from 90px down to 64px (sizes.css), and a
+   column is added each time one more fits: never fewer than above. The rows get
+   closer too, from 16px down to 12px (spacing.css). The gap between the columns
+   stays, or the avatars would grow to fill it.
+
    Container queries, not media queries: the grid answers to the width of the
    place it sits in, not to the screen. The query container is the root; the
    grid is inside it, since an element cannot be queried by itself. */
@@ -21,8 +26,25 @@
   --avatar-grid-columns: 4;
 
   display: grid;
-  grid-template-columns: repeat(var(--avatar-grid-columns), 1fr);
-  gap: var(--gap-md);
+  /* The width of a cell with the columns above, or the size of the avatars
+     once it is smaller. Half a pixel less, so that rounding never drops the
+     last column. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      min(
+        (100% - var(--gap-md) * (var(--avatar-grid-columns) - 1)) /
+          var(--avatar-grid-columns) - 0.5px,
+        var(--elastic-size-90-64)
+      ),
+      1fr
+    )
+  );
+  gap: var(--gap-md-elastic) var(--gap-md);
+}
+
+.avatar-grid .avatar-grid-cells > * {
+  max-inline-size: var(--elastic-size-90-64);
 }
 
 /* 106 × columns − 16, plus 1px: the width from which the columns before it
