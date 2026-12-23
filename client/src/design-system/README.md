@@ -256,8 +256,9 @@ of the asset in [`Icon/assets`](Icon/assets).
 | FormField     | `Form/Form field` | error × filled, empty | ✅     |
 | FormSwitch    | `Form/Switch`     | selected true, false  | ✅     |
 
-`FormField` fills its parent up to 340px, error bar included, like `Button`. The limit belongs to the
-component, so screens add no width rule of their own; one with a real need for another limit sets
+`FormField` fills its parent up to 340px, error bar included, like `Button`, and is at least 160px wide,
+or as wide as a narrower parent. The limits belong to the component, so screens add no width rule of
+their own; one with a real need for other limits sets `--form-field-min-width` or
 `--form-field-max-width`.
 
 ### Cards

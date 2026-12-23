@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import React from "react";
 import { render, fireEvent } from "@testing-library/react";
 
@@ -40,5 +42,15 @@ describe("<ThemePicker />", () => {
 
     expect(getByText("Alone")).toBeTruthy();
     expect(queryByText("Voir plus")).toBeNull();
+  });
+});
+
+describe("ThemePicker stylesheet", () => {
+  it("keeps the minimum width of the field for one's own theme", () => {
+    const [field] = fs
+      .readFileSync(path.join(__dirname, "ThemePicker.css"), "utf-8")
+      .match(/\.theme-picker-custom-field\s*{[^}]*}/);
+
+    expect(field).not.toMatch(/min-inline-size/);
   });
 });

@@ -151,6 +151,15 @@ describe("FormField stylesheet", () => {
     );
   });
 
+  it("is 160px wide at least, without overflowing a narrower place", () => {
+    expect(css).toMatch(
+      /\.form-field\s*\{[^}]*--form-field-min-width:\s*160px/,
+    );
+    expect(css).toMatch(
+      /\.form-field\s*\{[^}]*min-inline-size:\s*min\(100%,\s*var\(--form-field-min-width\)\)/,
+    );
+  });
+
   it("makes the error bar 30 tall, on feedback/error", () => {
     expect(css).toMatch(/block-size:\s*var\(--size-30\)/);
     expect(css).toMatch(/background-color:\s*var\(--color-feedback-error\)/);
