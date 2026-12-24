@@ -152,6 +152,22 @@ const css = fs.readFileSync(
 );
 
 describe("CardThemeSelection stylesheet", () => {
+  it("keeps the horizontal card between its two widths", () => {
+    const [horizontal] = css.match(
+      /\.card-theme-selection\[data-layout="horizontal"\]\s*{[^}]*}/,
+    );
+
+    expect(horizontal).toMatch(/--card-theme-selection-min-width:\s*240px;/);
+    expect(horizontal).toMatch(/--card-theme-selection-max-width:\s*340px;/);
+    // A parent narrower than the minimum wins: the card never overflows it.
+    expect(horizontal).toMatch(
+      /min-inline-size:\s*min\(100%,\s*var\(--card-theme-selection-min-width\)\);/,
+    );
+    expect(horizontal).toMatch(
+      /max-inline-size:\s*var\(--card-theme-selection-max-width\);/,
+    );
+  });
+
   it("shrinks evenly when pressed, and comes back without a spring", () => {
     expect(css).toMatch(
       /:active\s*{\s*scale:\s*var\(--motion-press-scale-large\);/,
