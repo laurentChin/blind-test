@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import React from "react";
 import {
   act,
@@ -81,5 +83,22 @@ describe("<ConfirmButton />", () => {
     fireEvent(confirm(), held);
 
     expect(held.defaultPrevented).toBe(true);
+  });
+});
+
+const stylesheet = (file) =>
+  fs.readFileSync(path.join(__dirname, file), "utf-8");
+
+describe("ConfirmButton stylesheet", () => {
+  it("centres its button where the place is wider than it", () => {
+    expect(stylesheet("ConfirmButton.css")).toMatch(
+      /\.confirm-button \.button\s*{[^}]*margin-inline:\s*auto;/,
+    );
+  });
+
+  it("keeps the width limits of the button in the settings drawer", () => {
+    expect(
+      stylesheet("../../pages/EverybodyPlays/SettingsPanel.css"),
+    ).not.toMatch(/--button-(min|max)-width/);
   });
 });

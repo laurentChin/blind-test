@@ -114,10 +114,6 @@
     gap: var(--gap-lg);
   }
 
-  .settings-panel .confirm-button .button {
-    --button-max-width: none;
-  }
-
   .EverybodyPlaysHost-room::after {
     content: "";
     position: fixed;
