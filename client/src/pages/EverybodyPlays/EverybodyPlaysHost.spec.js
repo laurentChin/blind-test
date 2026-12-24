@@ -12,11 +12,13 @@ import getAudioContext from "@design-system/Vinyle/audioContext";
 import playApplause from "@helpers/applause";
 import { booingLeft, playBooing, stopBooing } from "@helpers/booing";
 import playScratch from "@helpers/scratch";
+import { buildPlaylist } from "@pages/EverybodyPlays/buildPlaylist";
 
 jest.mock("@design-system/Vinyle/audioContext");
 jest.mock("@helpers/applause");
 jest.mock("@helpers/booing");
 jest.mock("@helpers/scratch");
+jest.mock("@pages/EverybodyPlays/buildPlaylist");
 
 // uuid ships ESM-only in node_modules, which Jest's default transform
 // ignores — EverybodyPlaysHost only uses v4() to mint a session id, which
@@ -711,6 +713,27 @@ describe("<EverybodyPlaysHost />", () => {
       "uri:track-1",
     ]);
     expect(queryByRole("heading", { name: "Inviter des joueurs" })).toBeNull();
+  });
+
+  it("should give the number of tracks after the theme, as saved in the settings", async () => {
+    buildPlaylist.mockResolvedValue({ tracks: [] });
+    let topBarAction;
+    const { getByText, getByTestId } = launch(
+      {},
+      (action) => (topBarAction = action),
+    );
+
+    expect(getByText("Thème : 80s hits - 10 titres")).toBeTruthy();
+
+    act(() => topBarAction.onClick());
+    fireEvent.change(getByTestId("setting-totalTracks-input"), {
+      target: { value: "12" },
+    });
+    await act(async () => {
+      await topBarAction.onClick();
+    });
+
+    expect(getByText("Thème : 80s hits - 12 titres")).toBeTruthy();
   });
 
   it("should only warn before cancelling once someone else has joined", () => {

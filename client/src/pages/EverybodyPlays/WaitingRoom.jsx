@@ -21,6 +21,7 @@ import "@pages/EverybodyPlays/WaitingRoom.css";
 const WaitingRoom = ({
   joinUrl,
   theme,
+  totalTracks,
   players,
   selfUuid,
   error,
@@ -55,7 +56,10 @@ const WaitingRoom = ({
       <div className="waiting-room-content">
         <header className="waiting-room-header">
           <h1 className="setup-step-title">Inviter des joueurs</h1>
-          <p>Thème&nbsp;: {theme.name}</p>
+          <p>
+            Thème&nbsp;: {theme.name} - {totalTracks}&nbsp;
+            {totalTracks > 1 ? "titres" : "titre"}
+          </p>
         </header>
         <div className="waiting-room-columns">
           <div className="waiting-room-invite">
@@ -103,6 +107,7 @@ WaitingRoom.propTypes = {
     name: PropTypes.string,
     illustration: PropTypes.string,
   }).isRequired,
+  totalTracks: PropTypes.number.isRequired,
   players: PropTypes.arrayOf(
     PropTypes.shape({
       uuid: PropTypes.string.isRequired,
