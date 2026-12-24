@@ -83,7 +83,6 @@
 
 .theme-picker-custom-field {
   flex: 1;
-  min-inline-size: 0;
 }
 
 .theme-picker-custom-field label {

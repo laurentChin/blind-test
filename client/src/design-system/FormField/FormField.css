@@ -6,17 +6,22 @@
    game background and `text/on-light` on a white card (`data-tone`).
 
    The whole component fills its parent up to a maximum width, so the field and
-   the error bar always end together. */
+   the error bar always end together. It keeps a minimum width too, unless its
+   parent is narrower. */
 
 .form-field {
   /* The width the field may take, the same as the button's. Figma draws it by
      hand, with no variable. A screen can override it. */
   --form-field-max-width: 340px;
+  /* The button's minimum: what a field beside an image still has on the
+     narrowest screens. */
+  --form-field-min-width: 160px;
 
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--gap-xs);
+  min-inline-size: min(100%, var(--form-field-min-width));
   max-inline-size: var(--form-field-max-width);
   color: var(--color-text-on-dark);
 }
