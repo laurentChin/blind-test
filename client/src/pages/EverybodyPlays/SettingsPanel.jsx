@@ -51,7 +51,7 @@ const errorOf = ({ min, max }, value) => {
 const draftOf = ({ totalTracks, timerSeconds, almostPoints }) => ({
   totalTracks: String(totalTracks),
   timerSeconds: String(timerSeconds),
-  mustFindBoth: almostPoints === 0,
+  acceptsPartialAnswer: almostPoints > 0,
 });
 
 /**
@@ -99,7 +99,7 @@ const SettingsPanel = forwardRef(function SettingsPanel(
         await onSave({
           totalTracks: Number(draft.totalTracks),
           timerSeconds: Number(draft.timerSeconds),
-          almostPoints: draft.mustFindBoth ? 0 : DEFAULT_ALMOST_POINTS,
+          almostPoints: draft.acceptsPartialAnswer ? DEFAULT_ALMOST_POINTS : 0,
         });
         return true;
       } catch (error) {
@@ -164,11 +164,14 @@ const SettingsPanel = forwardRef(function SettingsPanel(
         ))}
         <div>
           <FormSwitch
-            label="Les joueurs doivent trouver le titre et l’artiste"
-            data-testid="setting-mustFindBoth-switch"
-            checked={draft.mustFindBoth}
+            label="Les joueurs peuvent donner le titre ou l’artiste"
+            data-testid="setting-acceptsPartialAnswer-switch"
+            checked={draft.acceptsPartialAnswer}
             onChange={({ currentTarget }) =>
-              setDraft({ ...draft, mustFindBoth: currentTarget.checked })
+              setDraft({
+                ...draft,
+                acceptsPartialAnswer: currentTarget.checked,
+              })
             }
           />
         </div>
