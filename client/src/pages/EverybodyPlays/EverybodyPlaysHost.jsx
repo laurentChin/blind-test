@@ -549,6 +549,7 @@ const EverybodyPlaysHost = () => {
             <WaitingRoom
               joinUrl={joinUrl}
               theme={theme}
+              totalTracks={totalTracks}
               players={challengers}
               selfUuid={selfPlayer?.uuid}
               error={startError}
