@@ -839,7 +839,7 @@ describe("<EverybodyPlaysHost />", () => {
     fireEvent.change(getByTestId("setting-timerSeconds-input"), {
       target: { value: "8" },
     });
-    fireEvent.click(getByTestId("setting-mustFindBoth-switch"));
+    fireEvent.click(getByTestId("setting-acceptsPartialAnswer-switch"));
 
     await act(async () => {
       await topBarAction.onClick();
@@ -854,6 +854,36 @@ describe("<EverybodyPlaysHost />", () => {
       fullPoints: 1,
     });
     expect(topBarAction).toMatchObject({ icon: "settings" });
+  });
+
+  it("should accept the title or the artist alone until the host switches it off", async () => {
+    let topBarAction;
+    const { getByRole } = launch({}, (action) => (topBarAction = action));
+    const partialAnswer = () =>
+      getByRole("switch", {
+        name: "Les joueurs peuvent donner le titre ou l’artiste",
+      });
+    // Opens the panel, flips the switch and closes it, which saves.
+    const flip = async () => {
+      act(() => topBarAction.onClick());
+      fireEvent.click(partialAnswer());
+      await act(async () => {
+        await topBarAction.onClick();
+      });
+    };
+    const saved = () =>
+      socketEmit.mock.calls
+        .filter(([event]) => event === "updateSettings")
+        .map(([, settings]) => settings.almostPoints);
+
+    expect(partialAnswer()).toBeChecked();
+
+    await flip();
+    expect(partialAnswer()).not.toBeChecked();
+
+    await flip();
+    expect(partialAnswer()).toBeChecked();
+    expect(saved()).toEqual([0, 0.5]);
   });
 
   it("should keep the settings open while a value is wrong", async () => {
