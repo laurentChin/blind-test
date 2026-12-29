@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 
+import Icon from "@design-system/Icon/Icon";
 import ImageTheme, { THEME_IDS } from "@design-system/ImageTheme/ImageTheme";
 
 import "@design-system/effects/motion.css";
@@ -22,8 +23,9 @@ const LAYOUTS = Object.keys(IMAGE_SIZES);
  * a caller passes `selected`. Hover, pressed and focus stay browser states
  * handled in CSS.
  *
- * `action` is written at the end of the horizontal card only. It is part of the
- * button's name, not a control of its own.
+ * `action` is shown at the end of the horizontal card only, as a pencil: its
+ * word is left to screen readers. It is part of the button's name, not a control
+ * of its own.
  *
  * The card takes the width it is given; the horizontal one between 240 and 340px.
  */
@@ -48,7 +50,10 @@ const CardThemeSelection = ({
       <ImageTheme theme={theme} size={IMAGE_SIZES[layout]} />
       <span className="card-theme-selection-title">{title}</span>
       {shownAction && (
-        <span className="card-theme-selection-action">{shownAction}</span>
+        <>
+          <Icon name="edit" />
+          <span className="card-theme-selection-action">{shownAction}</span>
+        </>
       )}
     </button>
   );

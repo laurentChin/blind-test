@@ -50,8 +50,8 @@ describe("CardThemeSelection", () => {
     expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("writes the action of the horizontal card and names the button with it", () => {
-    render(
+  it("draws a pencil for the action of the horizontal card, and names the button with its word", () => {
+    const { container } = render(
       <CardThemeSelection
         layout="horizontal"
         theme="disco"
@@ -60,6 +60,10 @@ describe("CardThemeSelection", () => {
       />,
     );
 
+    expect(container.querySelector("svg")).toHaveAttribute("data-name", "edit");
+    expect(screen.getByText("Modifier")).toHaveClass(
+      "card-theme-selection-action",
+    );
     expect(
       screen.getByRole("button", { name: "Disco Modifier" }),
     ).toBeInTheDocument();
@@ -79,10 +83,11 @@ describe("CardThemeSelection", () => {
   });
 
   it("writes nothing but its title in a horizontal card without action", () => {
-    render(
+    const { container } = render(
       <CardThemeSelection layout="horizontal" theme="disco" title="Disco" />,
     );
 
+    expect(container.querySelector("svg")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Disco" })).toHaveTextContent(
       /^Disco$/,
     );
@@ -102,10 +107,11 @@ describe("CardThemeSelection", () => {
   });
 
   it("leaves the action out of the vertical layout", () => {
-    render(
+    const { container } = render(
       <CardThemeSelection theme="disco" title="Disco" action="Modifier" />,
     );
 
+    expect(container.querySelector("svg")).not.toBeInTheDocument();
     expect(screen.queryByText("Modifier")).not.toBeInTheDocument();
     expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "false");
   });
@@ -166,6 +172,14 @@ describe("CardThemeSelection stylesheet", () => {
     expect(horizontal).toMatch(
       /max-inline-size:\s*var\(--card-theme-selection-max-width\);/,
     );
+  });
+
+  it("keeps the word of the action for screen readers only", () => {
+    const [action] = css.match(/\.card-theme-selection-action\s*{[^}]*}/);
+
+    expect(action).toMatch(/position:\s*absolute;/);
+    expect(action).toMatch(/inline-size:\s*1px;/);
+    expect(action).toMatch(/clip-path:\s*inset\(50%\);/);
   });
 
   it("shrinks evenly when pressed, and comes back without a spring", () => {

@@ -9,6 +9,8 @@
    pseudo-classes; `selected` arrives as aria-pressed. */
 
 .card-theme-selection {
+  /* Holds the hidden word of the action. */
+  position: relative;
   display: flex;
   align-items: center;
   inline-size: 100%;
@@ -70,9 +72,15 @@
   text-align: start;
 }
 
+/* The pencil says it to the eye; the word stays for screen readers, in the name
+   of the button. */
 .card-theme-selection-action {
-  flex: none;
-  font: var(--font-caption);
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Hover is a desktop state: on a touch screen it would stay stuck on the last

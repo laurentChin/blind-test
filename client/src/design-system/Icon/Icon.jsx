@@ -5,6 +5,7 @@ import CheckShape from "@design-system/Icon/assets/check.svg?react";
 import ChevronLeftShape from "@design-system/Icon/assets/chevron-left.svg?react";
 import ChevronRightShape from "@design-system/Icon/assets/chevron-right.svg?react";
 import CloseShape from "@design-system/Icon/assets/close.svg?react";
+import EditShape from "@design-system/Icon/assets/edit.svg?react";
 import PauseShape from "@design-system/Icon/assets/pause.svg?react";
 import PlayShape from "@design-system/Icon/assets/play.svg?react";
 import SearchShape from "@design-system/Icon/assets/search.svg?react";
@@ -30,6 +31,7 @@ const ICONS = {
   "chevron-left": ChevronLeftShape,
   "chevron-right": ChevronRightShape,
   close: CloseShape,
+  edit: EditShape,
   pause: PauseShape,
   play: PlayShape,
   search: SearchShape,
