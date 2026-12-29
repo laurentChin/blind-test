@@ -65,6 +65,13 @@ export const EmptyWithError = {
   args: { defaultValue: "", error: "Error text" },
 };
 
+// A message too long for one line: the error bar grows with it.
+export const LongError = {
+  args: {
+    error: "Pas assez de titres pour ce thème : choisis-en moins.",
+  },
+};
+
 // A short numeric value: the field hugs, 80px at the least.
 export const WithUnit = {
   args: {
