@@ -11,7 +11,8 @@ figma.connect(
         Horizontal: "horizontal",
       }),
       title: figma.string("Title"),
-      // The node writes "Modifier" behind a boolean; the code takes the word.
+      // The node draws a pencil behind a boolean; the code takes the word
+      // that names it.
       action: figma.boolean("Show edit", {
         true: "Modifier",
         false: undefined,

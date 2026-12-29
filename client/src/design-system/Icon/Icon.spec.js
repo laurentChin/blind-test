@@ -13,13 +13,14 @@ const renderIcon = (props) => {
 };
 
 describe("Icon", () => {
-  it("exposes the twelve icons of the Figma file", () => {
+  it("exposes the thirteen icons of the Figma file", () => {
     expect(ICON_NAMES).toEqual([
       "add",
       "check",
       "chevron-left",
       "chevron-right",
       "close",
+      "edit",
       "pause",
       "play",
       "search",

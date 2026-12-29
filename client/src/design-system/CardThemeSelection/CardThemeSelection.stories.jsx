@@ -51,7 +51,8 @@ export default {
           "Card carrying a music theme (Figma: `Card/Theme selection`). A " +
           "`<button>`: a toggle with `aria-pressed` in the grid of themes, " +
           "and in the `horizontal` layout the reminder of the chosen theme " +
-          "with its `action`.",
+          "with a pencil for its `action`, whose word is left to screen " +
+          "readers.",
       },
     },
   },
@@ -79,7 +80,7 @@ export const Horizontal = {
   },
 };
 
-// Without an `action`, nothing is written at the end of the row.
+// Without an `action`, there is no pencil at the end of the row.
 export const HorizontalWithoutAction = {
   args: { layout: "horizontal", theme: "disco", title: "Disco" },
 };

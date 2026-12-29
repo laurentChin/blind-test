@@ -246,7 +246,7 @@ of the asset in [`Icon/assets`](Icon/assets).
 
 | Component | Figma name                                                                                                                                                                              | Variants / states                                | Status |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------ |
-| Icon      | `Icon/Add`, `Icon/Check`, `Icon/Chevron left`, `Icon/Chevron right`, `Icon/Close`, `Icon/Pause`, `Icon/Play`, `Icon/Search`, `Icon/Settings`, `Icon/Share`, `Icon/Skip`, `Icon/Warning` | 12 icons × 2 sizes (`30`, `20` beside a caption) | ✅     |
+| Icon      | `Icon/Add`, `Icon/Check`, `Icon/Chevron left`, `Icon/Chevron right`, `Icon/Close`, `Icon/Edit`, `Icon/Pause`, `Icon/Play`, `Icon/Search`, `Icon/Settings`, `Icon/Share`, `Icon/Skip`, `Icon/Warning` | 13 icons × 2 sizes (`30`, `20` beside a caption) | ✅     |
 
 ### Forms
 
