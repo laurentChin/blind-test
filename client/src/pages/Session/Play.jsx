@@ -9,6 +9,7 @@ import Icon from "@design-system/Icon/Icon";
 import Victory from "@components/Victory/Victory";
 import { useCancellableGame, useTopBarAction } from "@contexts/TopBarAction";
 import formatPoints from "@helpers/formatPoints";
+import ordinal from "@helpers/ordinal";
 import { GameMenu } from "@pages/Session/GameMenu";
 
 import "@design-system/effects/motion.css";
@@ -28,8 +29,6 @@ const LEAVE_DIALOG = {
 // "Et c’était…": how long it shows before the answer of a track nobody found.
 // The server sends its own, this one is the host's until it answers.
 const SUSPENSE_SECONDS = 2;
-
-const ordinal = (rank) => (rank === 1 ? "1er" : `${rank}e`);
 
 // What each screen says. `hint` is left out where the answer buttons take the
 // bottom of the screen.

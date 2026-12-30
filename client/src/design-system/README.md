@@ -236,6 +236,7 @@ the design system, so they are not tracked.
 | ButtonIcon            | `Button/Icon`             | 2 styles (on dark, on light)       | ✅     |
 | ButtonIconAdd         | `Button/Icon/Add`         | —                                  | ✅     |
 | ButtonIconGameControl | `Button/Icon/GameControl` | —                                  | ✅     |
+| ButtonRank            | `Button/Rank`             | crown on first place × shared      | ✅     |
 
 ### Icons
 
