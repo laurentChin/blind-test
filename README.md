@@ -21,6 +21,31 @@ All session/game state lives in memory and is lost on restart. PostgreSQL is onl
 - [tmux](https://github.com/tmux/tmux) for the side-by-side dev launcher (`brew install tmux`) — optional, see [Running both together](#running-both-together)
 - [mkcert](https://github.com/FiloSottile/mkcert) for a locally-trusted HTTPS cert shared by the client dev server and the server's socket.io/HTTP endpoints — optional, see [Client setup](#client-setup)
 
+## Quick start
+
+```bash
+git clone https://github.com/laurentChin/blind-test.git && cd blind-test
+yarn install                       # root tooling (Husky, concurrently)
+(cd server && npm install)
+(cd client && yarn install)
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
+
+The `.env.example` files hold everything that is not secret. Fill in the rest:
+
+| What | Where it comes from |
+| --- | --- |
+| `BETTER_AUTH_SECRET` | Yours: `openssl rand -base64 32` |
+| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` (and the client's `REACT_APP_SPOTIFY_CLIENT_ID`) | Your own app on the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), with `https://127.0.0.1:3001/` as a Redirect URI |
+| `REACT_APP_GIPHY_API_KEY` | Your own free key from [Giphy](https://developers.giphy.com) |
+| Google, Resend | Optional, leave empty (`AUTH_LOG_MAGIC_LINKS=true` prints the sign-in links) |
+| Apple (`APPLE_*`) | Optional, needs a paid Apple Developer account: leave empty, or ask the maintainer for the shared values |
+
+Secrets are never committed, nor sent by e-mail or chat. Prefer your own development credentials; what has to be shared goes through the team's password manager.
+
+Then set up the HTTPS certificate ([Client setup](#client-setup)), start the database if you want it ([Database](#database)) and run `yarn dev` ([Running in development](#running-in-development)).
+
 ## Setup
 
 ### Server setup
